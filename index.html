@@ -232,6 +232,45 @@
         </div>
       </div>
 
+      <!-- Carte Tendances & Projection (se recalcule automatiquement) -->
+      <div id="weight-trend-card" class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <span class="text-sm">📈</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tendances &amp; Projection</span>
+          </div>
+          <label class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-400">
+            <span>Cible :</span>
+            <input id="input-projection-date" type="date" aria-label="Date de projection" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </label>
+        </div>
+
+        <div id="weight-trend-empty" class="text-xs text-slate-400">
+          Ajoutez au moins 2 pesées sur des jours différents pour calculer le % de baisse, la moyenne par jour et la projection d'ici le 1er mars.
+        </div>
+
+        <div id="weight-trend-content" class="hidden space-y-2.5">
+          <div class="grid grid-cols-3 gap-2">
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-2.5 border border-slate-100 dark:border-slate-800">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Baisse (%)</div>
+              <div id="stat-weight-pct" class="mt-0.5 text-base sm:text-lg font-bold text-slate-900 dark:text-white">--</div>
+              <div id="stat-weight-pct-sub" class="text-[10px] text-slate-400 truncate">depuis le début</div>
+            </div>
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-2.5 border border-slate-100 dark:border-slate-800">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Moy. / jour</div>
+              <div id="stat-weight-daily" class="mt-0.5 text-base sm:text-lg font-bold text-slate-900 dark:text-white">--</div>
+              <div id="stat-weight-weekly" class="text-[10px] text-slate-400 truncate">-- / sem.</div>
+            </div>
+            <div class="rounded-xl bg-blue-50/70 dark:bg-blue-950/30 p-2.5 border border-blue-200/70 dark:border-blue-900/60">
+              <div id="stat-weight-proj-label" class="text-[10px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400 truncate">Au 1 mars</div>
+              <div id="stat-weight-proj" class="mt-0.5 text-base sm:text-lg font-extrabold text-blue-700 dark:text-blue-300">--</div>
+              <div id="stat-weight-proj-sub" class="text-[10px] text-slate-500 dark:text-slate-400 truncate">--</div>
+            </div>
+          </div>
+          <p id="weight-trend-note" class="text-[11px] text-slate-400 leading-snug"></p>
+        </div>
+      </div>
+
       <!-- Carte Objectif de poids -->
       <div id="weight-goal-card" class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-3">
         <div class="flex items-center justify-between gap-2">
@@ -700,7 +739,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres &amp; Synchronisation</h2>
-          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">v2.2</span>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">v2.3</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -784,6 +823,7 @@
     const STORAGE_THEME_KEY = 'mon_suivi_theme';
     const STORAGE_GEMINI_KEY = 'mon_suivi_gemini_key';
     const STORAGE_WEIGHT_GOAL_KEY = 'mon_suivi_weight_goal';
+    const STORAGE_PROJ_DATE_KEY = 'mon_suivi_proj_date';
 
     // ==========================================
     // 1. UTILITAIRES
@@ -835,6 +875,21 @@
       const [y, m, d] = isoDate.split('-').map(Number);
       const dt = new Date(y, m - 1, d + deltaDays);
       return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    // Retourne le prochain 1er mars (YYYY-03-01) par défaut
+    function getNextMarchFirstISO() {
+      const now = new Date();
+      const year = (now.getMonth() > 2 || (now.getMonth() === 2 && now.getDate() >= 1))
+        ? now.getFullYear() + 1
+        : now.getFullYear();
+      return `${year}-03-01`;
+    }
+
+    // Convertit une date YYYY-MM-DD en nombre de jours UTC (évite les décalages d'heure d'été)
+    function isoToDayNumber(isoDate) {
+      const [y, m, d] = isoDate.split('-').map(Number);
+      return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
     }
 
     function normalizeDate(val) {
@@ -913,6 +968,7 @@
       unit: localStorage.getItem(STORAGE_UNIT_KEY) || 'lbs',
       weightRange: '30',
       weightGoal: null,
+      projectionDate: localStorage.getItem(STORAGE_PROJ_DATE_KEY) || getNextMarchFirstISO(),
       foodDate: getTodayISO(),
       foodStatus: 'mange',
       workoutType: 'Musculation',
@@ -1540,6 +1596,17 @@
     // ==========================================
     document.getElementById('input-weight-date').value = getTodayISO();
 
+    const projDateInput = document.getElementById('input-projection-date');
+    if (projDateInput) {
+      projDateInput.value = state.projectionDate;
+      projDateInput.addEventListener('change', (e) => {
+        const val = e.target.value;
+        state.projectionDate = val ? normalizeDate(val) : getNextMarchFirstISO();
+        localStorage.setItem(STORAGE_PROJ_DATE_KEY, state.projectionDate);
+        renderWeights();
+      });
+    }
+
     function updateUnitUI() {
       const lbsBtn = document.getElementById('unit-lbs');
       const kgBtn = document.getElementById('unit-kg');
@@ -1722,6 +1789,101 @@
       }
     }
 
+    // Calcule le % de baisse, la moyenne par jour et la projection d'ici la date cible (1er mars par défaut)
+    function renderWeightTrends(sortedAsc) {
+      const emptyEl = document.getElementById('weight-trend-empty');
+      const contentEl = document.getElementById('weight-trend-content');
+      if (!emptyEl || !contentEl) return;
+
+      // Regrouper les pesées par journée (moyenne si plusieurs pesées le même jour)
+      const byDayMap = new Map();
+      sortedAsc.forEach(item => {
+        const val = convertWeight(item.valeur, item.unite, state.unit);
+        if (!byDayMap.has(item.date)) byDayMap.set(item.date, []);
+        byDayMap.get(item.date).push(val);
+      });
+
+      const dailyPoints = Array.from(byDayMap.entries())
+        .map(([date, vals]) => ({
+          date,
+          dayNum: isoToDayNumber(date),
+          val: vals.reduce((a, b) => a + b, 0) / vals.length
+        }))
+        .sort((a, b) => a.dayNum - b.dayNum);
+
+      if (dailyPoints.length < 2) {
+        emptyEl.classList.remove('hidden');
+        contentEl.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      contentEl.classList.remove('hidden');
+
+      // 1. % de baisse / variation totale depuis la première pesée
+      const firstPt = dailyPoints[0];
+      const latestPt = dailyPoints[dailyPoints.length - 1];
+      const pctChange = firstPt.val > 0 ? ((latestPt.val - firstPt.val) / firstPt.val) * 100 : 0;
+
+      const pctEl = document.getElementById('stat-weight-pct');
+      pctEl.textContent = `${pctChange > 0 ? '+' : ''}${pctChange.toFixed(1)} %`;
+      pctEl.className = `mt-0.5 text-base sm:text-lg font-bold ${pctChange <= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`;
+      document.getElementById('stat-weight-pct-sub').textContent = `depuis ${formatDateFR(firstPt.date)}`;
+
+      // 2. Régression linéaire (moindres carrés) sur les 10 dernières journées de pesées
+      const recent = dailyPoints.slice(-10);
+      const n = recent.length;
+      const meanX = recent.reduce((s, p) => s + p.dayNum, 0) / n;
+      const meanY = recent.reduce((s, p) => s + p.val, 0) / n;
+
+      let num = 0;
+      let den = 0;
+      recent.forEach(p => {
+        const dx = p.dayNum - meanX;
+        num += dx * (p.val - meanY);
+        den += dx * dx;
+      });
+
+      const slopePerDay = den > 0 ? (num / den) : 0;
+      const slopePerWeek = slopePerDay * 7;
+
+      const dailyEl = document.getElementById('stat-weight-daily');
+      dailyEl.textContent = `${slopePerDay > 0 ? '+' : ''}${slopePerDay.toFixed(2)} ${state.unit}`;
+      dailyEl.className = `mt-0.5 text-base sm:text-lg font-bold ${slopePerDay <= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`;
+      document.getElementById('stat-weight-weekly').textContent = `${slopePerWeek > 0 ? '+' : ''}${slopePerWeek.toFixed(1)} ${state.unit}/sem.`;
+
+      // 3. Projection à la date cible (1er mars par défaut)
+      const targetISO = state.projectionDate || getNextMarchFirstISO();
+      const targetDayNum = isoToDayNumber(targetISO);
+      const daysUntilTarget = targetDayNum - latestPt.dayNum;
+
+      const [ty, tm, td] = targetISO.split('-').map(Number);
+      const targetLabel = new Date(ty, tm - 1, td).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' });
+      document.getElementById('stat-weight-proj-label').textContent = `Au ${targetLabel}`;
+
+      const projEl = document.getElementById('stat-weight-proj');
+      const projSubEl = document.getElementById('stat-weight-proj-sub');
+
+      if (daysUntilTarget <= 0) {
+        projEl.textContent = `${latestPt.val.toFixed(1)} ${state.unit}`;
+        projSubEl.textContent = 'Date atteinte';
+      } else {
+        // Point d'ancrage lissé (tendance actuelle) + extrapolation jusqu'à la date cible
+        const smoothedCurrent = meanY + slopePerDay * (latestPt.dayNum - meanX);
+        const rawProjected = smoothedCurrent + slopePerDay * daysUntilTarget;
+        const minSafe = state.unit === 'kg' ? 30 : 65;
+        const projectedVal = Math.max(minSafe, rawProjected);
+        const deltaProj = projectedVal - latestPt.val;
+
+        projEl.textContent = `${projectedVal.toFixed(1)} ${state.unit}`;
+        projSubEl.textContent = `dans ${daysUntilTarget}j (${deltaProj > 0 ? '+' : ''}${deltaProj.toFixed(1)})`;
+      }
+
+      const spanDays = recent[n - 1].dayNum - recent[0].dayNum;
+      document.getElementById('weight-trend-note').textContent =
+        `Extrapolation lissée sur vos ${n} dernières journées de pesées (${spanDays} jour${spanDays > 1 ? 's' : ''}) · se rectifie à chaque nouvelle pesée.`;
+    }
+
     function renderWeightChart(sortedAsc) {
       const container = document.getElementById('weight-chart-container');
       let data = sortedAsc;
@@ -1832,6 +1994,7 @@
           d7El.className = 'mt-1 text-lg sm:text-2xl font-bold text-slate-500';
         }
       }
+      renderWeightTrends(sortedAsc);
       renderWeightGoal(sortedAsc);
       renderWeightChart(sortedAsc);
 
