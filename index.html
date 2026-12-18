@@ -739,7 +739,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres &amp; Synchronisation</h2>
-          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">v2.3</span>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">v2.4</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2075,7 +2075,8 @@
       });
     });
 
-    function resizeImageToBase64(file, maxWidth = 800, quality = 0.75) {
+    // Compression légère (640px, qualité 70%) pour accélérer l'envoi photo sur mobile
+    function resizeImageToBase64(file, maxWidth = 640, quality = 0.7) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (ev) => {
@@ -3050,28 +3051,64 @@
       aiErrorBox.classList.remove('hidden');
     }
 
+    // Appel Gemini optimisé pour la vitesse (texte + photo) : gemini-2.5-flash sans réflexion longue
     async function fetchGeminiWithBackoff(payload) {
       const apiKey = getGeminiKey();
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const models = [
+        { name: 'gemini-2.5-flash', disableThinking: true },
+        { name: 'gemini-2.0-flash', disableThinking: false }
+      ];
 
-      const delays = [1000, 2000, 4000];
-      for (let attempt = 0; attempt <= delays.length; attempt++) {
-        const res = await fetch(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        if (res.ok) return await res.json();
-        if ((res.status === 429 || res.status >= 500) && attempt < delays.length) {
-          await new Promise(r => setTimeout(r, delays[attempt]));
-          continue;
+      let lastErr = null;
+      for (const model of models) {
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model.name}:generateContent?key=${apiKey}`;
+        const bodyObj = {
+          ...payload,
+          generationConfig: {
+            ...(payload.generationConfig || {}),
+            ...(model.disableThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {})
+          }
+        };
+
+        const delays = [800, 1600];
+        for (let attempt = 0; attempt <= delays.length; attempt++) {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 18000);
+          try {
+            const res = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(bodyObj),
+              signal: controller.signal
+            });
+            clearTimeout(timeoutId);
+            if (res.ok) return await res.json();
+
+            const errText = await res.text().catch(() => '');
+            const err = new Error(`HTTP ${res.status}`);
+            err.status = res.status;
+            err.details = errText;
+            lastErr = err;
+
+            if (res.status === 404 || res.status === 400) break;
+            if ((res.status === 429 || res.status >= 500) && attempt < delays.length) {
+              await new Promise(r => setTimeout(r, delays[attempt]));
+              continue;
+            }
+            throw err;
+          } catch (e) {
+            clearTimeout(timeoutId);
+            lastErr = e;
+            if (e.name === 'AbortError') break;
+            if (attempt < delays.length && (!e.status || e.status === 429 || e.status >= 500)) {
+              await new Promise(r => setTimeout(r, delays[attempt]));
+              continue;
+            }
+            break;
+          }
         }
-        const errText = await res.text().catch(() => '');
-        const err = new Error(`HTTP ${res.status}`);
-        err.status = res.status;
-        err.details = errText;
-        throw err;
       }
+      throw lastErr || new Error('Erreur réseau IA');
     }
 
     document.getElementById('form-ai-input').addEventListener('submit', async (e) => {
