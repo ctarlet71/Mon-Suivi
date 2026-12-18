@@ -399,10 +399,15 @@
               <option value="Souper">🌙 Souper</option>
               <option value="Collation">🍎 Collation</option>
             </select>
+            <input id="input-food-camera" type="file" accept="image/*" capture="environment" class="hidden" />
             <input id="input-food-photo" type="file" accept="image/*" class="hidden" />
-            <button id="btn-food-photo" type="button" title="Prendre ou choisir une photo du repas (IA)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 dark:hover:bg-blue-900/60 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800 text-xs font-semibold transition-all">
+            <button id="btn-food-camera" type="button" title="Prendre une photo avec la caméra (IA)" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 dark:hover:bg-blue-900/60 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800 text-xs font-semibold transition-all">
               <span>📷</span>
-              <span>Photo</span>
+              <span>Caméra</span>
+            </button>
+            <button id="btn-food-photo" type="button" title="Choisir une photo déjà prise dans la galerie (IA)" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 text-xs font-semibold transition-all">
+              <span>🖼️</span>
+              <span>Galerie</span>
             </button>
           </div>
         </div>
@@ -739,7 +744,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres &amp; Synchronisation</h2>
-          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">v2.6</span>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">v2.7</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1081,91 +1086,92 @@
         const data = await res.json();
 
         if (Array.isArray(data.poids)) {
-          state.poids = data.poids.map(r => ({
-            id: String(r.id || generateId()),
-            date: normalizeDate(r.date),
-            valeur: Number(r.valeur) || 0,
-            unite: r.unite === 'kg' ? 'kg' : 'lbs',
-            note: String(r.note || '')
-          }));
-        }
-        if (Array.isArray(data.nourriture)) {
-          state.nourriture = data.nourriture.map(r => ({
-            id: String(r.id || generateId()),
-            date: normalizeDate(r.date),
-            aliment: String(r.aliment || ''),
-            glucides: Number(r.glucides) || 0,
-            proteines: Number(r.proteines) || 0,
-            calories: Number(r.calories) || 0,
-            jeune: r.jeune === true || String(r.jeune).toLowerCase() === 'true',
-            statut: r.statut === 'prevu' ? 'prevu' : 'mange',
-            moment: String(r.moment || ''),
-            heure: normalizeTime(r.heure)
-          }));
-        }
-        if (Array.isArray(data.entrainement)) {
-          state.entrainement = data.entrainement.map(r => ({
-            id: String(r.id || generateId()),
-            date: normalizeDate(r.date),
-            type: String(r.type || 'Autre'),
-            duree: Number(r.duree) || 0,
-            pas: Number(r.pas) || 0,
-            note: String(r.note || '')
-          }));
-        }
-        if (Array.isArray(data.santeRoutine)) {
-          state.santeRoutine = data.santeRoutine.map(r => ({
-            id: String(r.id || generateId()),
-            categorie: r.categorie === 'supplement' ? 'supplement' : 'medicament',
-            nom: String(r.nom || ''),
-            dose: String(r.dose || ''),
-            moment: String(r.moment || 'Matin')
-          }));
-        }
-        if (Array.isArray(data.santePrises)) {
-          state.santePrises = data.santePrises.map(r => ({
-            id: String(r.id || generateId()),
-            date: normalizeDate(r.date),
-            heure: normalizeTime(r.heure),
-            categorie: r.categorie === 'supplement' ? 'supplement' : 'medicament',
-            nom: String(r.nom || ''),
-            dose: String(r.dose || ''),
-            note: String(r.note || '')
-          }));
-        }
-        if (Array.isArray(data.todo)) {
-          state.todo = data.todo.map(r => ({
-            id: String(r.id || generateId()),
-            titre: String(r.titre || ''),
-            priorite: r.priorite === 'haute' ? 'haute' : 'normale',
-            echeance: r.echeance ? normalizeDate(r.echeance) : '',
-            fait: r.fait === true || String(r.fait).toLowerCase() === 'true'
-          }));
-        }
+    const foodCameraInput = document.getElementById('input-food-camera');
+    const foodPhotoInput = document.getElementById('input-food-photo');
+    const foodPhotoStatus = document.getElementById('food-photo-status');
+    const foodPhotoThumb = document.getElementById('food-photo-thumb');
+    const foodPhotoMsg = document.getElementById('food-photo-msg');
 
-        saveLocalData();
-        renderAll();
-        setSyncStatus('synced');
-        if (showNotify) showToast('Données synchronisées !');
-        return true;
-      } catch (e) {
-        console.error('Erreur synchronisation GET:', e);
-        setSyncStatus('error');
-        if (showNotify) showToast('Erreur de synchro Google Sheets');
-        return false;
+    document.getElementById('btn-food-camera').addEventListener('click', () => {
+      foodCameraInput.value = '';
+      foodCameraInput.click();
+    });
+
+    document.getElementById('btn-food-photo').addEventListener('click', () => {
+      foodPhotoInput.value = '';
+      foodPhotoInput.click();
+    });
+
+    document.getElementById('btn-food-photo-clear').addEventListener('click', () => {
+      foodPhotoStatus.classList.add('hidden');
+      foodCameraInput.value = '';
+      foodPhotoInput.value = '';
+    });
+
+    async function handleFoodPhotoFile(file) {
+      if (!file) return;
+
+      foodPhotoMsg.textContent = 'Préparation de la photo...';
+      foodPhotoStatus.classList.remove('hidden');
+
+      try {
+        const { dataUrl, base64, mimeType } = await resizeImageToBase64(file);
+        foodPhotoThumb.src = dataUrl;
+        foodPhotoMsg.textContent = 'Analyse de la photo en cours...';
+
+        const payload = {
+          contents: [{
+            role: 'user',
+            parts: [
+              { text: "Identifie tous les aliments/repas visibles sur cette photo en français (description courte et claire) et estime de façon réaliste le total des glucides (g), protéines (g) et calories (kcal) pour les portions visibles." },
+              { inlineData: { mimeType: mimeType || 'image/jpeg', data: base64 } }
+            ]
+          }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                aliment: { type: 'STRING' },
+                glucides: { type: 'NUMBER' },
+                proteines: { type: 'NUMBER' },
+                calories: { type: 'NUMBER' }
+              },
+              required: ['aliment', 'glucides', 'proteines', 'calories']
+            }
+          }
+        };
+
+        const result = await fetchGeminiWithBackoff(payload, 25000);
+        const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawJson) throw new Error('Réponse vide du serveur IA');
+        const parsed = parseGeminiJson(rawJson);
+
+        document.getElementById('input-food-name').value = parsed.aliment || '';
+        document.getElementById('input-food-carbs').value = Math.round(Number(parsed.glucides) || 0);
+        document.getElementById('input-food-protein').value = Math.round(Number(parsed.proteines) || 0);
+        document.getElementById('input-food-cals').value = Math.round(Number(parsed.calories) || 0);
+
+        foodPhotoMsg.textContent = '✨ Photo analysée avec succès !';
+        showToast('Repas estimé à partir de la photo !');
+      } catch (err) {
+        console.error('Erreur analyse photo:', err);
+        if (!getGeminiKey()) {
+          foodPhotoMsg.textContent = "Ajoutez votre clé API Gemini dans Paramètres (⚙️) pour analyser des photos.";
+        } else {
+          const detail = err?.apiMessage || err?.message || 'Erreur inconnue';
+          foodPhotoMsg.textContent = `Échec de l'analyse (${detail}). Réessayez ou saisissez manuellement.`;
+        }
       }
     }
 
-    async function pushToSheets(payload) {
-      const url = getSyncUrl();
-      if (!url) return;
-      setSyncStatus('syncing');
-      try {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
+    foodCameraInput.addEventListener('change', (e) => {
+      handleFoodPhotoFile(e.target.files && e.target.files[0]);
+    });
+
+    foodPhotoInput.addEventListener('change', (e) => {
+      handleFoodPhotoFile(e.target.files && e.target.files[0]);
+    });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         setSyncStatus('synced');
       } catch (e) {
