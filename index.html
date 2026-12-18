@@ -33,7 +33,6 @@
     }
   </script>
   <style>
-    /* Masquer les flèches par défaut des champs numériques */
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button {
       -webkit-appearance: none;
@@ -42,7 +41,6 @@
     input[type="number"] {
       -moz-appearance: textfield;
     }
-    /* Marge de sécurité pour la barre inférieure des téléphones */
     .pb-safe {
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -175,10 +173,8 @@
         </button>
       </form>
 
-      <!-- Message d'erreur IA -->
       <div id="ai-error-box" class="hidden text-xs font-medium px-3 py-2.5 rounded-xl bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-200/70 dark:border-red-900"></div>
 
-      <!-- Aperçu des éléments détectés par l'IA -->
       <div id="ai-preview-box" class="hidden pt-2 border-t border-blue-200/60 dark:border-slate-800 space-y-2.5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Éléments détectés (décochez pour ignorer) :</span>
@@ -203,7 +199,6 @@
         </div>
       </div>
 
-      <!-- Saisie ultra-rapide sur une ligne -->
       <form id="form-weight" class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200/70 dark:border-slate-800 flex flex-wrap sm:flex-nowrap items-center gap-2">
         <input id="input-weight-date" type="date" required class="w-[calc(50%-4px)] sm:w-36 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500" />
         <div class="relative w-[calc(50%-4px)] sm:w-32">
@@ -216,7 +211,6 @@
         </button>
       </form>
 
-      <!-- Cartes de stats rapides -->
       <div class="grid grid-cols-3 gap-2.5">
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200/70 dark:border-slate-800">
           <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Dernier</div>
@@ -232,7 +226,7 @@
         </div>
       </div>
 
-      <!-- Carte Tendances & Projection (se recalcule automatiquement) -->
+      <!-- Carte Tendances & Projection -->
       <div id="weight-trend-card" class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-1.5">
@@ -349,7 +343,6 @@
     <!-- ONGLET 2 : NOURRITURE                      -->
     <!-- ========================================== -->
     <section id="tab-nourriture" class="hidden space-y-4">
-      <!-- Sélecteur de date -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-2 shadow-sm border border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
         <button id="food-prev-day" type="button" aria-label="Jour précédent" class="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -366,7 +359,6 @@
         </button>
       </div>
 
-      <!-- Résumé du jour -->
       <div class="grid grid-cols-3 gap-2.5">
         <div class="bg-amber-50/70 dark:bg-amber-950/30 rounded-2xl p-3.5 shadow-sm border border-amber-200/80 dark:border-amber-900/60 text-center">
           <div class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Glucides</div>
@@ -382,9 +374,7 @@
         </div>
       </div>
 
-      <!-- Formulaire d'ajout rapide -->
       <form id="form-food" class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-3">
-        <!-- Bascule Mangé / Prévu + Heure + Moment + Photo IA -->
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-0.5 text-xs font-semibold">
             <button type="button" data-food-status="mange" class="food-status-btn px-3 py-1.5 rounded-lg transition-all">🍽️ Mangé</button>
@@ -412,7 +402,6 @@
           </div>
         </div>
 
-        <!-- Aperçu / chargement de la photo analysée -->
         <div id="food-photo-status" class="hidden flex items-center gap-3 p-2.5 rounded-xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200/70 dark:border-blue-900">
           <img id="food-photo-thumb" src="" alt="Aperçu du repas" class="w-12 h-12 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0" />
           <div class="flex-1 min-w-0">
@@ -451,7 +440,6 @@
         </div>
       </form>
 
-      <!-- Liste des menus prévus -->
       <div id="food-planned-card" class="hidden bg-indigo-50/50 dark:bg-indigo-950/20 rounded-2xl shadow-sm border border-dashed border-indigo-300 dark:border-indigo-800 overflow-hidden">
         <div class="px-4 py-3 border-b border-indigo-200/70 dark:border-indigo-900/60 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-1.5">
@@ -463,7 +451,6 @@
         <ul id="food-planned-list" class="divide-y divide-indigo-200/50 dark:divide-indigo-900/50"></ul>
       </div>
 
-      <!-- Liste des repas mangés du jour -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800 overflow-hidden">
         <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Repas mangés</h3>
@@ -580,7 +567,6 @@
         </button>
       </div>
 
-      <!-- Carte 1 : Liste classique (Routine) -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800 overflow-hidden">
         <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -621,7 +607,6 @@
         </ul>
       </div>
 
-      <!-- Carte 2 : Prise rapide en direct (Live) -->
       <form id="form-sante-live" class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-3">
         <div class="flex items-center justify-between">
           <h3 id="sante-live-heading" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Ajout rapide (en direct)</h3>
@@ -643,7 +628,6 @@
         </label>
       </form>
 
-      <!-- Carte 3 : Journal des prises du jour -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800 overflow-hidden">
         <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <h3 id="sante-log-heading" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Prises du jour</h3>
@@ -744,7 +728,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres &amp; Synchronisation</h2>
-          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">v2.7</span>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">v2.8</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -882,7 +866,6 @@
       return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
     }
 
-    // Retourne le prochain 1er mars (YYYY-03-01) par défaut
     function getNextMarchFirstISO() {
       const now = new Date();
       const year = (now.getMonth() > 2 || (now.getMonth() === 2 && now.getDate() >= 1))
@@ -891,7 +874,6 @@
       return `${year}-03-01`;
     }
 
-    // Convertit une date YYYY-MM-DD en nombre de jours UTC (évite les décalages d'heure d'été)
     function isoToDayNumber(isoDate) {
       const [y, m, d] = isoDate.split('-').map(Number);
       return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
@@ -989,7 +971,7 @@
       santePrises: [],
       todo: [],
       aiPendingItems: [],
-      editingContext: null // { category, id }
+      editingContext: null
     };
 
     function getSyncUrl() {
@@ -1086,92 +1068,91 @@
         const data = await res.json();
 
         if (Array.isArray(data.poids)) {
-    const foodCameraInput = document.getElementById('input-food-camera');
-    const foodPhotoInput = document.getElementById('input-food-photo');
-    const foodPhotoStatus = document.getElementById('food-photo-status');
-    const foodPhotoThumb = document.getElementById('food-photo-thumb');
-    const foodPhotoMsg = document.getElementById('food-photo-msg');
-
-    document.getElementById('btn-food-camera').addEventListener('click', () => {
-      foodCameraInput.value = '';
-      foodCameraInput.click();
-    });
-
-    document.getElementById('btn-food-photo').addEventListener('click', () => {
-      foodPhotoInput.value = '';
-      foodPhotoInput.click();
-    });
-
-    document.getElementById('btn-food-photo-clear').addEventListener('click', () => {
-      foodPhotoStatus.classList.add('hidden');
-      foodCameraInput.value = '';
-      foodPhotoInput.value = '';
-    });
-
-    async function handleFoodPhotoFile(file) {
-      if (!file) return;
-
-      foodPhotoMsg.textContent = 'Préparation de la photo...';
-      foodPhotoStatus.classList.remove('hidden');
-
-      try {
-        const { dataUrl, base64, mimeType } = await resizeImageToBase64(file);
-        foodPhotoThumb.src = dataUrl;
-        foodPhotoMsg.textContent = 'Analyse de la photo en cours...';
-
-        const payload = {
-          contents: [{
-            role: 'user',
-            parts: [
-              { text: "Identifie tous les aliments/repas visibles sur cette photo en français (description courte et claire) et estime de façon réaliste le total des glucides (g), protéines (g) et calories (kcal) pour les portions visibles." },
-              { inlineData: { mimeType: mimeType || 'image/jpeg', data: base64 } }
-            ]
-          }],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            responseSchema: {
-              type: 'OBJECT',
-              properties: {
-                aliment: { type: 'STRING' },
-                glucides: { type: 'NUMBER' },
-                proteines: { type: 'NUMBER' },
-                calories: { type: 'NUMBER' }
-              },
-              required: ['aliment', 'glucides', 'proteines', 'calories']
-            }
-          }
-        };
-
-        const result = await fetchGeminiWithBackoff(payload, 25000);
-        const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!rawJson) throw new Error('Réponse vide du serveur IA');
-        const parsed = parseGeminiJson(rawJson);
-
-        document.getElementById('input-food-name').value = parsed.aliment || '';
-        document.getElementById('input-food-carbs').value = Math.round(Number(parsed.glucides) || 0);
-        document.getElementById('input-food-protein').value = Math.round(Number(parsed.proteines) || 0);
-        document.getElementById('input-food-cals').value = Math.round(Number(parsed.calories) || 0);
-
-        foodPhotoMsg.textContent = '✨ Photo analysée avec succès !';
-        showToast('Repas estimé à partir de la photo !');
-      } catch (err) {
-        console.error('Erreur analyse photo:', err);
-        if (!getGeminiKey()) {
-          foodPhotoMsg.textContent = "Ajoutez votre clé API Gemini dans Paramètres (⚙️) pour analyser des photos.";
-        } else {
-          const detail = err?.apiMessage || err?.message || 'Erreur inconnue';
-          foodPhotoMsg.textContent = `Échec de l'analyse (${detail}). Réessayez ou saisissez manuellement.`;
+          state.poids = data.poids.map(r => ({
+            id: String(r.id || generateId()),
+            date: normalizeDate(r.date),
+            valeur: Number(r.valeur) || 0,
+            unite: r.unite === 'kg' ? 'kg' : 'lbs',
+            note: String(r.note || '')
+          }));
         }
+        if (Array.isArray(data.nourriture)) {
+          state.nourriture = data.nourriture.map(r => ({
+            id: String(r.id || generateId()),
+            date: normalizeDate(r.date),
+            aliment: String(r.aliment || ''),
+            glucides: Number(r.glucides) || 0,
+            proteines: Number(r.proteines) || 0,
+            calories: Number(r.calories) || 0,
+            jeune: r.jeune === true || String(r.jeune).toLowerCase() === 'true',
+            statut: r.statut === 'prevu' ? 'prevu' : 'mange',
+            moment: String(r.moment || ''),
+            heure: normalizeTime(r.heure)
+          }));
+        }
+        if (Array.isArray(data.entrainement)) {
+          state.entrainement = data.entrainement.map(r => ({
+            id: String(r.id || generateId()),
+            date: normalizeDate(r.date),
+            type: String(r.type || 'Autre'),
+            duree: Number(r.duree) || 0,
+            pas: Number(r.pas) || 0,
+            note: String(r.note || '')
+          }));
+        }
+        if (Array.isArray(data.santeRoutine)) {
+          state.santeRoutine = data.santeRoutine.map(r => ({
+            id: String(r.id || generateId()),
+            categorie: r.categorie === 'supplement' ? 'supplement' : 'medicament',
+            nom: String(r.nom || ''),
+            dose: String(r.dose || ''),
+            moment: String(r.moment || 'Matin')
+          }));
+        }
+        if (Array.isArray(data.santePrises)) {
+          state.santePrises = data.santePrises.map(r => ({
+            id: String(r.id || generateId()),
+            date: normalizeDate(r.date),
+            heure: normalizeTime(r.heure),
+            categorie: r.categorie === 'supplement' ? 'supplement' : 'medicament',
+            nom: String(r.nom || ''),
+            dose: String(r.dose || ''),
+            note: String(r.note || '')
+          }));
+        }
+        if (Array.isArray(data.todo)) {
+          state.todo = data.todo.map(r => ({
+            id: String(r.id || generateId()),
+            titre: String(r.titre || ''),
+            priorite: r.priorite === 'haute' ? 'haute' : 'normale',
+            echeance: r.echeance ? normalizeDate(r.echeance) : '',
+            fait: r.fait === true || String(r.fait).toLowerCase() === 'true'
+          }));
+        }
+
+        saveLocalData();
+        renderAll();
+        setSyncStatus('synced');
+        if (showNotify) showToast('Données synchronisées !');
+        return true;
+      } catch (e) {
+        console.error('Erreur synchronisation GET:', e);
+        setSyncStatus('error');
+        if (showNotify) showToast('Erreur de synchro Google Sheets');
+        return false;
       }
     }
 
-    foodCameraInput.addEventListener('change', (e) => {
-      handleFoodPhotoFile(e.target.files && e.target.files[0]);
-    });
-
-    foodPhotoInput.addEventListener('change', (e) => {
-      handleFoodPhotoFile(e.target.files && e.target.files[0]);
-    });
+    async function pushToSheets(payload) {
+      const url = getSyncUrl();
+      if (!url) return;
+      setSyncStatus('syncing');
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         setSyncStatus('synced');
       } catch (e) {
@@ -1795,13 +1776,11 @@
       }
     }
 
-    // Calcule le % de baisse, la moyenne par jour et la projection d'ici la date cible (1er mars par défaut)
     function renderWeightTrends(sortedAsc) {
       const emptyEl = document.getElementById('weight-trend-empty');
       const contentEl = document.getElementById('weight-trend-content');
       if (!emptyEl || !contentEl) return;
 
-      // Regrouper les pesées par journée (moyenne si plusieurs pesées le même jour)
       const byDayMap = new Map();
       sortedAsc.forEach(item => {
         const val = convertWeight(item.valeur, item.unite, state.unit);
@@ -1826,7 +1805,6 @@
       emptyEl.classList.add('hidden');
       contentEl.classList.remove('hidden');
 
-      // 1. % de baisse / variation totale depuis la première pesée
       const firstPt = dailyPoints[0];
       const latestPt = dailyPoints[dailyPoints.length - 1];
       const pctChange = firstPt.val > 0 ? ((latestPt.val - firstPt.val) / firstPt.val) * 100 : 0;
@@ -1836,7 +1814,6 @@
       pctEl.className = `mt-0.5 text-base sm:text-lg font-bold ${pctChange <= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`;
       document.getElementById('stat-weight-pct-sub').textContent = `depuis ${formatDateFR(firstPt.date)}`;
 
-      // 2. Régression linéaire (moindres carrés) sur les 10 dernières journées de pesées
       const recent = dailyPoints.slice(-10);
       const n = recent.length;
       const meanX = recent.reduce((s, p) => s + p.dayNum, 0) / n;
@@ -1858,7 +1835,6 @@
       dailyEl.className = `mt-0.5 text-base sm:text-lg font-bold ${slopePerDay <= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`;
       document.getElementById('stat-weight-weekly').textContent = `${slopePerWeek > 0 ? '+' : ''}${slopePerWeek.toFixed(1)} ${state.unit}/sem.`;
 
-      // 3. Projection à la date cible (1er mars par défaut)
       const targetISO = state.projectionDate || getNextMarchFirstISO();
       const targetDayNum = isoToDayNumber(targetISO);
       const daysUntilTarget = targetDayNum - latestPt.dayNum;
@@ -1874,7 +1850,6 @@
         projEl.textContent = `${latestPt.val.toFixed(1)} ${state.unit}`;
         projSubEl.textContent = 'Date atteinte';
       } else {
-        // Point d'ancrage lissé (tendance actuelle) + extrapolation jusqu'à la date cible
         const smoothedCurrent = meanY + slopePerDay * (latestPt.dayNum - meanX);
         const rawProjected = smoothedCurrent + slopePerDay * daysUntilTarget;
         const minSafe = state.unit === 'kg' ? 30 : 65;
@@ -2081,7 +2056,6 @@
       });
     });
 
-    // Nettoie et analyse la réponse JSON de Gemini même entourée de balises markdown
     function parseGeminiJson(rawText) {
       const cleaned = String(rawText || '')
         .trim()
@@ -2091,9 +2065,7 @@
       return JSON.parse(cleaned);
     }
 
-    // Compression robuste pour photos mobile haute résolution (createImageBitmap + replis)
     async function resizeImageToBase64(file, maxDim = 800, quality = 0.72) {
-      // Méthode 1 : createImageBitmap (gère l'orientation EXIF et économise la mémoire sur Android/iOS)
       if (typeof createImageBitmap === 'function') {
         try {
           const bitmap = await createImageBitmap(file);
@@ -2112,7 +2084,6 @@
         }
       }
 
-      // Méthode 2 : ObjectURL + Image + Canvas
       try {
         return await new Promise((resolve, reject) => {
           const objectUrl = URL.createObjectURL(file);
@@ -2141,7 +2112,6 @@
           img.src = objectUrl;
         });
       } catch (e) {
-        // Méthode 3 : Lecture directe du fichier si le navigateur ne peut pas le redessiner (ex. HEIC)
         return await new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = (ev) => {
@@ -2156,10 +2126,16 @@
       }
     }
 
+    const foodCameraInput = document.getElementById('input-food-camera');
     const foodPhotoInput = document.getElementById('input-food-photo');
     const foodPhotoStatus = document.getElementById('food-photo-status');
     const foodPhotoThumb = document.getElementById('food-photo-thumb');
     const foodPhotoMsg = document.getElementById('food-photo-msg');
+
+    document.getElementById('btn-food-camera').addEventListener('click', () => {
+      foodCameraInput.value = '';
+      foodCameraInput.click();
+    });
 
     document.getElementById('btn-food-photo').addEventListener('click', () => {
       foodPhotoInput.value = '';
@@ -2168,11 +2144,11 @@
 
     document.getElementById('btn-food-photo-clear').addEventListener('click', () => {
       foodPhotoStatus.classList.add('hidden');
+      foodCameraInput.value = '';
       foodPhotoInput.value = '';
     });
 
-    foodPhotoInput.addEventListener('change', async (e) => {
-      const file = e.target.files && e.target.files[0];
+    async function handleFoodPhotoFile(file) {
       if (!file) return;
 
       foodPhotoMsg.textContent = 'Préparation de la photo...';
@@ -2227,6 +2203,14 @@
           foodPhotoMsg.textContent = `Échec de l'analyse (${detail}). Réessayez ou saisissez manuellement.`;
         }
       }
+    }
+
+    foodCameraInput.addEventListener('change', (e) => {
+      handleFoodPhotoFile(e.target.files && e.target.files[0]);
+    });
+
+    foodPhotoInput.addEventListener('change', (e) => {
+      handleFoodPhotoFile(e.target.files && e.target.files[0]);
     });
 
     document.getElementById('food-prev-day').addEventListener('click', () => {
@@ -3113,7 +3097,6 @@
       aiErrorBox.classList.remove('hidden');
     }
 
-    // Appel Gemini optimisé et robuste (texte + photo) avec repli automatique entre modèles
     async function fetchGeminiWithBackoff(payload, timeoutMs = 20000) {
       const apiKey = getGeminiKey();
       const models = [
@@ -3161,9 +3144,7 @@
             err.details = errText;
             lastErr = err;
 
-            // Clé API invalide ou accès refusé : inutile d'essayer d'autres modèles
             if (res.status === 401 || res.status === 403) throw err;
-            // Modèle indisponible ou paramètre non supporté : passer au modèle suivant
             if (res.status === 404 || res.status === 400) break;
             if ((res.status === 429 || res.status >= 500) && attempt < delays.length) {
               await new Promise(r => setTimeout(r, delays[attempt]));
