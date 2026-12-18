@@ -127,6 +127,12 @@
           </svg>
           Entraînement
         </button>
+        <button data-tab="sante" class="nav-btn-desktop flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-sm font-semibold transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+          </svg>
+          Méd. &amp; Supp.
+        </button>
         <button data-tab="todo" class="nav-btn-desktop flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-sm font-semibold transition-all">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
@@ -152,12 +158,12 @@
           <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-blue-600 text-white text-xs shadow-sm">✨</span>
           <span class="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">Saisie Intelligente (IA)</span>
         </div>
-        <span class="text-[11px] text-slate-400 hidden sm:inline">Poids, repas, gym et tâches en une phrase</span>
+        <span class="text-[11px] text-slate-400 hidden sm:inline">Poids, repas, gym, méd./supp. et tâches</span>
       </div>
 
       <form id="form-ai-input" class="flex items-center gap-2">
         <div class="relative flex-1">
-          <input id="input-ai-text" type="text" placeholder="Ex: 205 lbs ce matin, 3 œufs + bacon, 15 min dos, acheter magnésium..." class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input id="input-ai-text" type="text" placeholder="Ex: 205 lbs, 3 œufs, magnésium 400mg, marche 30 min..." class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
           <button id="btn-ai-mic" type="button" title="Dicter en français (fr-CA)" aria-label="Dicter" class="absolute right-1.5 top-1/2 -translate-y-1/2 p-2 rounded-lg text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
@@ -509,6 +515,115 @@
     </section>
 
     <!-- ========================================== -->
+    <!-- ONGLET 3B : MÉDICAMENTS & SUPPLÉMENTS      -->
+    <!-- ========================================== -->
+    <section id="tab-sante" class="hidden space-y-4">
+      <!-- Sélecteur de date -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-2 shadow-sm border border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
+        <button id="sante-prev-day" type="button" aria-label="Jour précédent" class="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+          </svg>
+        </button>
+        <button id="sante-today-btn" type="button" class="text-sm font-bold text-slate-800 dark:text-slate-100 px-3 py-1 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          Aujourd'hui
+        </button>
+        <button id="sante-next-day" type="button" aria-label="Jour suivant" class="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Sélecteur de section : Médicaments vs Suppléments -->
+      <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-800">
+        <button type="button" data-sante-cat="medicament" class="sante-cat-btn py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all">
+          <span>💊 Médicaments</span>
+          <span id="badge-sante-med" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">0</span>
+        </button>
+        <button type="button" data-sante-cat="supplement" class="sante-cat-btn py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all">
+          <span>🌿 Suppléments</span>
+          <span id="badge-sante-supp" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">0</span>
+        </button>
+      </div>
+
+      <!-- Carte 1 : Liste classique (Routine) à cocher en 1 clic -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800 overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 id="sante-routine-heading" class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Ma liste classique</h3>
+            <p class="text-[11px] text-slate-400">Touchez un élément pour le marquer pris aujourd'hui</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-sante-take-all" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold transition-colors">
+              ✓ Tout prendre
+            </button>
+            <button id="btn-toggle-routine-form" type="button" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 dark:hover:bg-blue-900/60 text-blue-600 dark:text-blue-400 text-xs font-semibold transition-colors">
+              + Ajouter à la liste
+            </button>
+          </div>
+        </div>
+
+        <!-- Formulaire pour ajouter un item à la liste classique -->
+        <form id="form-sante-routine" class="hidden p-3.5 bg-slate-50/80 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800 space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="input-routine-name" type="text" required placeholder="Nom (ex: Magnésium, Metformine...)" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <input id="input-routine-dose" type="text" placeholder="Dose (ex: 400 mg, 1 comprimé)" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="input-routine-moment" aria-label="Moment habituel" class="flex-1 min-w-[140px] px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="Matin">☀️ Matin</option>
+              <option value="Midi">🌤️ Midi</option>
+              <option value="Souper">🍽️ Souper</option>
+              <option value="Soir">🌙 Soir / Coucher</option>
+              <option value="Au besoin">⚡ Au besoin</option>
+            </select>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition-all">
+              Enregistrer dans la liste
+            </button>
+          </div>
+        </form>
+
+        <ul id="sante-routine-list" class="divide-y divide-slate-100 dark:divide-slate-800">
+          <li class="p-5 text-center text-xs text-slate-400">Aucun élément classique configuré.</li>
+        </ul>
+      </div>
+
+      <!-- Carte 2 : Prise rapide en direct (Live / ponctuel) -->
+      <form id="form-sante-live" class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 id="sante-live-heading" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Ajout rapide (en direct)</h3>
+          <span class="text-[11px] text-slate-400">Enregistre l'heure automatiquement</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="input-sante-live-name" type="text" required placeholder="Nom (ex: Advil, Vitamine D...)" class="sm:col-span-2 w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input id="input-sante-live-dose" type="text" placeholder="Dose (opt.)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <input id="input-sante-live-note" type="text" placeholder="Note (opt. ex: avec repas, mal de tête)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <button id="btn-sante-live-submit" type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-semibold text-sm shadow-sm transition-all shrink-0">
+            Prendre maintenant
+          </button>
+        </div>
+        <label class="inline-flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 cursor-pointer select-none">
+          <input id="input-sante-live-save-routine" type="checkbox" class="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-blue-600 focus:ring-blue-500" />
+          <span>Ajouter aussi à ma liste classique pour les prochaines fois</span>
+        </label>
+      </form>
+
+      <!-- Carte 3 : Journal des prises du jour -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800 overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+          <h3 id="sante-log-heading" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Prises du jour</h3>
+          <span id="sante-log-count" class="text-xs font-medium text-slate-400">0 prise</span>
+        </div>
+        <ul id="sante-log-list" class="divide-y divide-slate-100 dark:divide-slate-800">
+          <li class="p-6 text-center text-sm text-slate-400">Aucune prise enregistrée pour cette journée.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
     <!-- ONGLET 4 : TO-DO                           -->
     <!-- ========================================== -->
     <section id="tab-todo" class="hidden space-y-4">
@@ -557,7 +672,7 @@
   <!-- NAVIGATION MOBILE (FIXE EN BAS)            -->
   <!-- ========================================== -->
   <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 pb-safe">
-    <div class="grid grid-cols-4 h-16">
+    <div class="grid grid-cols-5 h-16">
       <button data-tab="poids" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/>
@@ -575,6 +690,12 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
         </svg>
         <span>Gym</span>
+      </button>
+      <button data-tab="sante" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+        </svg>
+        <span>Santé</span>
       </button>
       <button data-tab="todo" class="nav-btn-mobile relative flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors">
         <div class="relative">
@@ -644,7 +765,7 @@
   <!-- LOGIQUE APPLICATIVE & SYNCHRO SHEETS       -->
   <!-- ========================================== -->
   <script>
-    const DEFAULT_SYNC_URL = "https://script.google.com/macros/s/AKfycbyzE7cNMGTiWhmHFnMepUUQ0owPiGMcZIdMyl2QoRwdDALx_rlPueFpmFuTF2KOW_7ZTA/exec"; // <-- Collez votre URL Google Apps Script (/exec) entre les guillemets
+    const DEFAULT_SYNC_URL = ""; // <-- Collez votre URL Google Apps Script (/exec) entre les guillemets
 
     const STORAGE_DATA_KEY = 'mon_suivi_data_v1';
     const STORAGE_URL_KEY = 'mon_suivi_sync_url';
@@ -662,6 +783,11 @@
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
       return `${y}-${m}-${day}`;
+    }
+
+    function getCurrentTimeHHMM() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     }
 
     function shiftDateISO(isoDate, deltaDays) {
@@ -750,11 +876,15 @@
       foodStatus: 'mange',
       workoutType: 'Musculation',
       workoutFilter: 'Tous',
+      santeDate: getTodayISO(),
+      santeCat: 'medicament',
       todoPrio: 'normale',
       todoFilter: 'todo',
       poids: [],
       nourriture: [],
       entrainement: [],
+      santeRoutine: [],
+      santePrises: [],
       todo: [],
       aiPendingItems: []
     };
@@ -775,6 +905,8 @@
           state.poids = Array.isArray(parsed.poids) ? parsed.poids : [];
           state.nourriture = Array.isArray(parsed.nourriture) ? parsed.nourriture : [];
           state.entrainement = Array.isArray(parsed.entrainement) ? parsed.entrainement : [];
+          state.santeRoutine = Array.isArray(parsed.santeRoutine) ? parsed.santeRoutine : [];
+          state.santePrises = Array.isArray(parsed.santePrises) ? parsed.santePrises : [];
           state.todo = Array.isArray(parsed.todo) ? parsed.todo : [];
         }
         const rawGoal = localStorage.getItem(STORAGE_WEIGHT_GOAL_KEY);
@@ -798,6 +930,8 @@
           poids: state.poids,
           nourriture: state.nourriture,
           entrainement: state.entrainement,
+          santeRoutine: state.santeRoutine,
+          santePrises: state.santePrises,
           todo: state.todo
         }));
       } catch (e) {
@@ -873,6 +1007,26 @@
             type: String(r.type || 'Autre'),
             duree: Number(r.duree) || 0,
             pas: Number(r.pas) || 0,
+            note: String(r.note || '')
+          }));
+        }
+        if (Array.isArray(data.santeRoutine)) {
+          state.santeRoutine = data.santeRoutine.map(r => ({
+            id: String(r.id || generateId()),
+            categorie: r.categorie === 'supplement' ? 'supplement' : 'medicament',
+            nom: String(r.nom || ''),
+            dose: String(r.dose || ''),
+            moment: String(r.moment || 'Matin')
+          }));
+        }
+        if (Array.isArray(data.santePrises)) {
+          state.santePrises = data.santePrises.map(r => ({
+            id: String(r.id || generateId()),
+            date: normalizeDate(r.date),
+            heure: String(r.heure || ''),
+            categorie: r.categorie === 'supplement' ? 'supplement' : 'medicament',
+            nom: String(r.nom || ''),
+            dose: String(r.dose || ''),
             note: String(r.note || '')
           }));
         }
@@ -1013,7 +1167,7 @@
     // ==========================================
     function switchTab(tabName) {
       state.activeTab = tabName;
-      ['poids', 'nourriture', 'entrainement', 'todo'].forEach(t => {
+      ['poids', 'nourriture', 'entrainement', 'sante', 'todo'].forEach(t => {
         const sec = document.getElementById(`tab-${t}`);
         if (t === tabName) sec.classList.remove('hidden');
         else sec.classList.add('hidden');
@@ -1804,6 +1958,323 @@
     }
 
     // ==========================================
+    // 8A. ONGLET MÉDICAMENTS & SUPPLÉMENTS
+    // ==========================================
+    function updateSanteDateUI() {
+      document.getElementById('sante-today-btn').textContent = formatDateFR(state.santeDate);
+    }
+
+    function updateSanteCatUI() {
+      const isMed = state.santeCat === 'medicament';
+      document.querySelectorAll('.sante-cat-btn').forEach(btn => {
+        if (btn.dataset.santeCat === state.santeCat) {
+          btn.className = isMed
+            ? 'sante-cat-btn py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
+            : 'sante-cat-btn py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm';
+        } else {
+          btn.className = 'sante-cat-btn py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200';
+        }
+      });
+
+      document.getElementById('sante-routine-heading').textContent = isMed
+        ? '💊 Mes médicaments classiques'
+        : '🌿 Mes suppléments classiques';
+      document.getElementById('sante-live-heading').textContent = isMed
+        ? 'Prise rapide : Médicament (live)'
+        : 'Prise rapide : Supplément (live)';
+      document.getElementById('sante-log-heading').textContent = isMed
+        ? 'Médicaments pris ce jour'
+        : 'Suppléments pris ce jour';
+
+      document.getElementById('input-routine-name').placeholder = isMed
+        ? 'Nom (ex: Metformine, Aspirine...)'
+        : 'Nom (ex: Magnésium, Vitamine D, Oméga-3...)';
+      document.getElementById('input-sante-live-name').placeholder = isMed
+        ? 'Médicament (ex: Advil, Tylenol...)'
+        : 'Supplément (ex: Magnésium, Créatine...)';
+
+      const submitBtn = document.getElementById('btn-sante-live-submit');
+      submitBtn.className = isMed
+        ? 'px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-semibold text-sm shadow-sm transition-all shrink-0'
+        : 'px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-semibold text-sm shadow-sm transition-all shrink-0';
+    }
+
+    document.querySelectorAll('.sante-cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.santeCat = btn.dataset.santeCat;
+        updateSanteCatUI();
+        renderSante();
+      });
+    });
+
+    document.getElementById('sante-prev-day').addEventListener('click', () => {
+      state.santeDate = shiftDateISO(state.santeDate, -1);
+      updateSanteDateUI();
+      renderSante();
+    });
+
+    document.getElementById('sante-next-day').addEventListener('click', () => {
+      state.santeDate = shiftDateISO(state.santeDate, 1);
+      updateSanteDateUI();
+      renderSante();
+    });
+
+    document.getElementById('sante-today-btn').addEventListener('click', () => {
+      state.santeDate = getTodayISO();
+      updateSanteDateUI();
+      renderSante();
+    });
+
+    const routineFormEl = document.getElementById('form-sante-routine');
+    const toggleRoutineBtn = document.getElementById('btn-toggle-routine-form');
+
+    toggleRoutineBtn.addEventListener('click', () => {
+      const hidden = routineFormEl.classList.toggle('hidden');
+      toggleRoutineBtn.textContent = hidden ? '+ Ajouter à la liste' : 'Fermer';
+      if (!hidden) document.getElementById('input-routine-name').focus();
+    });
+
+    routineFormEl.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameEl = document.getElementById('input-routine-name');
+      const doseEl = document.getElementById('input-routine-dose');
+      const momentEl = document.getElementById('input-routine-moment');
+      const nom = nameEl.value.trim();
+      if (!nom) return;
+
+      const row = {
+        id: generateId(),
+        categorie: state.santeCat,
+        nom,
+        dose: doseEl.value.trim(),
+        moment: momentEl.value || 'Matin'
+      };
+
+      state.santeRoutine.push(row);
+      saveLocalData();
+      renderSante();
+
+      nameEl.value = '';
+      doseEl.value = '';
+      routineFormEl.classList.add('hidden');
+      toggleRoutineBtn.textContent = '+ Ajouter à la liste';
+      showToast('Ajouté à votre liste classique !');
+      pushToSheets({ action: 'add', sheet: 'SanteRoutine', row });
+    });
+
+    document.getElementById('form-sante-live').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameEl = document.getElementById('input-sante-live-name');
+      const doseEl = document.getElementById('input-sante-live-dose');
+      const noteEl = document.getElementById('input-sante-live-note');
+      const saveRoutineEl = document.getElementById('input-sante-live-save-routine');
+
+      const nom = nameEl.value.trim();
+      if (!nom) return;
+
+      const row = {
+        id: generateId(),
+        date: state.santeDate,
+        heure: getCurrentTimeHHMM(),
+        categorie: state.santeCat,
+        nom,
+        dose: doseEl.value.trim(),
+        note: noteEl.value.trim()
+      };
+
+      state.santePrises.push(row);
+      pushToSheets({ action: 'add', sheet: 'SantePrises', row });
+
+      // Si l'utilisateur a coché "Ajouter aussi à ma liste classique"
+      if (saveRoutineEl.checked) {
+        const exists = state.santeRoutine.some(r => r.categorie === state.santeCat && r.nom.toLowerCase() === nom.toLowerCase());
+        if (!exists) {
+          const routineRow = {
+            id: generateId(),
+            categorie: state.santeCat,
+            nom,
+            dose: row.dose,
+            moment: 'Matin'
+          };
+          state.santeRoutine.push(routineRow);
+          pushToSheets({ action: 'add', sheet: 'SanteRoutine', row: routineRow });
+        }
+        saveRoutineEl.checked = false;
+      }
+
+      saveLocalData();
+      renderSante();
+
+      nameEl.value = '';
+      doseEl.value = '';
+      noteEl.value = '';
+      nameEl.focus();
+      showToast(state.santeCat === 'medicament' ? 'Médicament enregistré !' : 'Supplément enregistré !');
+    });
+
+    function toggleRoutineItemTaken(routineId) {
+      const routineItem = state.santeRoutine.find(r => r.id === routineId);
+      if (!routineItem) return;
+
+      const existing = state.santePrises.find(p =>
+        p.date === state.santeDate &&
+        p.categorie === routineItem.categorie &&
+        p.nom.toLowerCase() === routineItem.nom.toLowerCase()
+      );
+
+      if (existing) {
+        deleteRow('SantePrises', 'santePrises', existing.id);
+      } else {
+        const row = {
+          id: generateId(),
+          date: state.santeDate,
+          heure: getCurrentTimeHHMM(),
+          categorie: routineItem.categorie,
+          nom: routineItem.nom,
+          dose: routineItem.dose || '',
+          note: routineItem.moment ? `Classique · ${routineItem.moment}` : 'Classique'
+        };
+        state.santePrises.push(row);
+        saveLocalData();
+        renderSante();
+        showToast(`${routineItem.nom} marqué pris !`);
+        pushToSheets({ action: 'add', sheet: 'SantePrises', row });
+      }
+    }
+
+    document.getElementById('btn-sante-take-all').addEventListener('click', () => {
+      const catRoutine = state.santeRoutine.filter(r => r.categorie === state.santeCat && r.moment !== 'Au besoin');
+      let addedCount = 0;
+
+      catRoutine.forEach(r => {
+        const already = state.santePrises.some(p =>
+          p.date === state.santeDate &&
+          p.categorie === r.categorie &&
+          p.nom.toLowerCase() === r.nom.toLowerCase()
+        );
+        if (!already) {
+          const row = {
+            id: generateId(),
+            date: state.santeDate,
+            heure: getCurrentTimeHHMM(),
+            categorie: r.categorie,
+            nom: r.nom,
+            dose: r.dose || '',
+            note: r.moment ? `Classique · ${r.moment}` : 'Classique'
+          };
+          state.santePrises.push(row);
+          pushToSheets({ action: 'add', sheet: 'SantePrises', row });
+          addedCount++;
+        }
+      });
+
+      if (addedCount > 0) {
+        saveLocalData();
+        renderSante();
+        showToast(`${addedCount} prise${addedCount > 1 ? 's' : ''} enregistrée${addedCount > 1 ? 's' : ''} !`);
+      } else {
+        showToast('Tout est déjà pris pour cette journée !');
+      }
+    });
+
+    function renderSante() {
+      const dayAllPrises = state.santePrises.filter(p => p.date === state.santeDate);
+      const medCount = dayAllPrises.filter(p => p.categorie === 'medicament').length;
+      const suppCount = dayAllPrises.filter(p => p.categorie === 'supplement').length;
+
+      document.getElementById('badge-sante-med').textContent = medCount;
+      document.getElementById('badge-sante-supp').textContent = suppCount;
+
+      const momentOrder = { Matin: 1, Midi: 2, Souper: 3, Soir: 4, 'Au besoin': 5 };
+      const catRoutine = state.santeRoutine
+        .filter(r => r.categorie === state.santeCat)
+        .sort((a, b) => (momentOrder[a.moment] || 9) - (momentOrder[b.moment] || 9));
+
+      const catPrises = dayAllPrises.filter(p => p.categorie === state.santeCat);
+
+      // Bouton "Tout prendre" visible s'il y a au moins 1 item classique régulier non pris
+      const hasUntakenRegular = catRoutine.some(r =>
+        r.moment !== 'Au besoin' &&
+        !catPrises.some(p => p.nom.toLowerCase() === r.nom.toLowerCase())
+      );
+      document.getElementById('btn-sante-take-all').classList.toggle('hidden', !hasUntakenRegular);
+
+      // Rendu liste classique
+      const routineListEl = document.getElementById('sante-routine-list');
+      if (catRoutine.length === 0) {
+        routineListEl.innerHTML = `<li class="p-5 text-center text-xs text-slate-400">Aucun élément dans votre liste classique. Cliquez sur <strong>+ Ajouter à la liste</strong> pour préparer vos prises habituelles.</li>`;
+      } else {
+        routineListEl.innerHTML = catRoutine.map(item => {
+          const takenObj = catPrises.find(p => p.nom.toLowerCase() === item.nom.toLowerCase());
+          const isTaken = Boolean(takenObj);
+          return `
+            <li class="px-4 py-3 flex items-center justify-between gap-2 ${isTaken ? 'bg-emerald-50/50 dark:bg-emerald-950/20' : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'} transition-colors">
+              <button type="button" data-toggle-routine="${item.id}" class="flex items-center gap-3 flex-1 min-w-0 text-left">
+                <span class="w-6 h-6 rounded-lg flex items-center justify-center border-2 transition-all shrink-0 ${isTaken ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 dark:border-slate-600 text-transparent'}">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                  </svg>
+                </span>
+                <div class="min-w-0">
+                  <div class="text-sm font-semibold ${isTaken ? 'text-emerald-800 dark:text-emerald-300' : 'text-slate-900 dark:text-white'} flex items-center gap-1.5 flex-wrap">
+                    <span class="truncate">${escapeHTML(item.nom)}</span>
+                    ${item.dose ? `<span class="text-xs font-medium text-slate-500 dark:text-slate-400">(${escapeHTML(item.dose)})</span>` : ''}
+                  </div>
+                  <div class="flex items-center gap-2 mt-0.5 text-[11px] text-slate-400">
+                    <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">${escapeHTML(item.moment || 'Matin')}</span>
+                    ${isTaken && takenObj.heure ? `<span class="text-emerald-600 dark:text-emerald-400 font-semibold">✓ Pris à ${escapeHTML(takenObj.heure)}</span>` : ''}
+                  </div>
+                </div>
+              </button>
+              <button type="button" data-del-routine="${item.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors shrink-0" aria-label="Retirer de la liste classique" title="Retirer de la liste classique">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+            </li>
+          `;
+        }).join('');
+
+        routineListEl.querySelectorAll('[data-toggle-routine]').forEach(btn => {
+          btn.addEventListener('click', () => toggleRoutineItemTaken(btn.dataset.toggleRoutine));
+        });
+        routineListEl.querySelectorAll('[data-del-routine]').forEach(btn => {
+          btn.addEventListener('click', () => deleteRow('SanteRoutine', 'santeRoutine', btn.dataset.delRoutine));
+        });
+      }
+
+      // Rendu historique du jour
+      document.getElementById('sante-log-count').textContent = `${catPrises.length} prise${catPrises.length > 1 ? 's' : ''}`;
+      const logListEl = document.getElementById('sante-log-list');
+      if (catPrises.length === 0) {
+        logListEl.innerHTML = `<li class="p-6 text-center text-sm text-slate-400">Aucune prise enregistrée pour cette journée.</li>`;
+        return;
+      }
+
+      logListEl.innerHTML = [...catPrises].reverse().map(item => `
+        <li class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-sm font-bold text-slate-900 dark:text-white">${item.categorie === 'medicament' ? '💊' : '🌿'} ${escapeHTML(item.nom)}</span>
+              ${item.dose ? `<span class="px-2 py-0.5 rounded-md text-xs font-semibold ${item.categorie === 'medicament' ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300' : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'}">${escapeHTML(item.dose)}</span>` : ''}
+              ${item.heure ? `<span class="text-xs font-medium text-slate-400">${escapeHTML(item.heure)}</span>` : ''}
+            </div>
+            ${item.note ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 break-words">${escapeHTML(item.note)}</p>` : ''}
+          </div>
+          <button data-del-prise="${item.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors shrink-0" aria-label="Supprimer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+            </svg>
+          </button>
+        </li>
+      `).join('');
+
+      logListEl.querySelectorAll('[data-del-prise]').forEach(btn => {
+        btn.addEventListener('click', () => deleteRow('SantePrises', 'santePrises', btn.dataset.delPrise));
+      });
+    }
+
+    // ==========================================
     // 8B. ONGLET TO-DO
     // ==========================================
     function updateTodoPrioUI() {
@@ -2034,10 +2505,11 @@
       const today = getTodayISO();
       const systemPrompt = `Tu es l'assistant d'une application personnelle de suivi santé et tâches (Mon Suivi).
 Date d'aujourd'hui : ${today}. Unité de poids par défaut de l'utilisateur : ${state.unit}.
-Analyse le texte libre de l'utilisateur en français et extrais toutes les entrées détectées dans les 4 catégories :
+Analyse le texte libre de l'utilisateur en français et extrais toutes les entrées détectées dans les 5 catégories :
 - poids : valeur numérique, unité ("lbs" ou "kg"), date (YYYY-MM-DD, par défaut ${today}), note optionnelle.
 - nourriture : aliment/repas, estimation réaliste des glucides (g), protéines (g) et calories (kcal), jeune (true si jeûne), statut ("prevu" si l'utilisateur parle d'un menu prévu/planifié/à venir, sinon "mange"), moment ("Déjeuner", "Dîner", "Souper", "Collation" ou ""), date (YYYY-MM-DD).
 - entrainement : type parmi ["Musculation", "Marche", "Cardio", "Mobilité", "Autre"], duree en minutes (entier), pas (nombre de pas entier si mentionné, sinon 0), note libre, date (YYYY-MM-DD).
+- sante : médicament ou supplément pris (categorie: "medicament" ou "supplement", nom, dose ex: "400 mg" ou "", note optionnelle, date YYYY-MM-DD).
 - todo : titre de la tâche à faire ou rappel, priorite ("normale" ou "haute"), echeance (YYYY-MM-DD ou chaîne vide "").
 Retourne uniquement les listes pertinentes (laisse un tableau vide [] si rien n'est détecté pour une catégorie).`;
 
@@ -2091,6 +2563,20 @@ Retourne uniquement les listes pertinentes (laisse un tableau vide [] si rien n'
                     date: { type: "STRING" }
                   },
                   required: ["type", "duree", "date"]
+                }
+              },
+              sante: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    categorie: { type: "STRING" },
+                    nom: { type: "STRING" },
+                    dose: { type: "STRING" },
+                    note: { type: "STRING" },
+                    date: { type: "STRING" }
+                  },
+                  required: ["categorie", "nom", "date"]
                 }
               },
               todo: {
@@ -2165,6 +2651,22 @@ Retourne uniquement les listes pertinentes (laisse un tableau vide [] si rien n'
             }
           });
         });
+        (parsed.sante || []).forEach(s => {
+          pending.push({
+            checked: true,
+            category: 'sante',
+            sheet: 'SantePrises',
+            data: {
+              id: generateId(),
+              date: normalizeDate(s.date),
+              heure: getCurrentTimeHHMM(),
+              categorie: s.categorie === 'supplement' ? 'supplement' : 'medicament',
+              nom: String(s.nom || ''),
+              dose: String(s.dose || ''),
+              note: String(s.note || '')
+            }
+          });
+        });
         (parsed.todo || []).forEach(t => {
           pending.push({
             checked: true,
@@ -2204,6 +2706,7 @@ Retourne uniquement les listes pertinentes (laisse un tableau vide [] si rien n'
         poids: { label: '⚖️ Poids', cls: 'bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300' },
         nourriture: { label: '🍽️ Repas', cls: 'bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300' },
         entrainement: { label: '⚡ Gym', cls: 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300' },
+        sante: { label: '💊 Santé', cls: 'bg-teal-100 dark:bg-teal-950 text-teal-700 dark:text-teal-300' },
         todo: { label: '✅ To-Do', cls: 'bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300' }
       };
 
@@ -2218,6 +2721,9 @@ Retourne uniquement les listes pertinentes (laisse un tableau vide [] si rien n'
           summary = `${tagPrevu}${tagMoment}<strong>${escapeHTML(item.data.aliment)}</strong> · <span class="text-amber-600 dark:text-amber-400 font-semibold">${item.data.glucides}g G</span> · ${item.data.proteines}g P · ${item.data.calories} kcal`;
         } else if (item.category === 'entrainement') {
           summary = `<strong>${escapeHTML(item.data.type)}</strong>${item.data.duree ? ` · ${item.data.duree} min` : ''}${item.data.pas ? ` · 👟 ${Number(item.data.pas).toLocaleString('fr-CA')} pas` : ''}${item.data.note ? ` · ${escapeHTML(item.data.note)}` : ''}`;
+        } else if (item.category === 'sante') {
+          const catTag = item.data.categorie === 'medicament' ? '💊 Médicament' : '🌿 Supplément';
+          summary = `${catTag} : <strong>${escapeHTML(item.data.nom)}</strong>${item.data.dose ? ` (${escapeHTML(item.data.dose)})` : ''}${item.data.note ? ` · ${escapeHTML(item.data.note)}` : ''}`;
         } else if (item.category === 'todo') {
           summary = `<strong>${escapeHTML(item.data.titre)}</strong>${item.data.priorite === 'haute' ? ' · 🔥 Haute' : ''}${item.data.echeance ? ` · 📅 ${formatDateFR(item.data.echeance)}` : ''}`;
         }
@@ -2254,6 +2760,7 @@ Retourne uniquement les listes pertinentes (laisse un tableau vide [] si rien n'
 
       selected.forEach(item => {
         if (item.category === 'todo') state.todo.unshift(item.data);
+        else if (item.category === 'sante') state.santePrises.push(item.data);
         else state[item.category].push(item.data);
         pushToSheets({ action: 'add', sheet: item.sheet, row: item.data });
       });
@@ -2295,6 +2802,10 @@ Retourne uniquement les listes pertinentes (laisse un tableau vide [] si rien n'
         if (w.note) noteParts.push(w.note);
         rows.push(['Entraînement', w.date, w.type, w.duree || '', 'min', '', '', '', noteParts.join(' - ')]);
       });
+      state.santePrises.forEach(s => {
+        const catLabel = s.categorie === 'medicament' ? 'Médicament' : 'Supplément';
+        rows.push([catLabel, s.date, s.nom, s.dose || '', s.heure || '', '', '', '', s.note || '']);
+      });
       state.todo.forEach(t => {
         rows.push(['To-Do', t.echeance || '', t.titre, t.fait ? 'Terminée' : 'À faire', t.priorite, '', '', '', '']);
       });
@@ -2319,6 +2830,7 @@ Retourne uniquement les listes pertinentes (laisse un tableau vide [] si rien n'
       renderWeights();
       renderFoods();
       renderWorkouts();
+      renderSante();
       renderTodos();
     }
 
@@ -2330,6 +2842,8 @@ Retourne uniquement les listes pertinentes (laisse un tableau vide [] si rien n'
     updateFoodDateUI();
     updateFoodStatusUI();
     updateWorkoutTypeUI();
+    updateSanteDateUI();
+    updateSanteCatUI();
     updateTodoPrioUI();
     updateTodoFilterUI();
     renderAll();
