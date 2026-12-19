@@ -277,28 +277,35 @@
           </button>
         </div>
 
-        <form id="form-weight-goal" class="hidden flex flex-wrap sm:flex-nowrap items-center gap-2">
-          <div class="relative flex-1 min-w-[140px]">
-            <input id="input-weight-goal" type="number" step="0.1" min="20" max="999" required placeholder="Ex: 185.0" class="w-full pl-3 pr-10 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            <span id="input-weight-goal-unit" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">lbs</span>
+        <form id="form-weight-goal" class="hidden space-y-2">
+          <div class="grid grid-cols-2 gap-2">
+            <div class="relative">
+              <input id="input-weight-goal" type="number" step="0.1" min="20" max="999" required placeholder="Poids cible (ex: 185)" class="w-full pl-3 pr-10 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <span id="input-weight-goal-unit" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">lbs</span>
+            </div>
+            <input id="input-weight-goal-date" type="date" aria-label="Date de l'objectif" title="Date de l'objectif" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-all">
-            Enregistrer
-          </button>
-          <button id="btn-clear-weight-goal" type="button" class="hidden px-3 py-2 rounded-xl bg-slate-100 hover:bg-red-50 dark:bg-slate-800 dark:hover:bg-red-950/50 text-slate-500 hover:text-red-600 text-xs font-semibold transition-all">
-            Effacer
-          </button>
+          <div class="flex items-center gap-2">
+            <button type="submit" class="flex-1 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-all">
+              Enregistrer l'objectif
+            </button>
+            <button id="btn-clear-weight-goal" type="button" class="hidden px-3 py-2 rounded-xl bg-slate-100 hover:bg-red-50 dark:bg-slate-800 dark:hover:bg-red-950/50 text-slate-500 hover:text-red-600 text-xs font-semibold transition-all">
+              Effacer
+            </button>
+          </div>
         </form>
 
         <div id="weight-goal-display" class="hidden space-y-2">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div class="text-sm font-bold text-slate-900 dark:text-white">
               Cible : <span id="goal-target-text" class="text-emerald-600 dark:text-emerald-400">--</span>
+              <span id="goal-date-text" class="text-xs font-medium text-slate-400 ml-1"></span>
             </div>
             <span id="goal-diff-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
               --
             </span>
           </div>
+          <div id="goal-required-pace" class="hidden text-xs font-medium px-3 py-2 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-900/60"></div>
           <div id="goal-progress-wrap" class="space-y-1">
             <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
               <div id="goal-progress-bar" class="h-full rounded-full bg-gradient-to-r from-blue-500 to-emerald-500 transition-all duration-500" style="width: 0%"></div>
@@ -308,22 +315,28 @@
         </div>
 
         <div id="weight-goal-empty" class="text-xs text-slate-400">
-          Aucun objectif défini. Cliquez sur <strong>Définir</strong> pour fixer votre poids cible et suivre votre progression.
+          Aucun objectif défini. Cliquez sur <strong>Définir</strong> pour fixer votre poids cible, votre date et voir le rythme requis par jour.
         </div>
       </div>
 
       <!-- Graphique SVG de la courbe de poids -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800">
-        <div class="flex items-center justify-between mb-3">
-          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Évolution</span>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Évolution &amp; Tendance</span>
           <div class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 text-xs font-semibold">
-            <button data-range="7" type="button" class="weight-range-btn px-2.5 py-1 rounded-md transition-all">7j</button>
-            <button data-range="30" type="button" class="weight-range-btn px-2.5 py-1 rounded-md transition-all">30j</button>
-            <button data-range="all" type="button" class="weight-range-btn px-2.5 py-1 rounded-md transition-all">Tout</button>
+            <button data-range="7" type="button" class="weight-range-btn px-2 py-1 rounded-md transition-all">7j</button>
+            <button data-range="30" type="button" class="weight-range-btn px-2 py-1 rounded-md transition-all">30j</button>
+            <button data-range="all" type="button" class="weight-range-btn px-2 py-1 rounded-md transition-all">Tout</button>
+            <button data-range="objectif" type="button" class="weight-range-btn px-2 py-1 rounded-md transition-all">🎯 Objectif</button>
           </div>
         </div>
-        <div id="weight-chart-container" class="w-full h-44 flex items-center justify-center text-sm text-slate-400">
+        <div id="weight-chart-container" class="w-full h-48 flex items-center justify-center text-sm text-slate-400">
           Ajoutez au moins 2 pesées pour voir la courbe.
+        </div>
+        <div id="weight-chart-legend" class="hidden mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-blue-600 inline-block rounded"></span>Pesées</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 border-t-2 border-dashed border-violet-500 inline-block"></span>Tendance estimée</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 border-t-2 border-dashed border-emerald-500 inline-block"></span>Trajectoire objectif</span>
         </div>
       </div>
 
@@ -451,9 +464,32 @@
         <ul id="food-planned-list" class="divide-y divide-indigo-200/50 dark:divide-indigo-900/50"></ul>
       </div>
 
+      <!-- Planificateur de menus (2 ou 3 jours : Matin / Midi / Soir) -->
+      <div id="food-planner-card" class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800 overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <button id="btn-toggle-planner" type="button" class="flex items-center gap-2 text-left">
+            <span class="text-sm">📅</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">Planificateur de menus (Matin / Midi / Soir)</span>
+          </button>
+          <div class="flex items-center gap-1.5">
+            <div class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 text-[11px] font-semibold">
+              <button type="button" data-planner-days="2" class="planner-days-btn px-2 py-0.5 rounded-md transition-all">2 j</button>
+              <button type="button" data-planner-days="3" class="planner-days-btn px-2 py-0.5 rounded-md transition-all">3 j</button>
+            </div>
+            <button id="btn-toggle-planner-chevron" type="button" aria-label="Afficher ou masquer le planificateur" class="px-2 py-1 rounded-lg text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition-colors">
+              Ouvrir
+            </button>
+          </div>
+        </div>
+        <div id="food-planner-body" class="hidden p-3 space-y-3 bg-slate-50/50 dark:bg-slate-950/30">
+          <div id="food-planner-grid" class="grid grid-cols-1 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- Journal des repas mangés -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800 overflow-hidden">
         <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Repas mangés</h3>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Journal du jour</h3>
           <span id="food-count" class="text-xs font-medium text-slate-400">0 entrée</span>
         </div>
         <ul id="food-list" class="divide-y divide-slate-100 dark:divide-slate-800">
@@ -467,61 +503,53 @@
     <!-- ========================================== -->
     <section id="tab-entrainement" class="hidden space-y-4">
       <div class="grid grid-cols-3 gap-2.5">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200/70 dark:border-slate-800">
-          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Séances</div>
-          <div id="stat-workout-sessions" class="mt-0.5 text-xl sm:text-2xl font-bold text-blue-600 dark:text-blue-400">0</div>
-          <div class="text-[10px] text-slate-400">cette sem.</div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200/70 dark:border-slate-800 text-center">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Séances (sem.)</div>
+          <div id="stat-workout-sessions" class="mt-1 text-xl font-bold text-blue-600 dark:text-blue-400">0</div>
         </div>
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200/70 dark:border-slate-800">
-          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Temps</div>
-          <div id="stat-workout-minutes" class="mt-0.5 text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400">0</div>
-          <div class="text-[10px] text-slate-400">minutes</div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200/70 dark:border-slate-800 text-center">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Minutes</div>
+          <div id="stat-workout-minutes" class="mt-1 text-xl font-bold text-emerald-600 dark:text-emerald-400">0</div>
         </div>
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200/70 dark:border-slate-800">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200/70 dark:border-slate-800 text-center">
           <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Pas</div>
-          <div id="stat-workout-steps" class="mt-0.5 text-xl sm:text-2xl font-bold text-amber-600 dark:text-amber-400">0</div>
-          <div class="text-[10px] text-slate-400">cette sem.</div>
+          <div id="stat-workout-steps" class="mt-1 text-xl font-bold text-amber-600 dark:text-amber-400">0</div>
         </div>
       </div>
 
       <form id="form-workout" class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-3">
-        <div>
-          <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Type d'activité</label>
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" data-type="Musculation" class="workout-type-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all">🏋️ Musculation</button>
-            <button type="button" data-type="Marche" class="workout-type-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all">🚶 Marche</button>
-            <button type="button" data-type="Cardio" class="workout-type-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all">🏃 Cardio</button>
-            <button type="button" data-type="Mobilité" class="workout-type-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all">🧘 Mobilité</button>
-            <button type="button" data-type="Autre" class="workout-type-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all">⚡ Autre</button>
-          </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-type="Musculation" class="workout-type-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">🏋️ Musculation</button>
+          <button type="button" data-type="Marche" class="workout-type-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">🚶 Marche</button>
+          <button type="button" data-type="Cardio" class="workout-type-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">🏃 Cardio</button>
+          <button type="button" data-type="Mobilité" class="workout-type-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">🧘 Mobilité</button>
+          <button type="button" data-type="Autre" class="workout-type-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">⚡ Autre</button>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <input id="input-workout-date" type="date" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          <div class="grid grid-cols-2 sm:col-span-2 gap-2">
-            <div class="relative">
-              <input id="input-workout-duration" type="number" min="1" max="600" placeholder="Durée" class="w-full pl-3 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">min</span>
-            </div>
-            <div class="relative">
-              <input id="input-workout-steps" type="number" min="0" max="200000" step="1" placeholder="Pas (opt.)" class="w-full pl-3 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">pas</span>
-            </div>
+        <div class="grid grid-cols-3 gap-2">
+          <input id="input-workout-date" type="date" required class="px-2.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <div class="relative">
+            <input id="input-workout-duration" type="number" min="0" max="600" placeholder="Durée" class="w-full pl-3 pr-9 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">min</span>
+          </div>
+          <div class="relative">
+            <input id="input-workout-steps" type="number" min="0" max="200000" placeholder="Pas" class="w-full pl-3 pr-9 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">pas</span>
           </div>
         </div>
 
         <div class="flex flex-col sm:flex-row gap-2">
-          <input id="input-workout-notes" type="text" placeholder="Note libre (ex: Dos/Pecs, 5 km)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-semibold text-sm shadow-sm transition-all">
+          <input id="input-workout-notes" type="text" placeholder="Notes (ex: Haut du corps, 5 km...)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-semibold text-sm shadow-sm transition-all shrink-0">
             Ajouter
           </button>
         </div>
       </form>
 
       <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800 overflow-hidden">
-        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
           <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Historique</h3>
-          <select id="workout-filter-type" aria-label="Filtrer par type" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 border-none focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <select id="workout-filter-type" aria-label="Filtrer par type" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
             <option value="Tous">Tous les types</option>
             <option value="Musculation">🏋️ Musculation</option>
             <option value="Marche">🚶 Marche</option>
@@ -559,11 +587,11 @@
       <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-800">
         <button type="button" data-sante-cat="medicament" class="sante-cat-btn py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all">
           <span>💊 Médicaments</span>
-          <span id="badge-sante-med" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">0</span>
+          <span id="badge-sante-med" class="px-1.5 py-0.5 rounded-full text-[11px] bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">0</span>
         </button>
         <button type="button" data-sante-cat="supplement" class="sante-cat-btn py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all">
           <span>🌿 Suppléments</span>
-          <span id="badge-sante-supp" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">0</span>
+          <span id="badge-sante-supp" class="px-1.5 py-0.5 rounded-full text-[11px] bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">0</span>
         </button>
       </div>
 
@@ -728,7 +756,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres &amp; Synchronisation</h2>
-          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">v2.8</span>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">v2.9.1</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -953,11 +981,13 @@
     const state = {
       activeTab: 'poids',
       unit: localStorage.getItem(STORAGE_UNIT_KEY) || 'lbs',
-      weightRange: '30',
+      weightRange: 'objectif',
       weightGoal: null,
       projectionDate: localStorage.getItem(STORAGE_PROJ_DATE_KEY) || getNextMarchFirstISO(),
       foodDate: getTodayISO(),
       foodStatus: 'mange',
+      foodPlannerOpen: false,
+      foodPlannerDays: 3,
       workoutType: 'Musculation',
       workoutFilter: 'Tous',
       santeDate: getTodayISO(),
@@ -1671,6 +1701,7 @@
     const weightGoalForm = document.getElementById('form-weight-goal');
     const weightGoalEditBtn = document.getElementById('weight-goal-edit-btn');
     const weightGoalInput = document.getElementById('input-weight-goal');
+    const weightGoalDateInput = document.getElementById('input-weight-goal-date');
     const weightGoalClearBtn = document.getElementById('btn-clear-weight-goal');
 
     weightGoalEditBtn.addEventListener('click', () => {
@@ -1684,6 +1715,7 @@
           weightGoalInput.value = '';
           weightGoalClearBtn.classList.add('hidden');
         }
+        if (weightGoalDateInput) weightGoalDateInput.value = state.projectionDate || getNextMarchFirstISO();
         weightGoalForm.classList.remove('hidden');
         weightGoalEditBtn.textContent = 'Fermer';
         weightGoalInput.focus();
@@ -1697,6 +1729,12 @@
       e.preventDefault();
       const val = parseFloat(weightGoalInput.value);
       if (isNaN(val) || val <= 0) return;
+
+      if (weightGoalDateInput && weightGoalDateInput.value) {
+        state.projectionDate = normalizeDate(weightGoalDateInput.value);
+        localStorage.setItem(STORAGE_PROJ_DATE_KEY, state.projectionDate);
+        if (projDateInput) projDateInput.value = state.projectionDate;
+      }
 
       state.weightGoal = { target: Number(val.toFixed(1)), unite: state.unit };
       localStorage.setItem(STORAGE_WEIGHT_GOAL_KEY, JSON.stringify(state.weightGoal));
@@ -1717,7 +1755,9 @@
       const displayEl = document.getElementById('weight-goal-display');
       const emptyEl = document.getElementById('weight-goal-empty');
       const targetTextEl = document.getElementById('goal-target-text');
+      const dateTextEl = document.getElementById('goal-date-text');
       const diffBadgeEl = document.getElementById('goal-diff-badge');
+      const paceEl = document.getElementById('goal-required-pace');
       const progressWrapEl = document.getElementById('goal-progress-wrap');
       const progressBarEl = document.getElementById('goal-progress-bar');
       const progressCaptionEl = document.getElementById('goal-progress-caption');
@@ -1737,15 +1777,22 @@
       const targetVal = convertWeight(state.weightGoal.target, state.weightGoal.unite, state.unit);
       targetTextEl.textContent = `${targetVal.toFixed(1)} ${state.unit}`;
 
+      const targetISO = state.projectionDate || getNextMarchFirstISO();
+      const [ty, tm, td] = targetISO.split('-').map(Number);
+      const targetLabel = new Date(ty, tm - 1, td).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short', year: 'numeric' });
+      if (dateTextEl) dateTextEl.textContent = `pour le ${targetLabel}`;
+
       if (sortedAsc.length === 0) {
         diffBadgeEl.textContent = 'Ajoutez une pesée';
         diffBadgeEl.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-500';
+        if (paceEl) paceEl.classList.add('hidden');
         progressWrapEl.classList.add('hidden');
         return;
       }
 
       const startVal = convertWeight(sortedAsc[0].valeur, sortedAsc[0].unite, state.unit);
-      const currentVal = convertWeight(sortedAsc[sortedAsc.length - 1].valeur, sortedAsc[sortedAsc.length - 1].unite, state.unit);
+      const latestItem = sortedAsc[sortedAsc.length - 1];
+      const currentVal = convertWeight(latestItem.valeur, latestItem.unite, state.unit);
       const diff = currentVal - targetVal;
       const isLossGoal = startVal >= targetVal;
       const reached = isLossGoal ? currentVal <= targetVal : currentVal >= targetVal;
@@ -1759,6 +1806,23 @@
           ? `Reste -${remaining} ${state.unit}`
           : `Reste +${remaining} ${state.unit}`;
         diffBadgeEl.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300';
+      }
+
+      // Rythme requis par jour et par semaine d'ici la date cible
+      const daysLeft = isoToDayNumber(targetISO) - isoToDayNumber(getTodayISO());
+      if (paceEl) {
+        if (!reached && daysLeft > 0) {
+          const reqPerDay = (targetVal - currentVal) / daysLeft;
+          const reqPerWeek = reqPerDay * 7;
+          const sign = reqPerDay > 0 ? '+' : '';
+          paceEl.innerHTML = `⏱️ <strong>Rythme requis :</strong> ${sign}${reqPerDay.toFixed(2)} ${state.unit}/jour (${sign}${reqPerWeek.toFixed(1)} ${state.unit}/sem.) sur <strong>${daysLeft} jour${daysLeft > 1 ? 's' : ''}</strong>.`;
+          paceEl.classList.remove('hidden');
+        } else if (!reached && daysLeft <= 0) {
+          paceEl.innerHTML = `⏱️ La date cible (${targetLabel}) est dépassée — modifiez la date pour recalculer le rythme par jour.`;
+          paceEl.classList.remove('hidden');
+        } else {
+          paceEl.classList.add('hidden');
+        }
       }
 
       const totalSpan = Math.abs(startVal - targetVal);
@@ -1867,61 +1931,150 @@
 
     function renderWeightChart(sortedAsc) {
       const container = document.getElementById('weight-chart-container');
+      const legendEl = document.getElementById('weight-chart-legend');
+      const isGoalView = state.weightRange === 'objectif';
+      if (legendEl) legendEl.classList.toggle('hidden', !isGoalView);
+
       let data = sortedAsc;
-      if (state.weightRange !== 'all') {
+      if (state.weightRange !== 'all' && !isGoalView) {
         const cutoff = shiftDateISO(getTodayISO(), -Number(state.weightRange));
         data = sortedAsc.filter(item => item.date >= cutoff);
       }
 
       if (data.length < 2) {
         container.innerHTML = `<div class="text-sm text-slate-400 text-center px-4">Ajoutez au moins 2 pesées dans cette période pour voir la courbe.</div>`;
+        if (legendEl) legendEl.classList.add('hidden');
         return;
       }
 
       const values = data.map(d => convertWeight(d.valeur, d.unite, state.unit));
+      const dayNums = data.map(d => isoToDayNumber(d.date));
       const goalVal = state.weightGoal ? convertWeight(state.weightGoal.target, state.weightGoal.unite, state.unit) : null;
-      const allY = goalVal !== null ? [...values, goalVal] : values;
+      const targetISO = state.projectionDate || getNextMarchFirstISO();
+      const targetDayNum = isoToDayNumber(targetISO);
+
+      // Calcul de la tendance lissée (10 dernières journées) pour la vue Objectif
+      let projectedVal = null;
+      let smoothedLatestVal = values[values.length - 1];
+      const lastDayNum = dayNums[dayNums.length - 1];
+      const showProjection = isGoalView && targetDayNum > lastDayNum;
+
+      if (showProjection) {
+        const byDayMap = new Map();
+        sortedAsc.forEach(item => {
+          const v = convertWeight(item.valeur, item.unite, state.unit);
+          if (!byDayMap.has(item.date)) byDayMap.set(item.date, []);
+          byDayMap.get(item.date).push(v);
+        });
+        const dailyPts = Array.from(byDayMap.entries())
+          .map(([date, vals]) => ({ dayNum: isoToDayNumber(date), val: vals.reduce((a, b) => a + b, 0) / vals.length }))
+          .sort((a, b) => a.dayNum - b.dayNum);
+        if (dailyPts.length >= 2) {
+          const recent = dailyPts.slice(-10);
+          const n = recent.length;
+          const meanX = recent.reduce((s, p) => s + p.dayNum, 0) / n;
+          const meanY = recent.reduce((s, p) => s + p.val, 0) / n;
+          let num = 0, den = 0;
+          recent.forEach(p => {
+            const dx = p.dayNum - meanX;
+            num += dx * (p.val - meanY);
+            den += dx * dx;
+          });
+          const slope = den > 0 ? (num / den) : 0;
+          smoothedLatestVal = meanY + slope * (lastDayNum - meanX);
+          const minSafe = state.unit === 'kg' ? 30 : 65;
+          projectedVal = Math.max(minSafe, smoothedLatestVal + slope * (targetDayNum - lastDayNum));
+        }
+      }
+
+      const allY = [...values];
+      if (goalVal !== null) allY.push(goalVal);
+      if (projectedVal !== null) allY.push(projectedVal);
+
       const minVal = Math.min(...allY);
       const maxVal = Math.max(...allY);
-      const pad = Math.max((maxVal - minVal) * 0.15, 0.5);
+      const pad = Math.max((maxVal - minVal) * 0.16, 0.5);
       const yMin = minVal - pad;
       const yMax = maxVal + pad;
 
       const width = 600;
-      const height = 160;
-      const padL = 42, padR = 16, padT = 16, padB = 26;
+      const height = 175;
+      const padL = 44, padR = 20, padT = 18, padB = 26;
       const plotW = width - padL - padR;
       const plotH = height - padT - padB;
 
-      const points = data.map((d, i) => {
-        const x = padL + (i / (data.length - 1)) * plotW;
-        const y = padT + (1 - (values[i] - yMin) / (yMax - yMin)) * plotH;
-        return { x, y, val: values[i], date: d.date };
-      });
+      const xMinDay = dayNums[0];
+      const xMaxDay = showProjection ? Math.max(lastDayNum, targetDayNum) : lastDayNum;
+      const xSpanDays = Math.max(1, xMaxDay - xMinDay);
+
+      const mapX = (dayNum, idx) => {
+        if (isGoalView && xMaxDay > xMinDay) {
+          return padL + ((dayNum - xMinDay) / xSpanDays) * plotW;
+        }
+        return padL + (idx / (data.length - 1)) * plotW;
+      };
+      const mapY = (v) => padT + (1 - (v - yMin) / (yMax - yMin)) * plotH;
+
+      const points = data.map((d, i) => ({
+        x: mapX(dayNums[i], i),
+        y: mapY(values[i]),
+        val: values[i],
+        date: d.date
+      }));
 
       const polylineStr = points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-      const areaStr = `${padL},${padT + plotH} ${polylineStr} ${points[points.length - 1].x.toFixed(1)},${padT + plotH}`;
+      const areaStr = `${points[0].x.toFixed(1)},${padT + plotH} ${polylineStr} ${points[points.length - 1].x.toFixed(1)},${padT + plotH}`;
 
       let goalLineSvg = '';
       if (goalVal !== null) {
-        const goalY = padT + (1 - (goalVal - yMin) / (yMax - yMin)) * plotH;
-        goalLineSvg = `
-          <line x1="${padL}" y1="${goalY.toFixed(1)}" x2="${width - padR}" y2="${goalY.toFixed(1)}" class="stroke-emerald-500 dark:stroke-emerald-400" stroke-width="1.5" stroke-dasharray="5 4"/>
-          <text x="${width - padR}" y="${(goalY - 4).toFixed(1)}" text-anchor="end" class="fill-emerald-600 dark:fill-emerald-400 text-[10px] font-bold">Obj: ${goalVal.toFixed(1)}</text>
+        const goalY = mapY(goalVal);
+        if (showProjection) {
+          const lastPt = points[points.length - 1];
+          const targetX = mapX(targetDayNum, data.length);
+          goalLineSvg = `
+            <line x1="${padL}" y1="${goalY.toFixed(1)}" x2="${width - padR}" y2="${goalY.toFixed(1)}" class="stroke-emerald-500/30 dark:stroke-emerald-400/30" stroke-width="1" stroke-dasharray="3 3"/>
+            <line x1="${lastPt.x.toFixed(1)}" y1="${lastPt.y.toFixed(1)}" x2="${targetX.toFixed(1)}" y2="${goalY.toFixed(1)}" class="stroke-emerald-500 dark:stroke-emerald-400" stroke-width="2" stroke-dasharray="5 4"/>
+            <circle cx="${targetX.toFixed(1)}" cy="${goalY.toFixed(1)}" r="4.5" class="fill-emerald-500 stroke-white dark:stroke-slate-900" stroke-width="2">
+              <title>Objectif : ${goalVal.toFixed(1)} ${state.unit} (${formatDateFR(targetISO)})</title>
+            </circle>
+            <text x="${(targetX - 6).toFixed(1)}" y="${Math.max(padT + 8, goalY - 6).toFixed(1)}" text-anchor="end" class="fill-emerald-600 dark:fill-emerald-400 text-[10px] font-bold">🎯 ${goalVal.toFixed(1)}</text>
+          `;
+        } else {
+          goalLineSvg = `
+            <line x1="${padL}" y1="${goalY.toFixed(1)}" x2="${width - padR}" y2="${goalY.toFixed(1)}" class="stroke-emerald-500 dark:stroke-emerald-400" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <text x="${width - padR}" y="${(goalY - 4).toFixed(1)}" text-anchor="end" class="fill-emerald-600 dark:fill-emerald-400 text-[10px] font-bold">Obj: ${goalVal.toFixed(1)}</text>
+          `;
+        }
+      }
+
+      let trendLineSvg = '';
+      if (showProjection && projectedVal !== null) {
+        const lastPt = points[points.length - 1];
+        const targetX = mapX(targetDayNum, data.length);
+        const projY = mapY(projectedVal);
+        const labelOffset = (goalVal !== null && Math.abs(projY - mapY(goalVal)) < 16) ? 14 : -6;
+        trendLineSvg = `
+          <line x1="${lastPt.x.toFixed(1)}" y1="${lastPt.y.toFixed(1)}" x2="${targetX.toFixed(1)}" y2="${projY.toFixed(1)}" class="stroke-violet-500 dark:stroke-violet-400" stroke-width="2" stroke-dasharray="4 3"/>
+          <circle cx="${targetX.toFixed(1)}" cy="${projY.toFixed(1)}" r="4" class="fill-violet-500 stroke-white dark:stroke-slate-900" stroke-width="2">
+            <title>Tendance estimée : ${projectedVal.toFixed(1)} ${state.unit} (${formatDateFR(targetISO)})</title>
+          </circle>
+          <text x="${(targetX - 6).toFixed(1)}" y="${Math.min(padT + plotH - 4, Math.max(padT + 10, projY + labelOffset)).toFixed(1)}" text-anchor="end" class="fill-violet-600 dark:fill-violet-400 text-[10px] font-bold">Est: ${projectedVal.toFixed(1)}</text>
         `;
       }
 
       const circles = points.map(p => `
-        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" class="fill-blue-600 dark:fill-blue-400 stroke-white dark:stroke-slate-900" stroke-width="2">
+        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" class="fill-blue-600 dark:fill-blue-400 stroke-white dark:stroke-slate-900" stroke-width="1.8">
           <title>${formatDateFR(p.date)} : ${p.val.toFixed(1)} ${state.unit}</title>
         </circle>
       `).join('');
+
+      const endDateLabel = showProjection ? formatDateFR(targetISO) : formatDateFR(data[data.length - 1].date);
 
       container.innerHTML = `
         <svg viewBox="0 0 ${width} ${height}" class="w-full h-full overflow-visible">
           <defs>
             <linearGradient id="weightAreaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28"/>
+              <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.24"/>
               <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.0"/>
             </linearGradient>
           </defs>
@@ -1930,9 +2083,10 @@
           <text x="${padL - 6}" y="${padT + 4}" text-anchor="end" class="fill-slate-400 text-[10px] font-medium">${maxVal.toFixed(1)}</text>
           <text x="${padL - 6}" y="${padT + plotH}" text-anchor="end" class="fill-slate-400 text-[10px] font-medium">${minVal.toFixed(1)}</text>
           <text x="${padL}" y="${height - 4}" text-anchor="start" class="fill-slate-400 text-[10px] font-medium">${formatDateFR(data[0].date)}</text>
-          <text x="${width - padR}" y="${height - 4}" text-anchor="end" class="fill-slate-400 text-[10px] font-medium">${formatDateFR(data[data.length - 1].date)}</text>
+          <text x="${width - padR}" y="${height - 4}" text-anchor="end" class="fill-slate-400 text-[10px] font-medium">${endDateLabel}</text>
           <polygon points="${areaStr}" fill="url(#weightAreaGrad)" />
           ${goalLineSvg}
+          ${trendLineSvg}
           <polyline points="${polylineStr}" fill="none" class="stroke-blue-600 dark:stroke-blue-400" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
           ${circles}
         </svg>
@@ -2384,49 +2538,175 @@
       const list = document.getElementById('food-list');
       if (eatenItems.length === 0) {
         list.innerHTML = `<li class="p-6 text-center text-sm text-slate-400">Rien d'enregistré pour cette journée.</li>`;
-        return;
+      } else {
+        list.innerHTML = [...eatenItems].reverse().map(item => {
+          const cleanTime = normalizeTime(item.heure);
+          return `
+            <li class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+              <div class="min-w-0">
+                <div class="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-1.5 flex-wrap">
+                  ${item.jeune ? '<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">⏳ Jeûne</span>' : ''}
+                  ${item.moment ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHTML(item.moment)}</span>` : ''}
+                  ${cleanTime ? `<span class="text-xs font-medium text-slate-400">🕒 ${escapeHTML(cleanTime)}</span>` : ''}
+                  <span class="truncate">${escapeHTML(item.aliment)}</span>
+                </div>
+                ${!item.jeune ? `
+                  <div class="flex items-center gap-2.5 mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                    <span class="font-semibold text-amber-600 dark:text-amber-400">${item.glucides}g G</span>
+                    <span class="text-emerald-600 dark:text-emerald-400 font-medium">${item.proteines}g P</span>
+                    <span>${item.calories} kcal</span>
+                  </div>
+                ` : ''}
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button data-edit-food="${item.id}" type="button" class="p-2 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors" aria-label="Modifier" title="Modifier">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                  </svg>
+                </button>
+                <button data-del-food="${item.id}" type="button" class="p-2 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors" aria-label="Supprimer" title="Supprimer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  </svg>
+                </button>
+              </div>
+            </li>
+          `;
+        }).join('');
+
+        list.querySelectorAll('[data-edit-food]').forEach(btn => {
+          btn.addEventListener('click', () => openEditModal('nourriture', btn.dataset.editFood));
+        });
+        list.querySelectorAll('[data-del-food]').forEach(btn => {
+          btn.addEventListener('click', () => deleteRow('Nourriture', 'nourriture', btn.dataset.delFood));
+        });
+      }
+      renderFoodPlanner();
+    }
+
+    // Planificateur de menus 2 ou 3 jours (Matin / Midi / Soir)
+    function updatePlannerUI() {
+      const body = document.getElementById('food-planner-body');
+      const chev = document.getElementById('btn-toggle-planner-chevron');
+      if (body) body.classList.toggle('hidden', !state.foodPlannerOpen);
+      if (chev) chev.textContent = state.foodPlannerOpen ? 'Fermer' : 'Ouvrir';
+
+      document.querySelectorAll('.planner-days-btn').forEach(btn => {
+        if (Number(btn.dataset.plannerDays) === state.foodPlannerDays) {
+          btn.className = 'planner-days-btn px-2 py-0.5 rounded-md transition-all bg-white dark:bg-slate-700 text-indigo-700 dark:text-indigo-300 shadow-sm';
+        } else {
+          btn.className = 'planner-days-btn px-2 py-0.5 rounded-md transition-all text-slate-500 dark:text-slate-400';
+        }
+      });
+    }
+
+    function toggleFoodPlanner() {
+      state.foodPlannerOpen = !state.foodPlannerOpen;
+      updatePlannerUI();
+      if (state.foodPlannerOpen) renderFoodPlanner();
+    }
+
+    document.getElementById('btn-toggle-planner').addEventListener('click', toggleFoodPlanner);
+    document.getElementById('btn-toggle-planner-chevron').addEventListener('click', toggleFoodPlanner);
+    document.querySelectorAll('.planner-days-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.foodPlannerDays = Number(btn.dataset.plannerDays) || 3;
+        state.foodPlannerOpen = true;
+        updatePlannerUI();
+        renderFoodPlanner();
+      });
+    });
+
+    function renderFoodPlanner() {
+      const grid = document.getElementById('food-planner-grid');
+      if (!grid || !state.foodPlannerOpen) return;
+
+      const slots = [
+        { key: 'Déjeuner', label: '☀️ Matin', placeholder: 'Déjeuner prévu...' },
+        { key: 'Dîner', label: '🌤️ Midi', placeholder: 'Dîner prévu...' },
+        { key: 'Souper', label: '🌙 Soir', placeholder: 'Souper prévu...' }
+      ];
+
+      const daysHTML = [];
+      for (let d = 0; d < state.foodPlannerDays; d++) {
+        const dayISO = shiftDateISO(state.foodDate, d);
+        const dayPlanned = state.nourriture.filter(f => f.date === dayISO && f.statut === 'prevu');
+        const dayCals = dayPlanned.reduce((s, f) => s + (Number(f.calories) || 0), 0);
+        const dayCarbs = dayPlanned.reduce((s, f) => s + (Number(f.glucides) || 0), 0);
+
+        const slotsHTML = slots.map(slot => {
+          const items = dayPlanned.filter(f => f.moment === slot.key);
+          const itemsHTML = items.map(item => `
+            <div class="flex items-center justify-between gap-1.5 pl-2 pr-1 py-1 rounded-lg bg-indigo-50/80 dark:bg-indigo-950/40 text-xs">
+              <span class="truncate font-medium text-slate-800 dark:text-slate-100">${escapeHTML(item.aliment)}</span>
+              <div class="flex items-center gap-0.5 shrink-0">
+                <button type="button" data-plan-eat="${item.id}" title="Valider comme mangé" class="px-1.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold">✓</button>
+                <button type="button" data-plan-edit="${item.id}" title="Modifier" class="p-1 rounded text-slate-400 hover:text-blue-600">✏️</button>
+                <button type="button" data-plan-del="${item.id}" title="Supprimer" class="p-1 rounded text-slate-400 hover:text-red-500">✕</button>
+              </div>
+            </div>
+          `).join('');
+
+          return `
+            <div class="space-y-1">
+              <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">${slot.label}</div>
+              ${itemsHTML}
+              <form data-plan-add-date="${dayISO}" data-plan-add-moment="${slot.key}" class="planner-quick-form flex items-center gap-1.5">
+                <input type="text" required placeholder="${slot.placeholder}" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shrink-0">+</button>
+              </form>
+            </div>
+          `;
+        }).join('');
+
+        daysHTML.push(`
+          <div class="bg-white dark:bg-slate-900 rounded-xl p-3 border border-slate-200/80 dark:border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+              <span class="text-xs font-bold text-slate-900 dark:text-white">${formatDateFR(dayISO)} <span class="font-normal text-slate-400">(${dayISO})</span></span>
+              ${dayPlanned.length > 0 ? `<span class="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400">${dayPlanned.length} prévu${dayPlanned.length > 1 ? 's' : ''}${dayCals ? ` · ${dayCarbs}g G · ${dayCals} kcal` : ''}</span>` : ''}
+            </div>
+            <div class="space-y-2.5">${slotsHTML}</div>
+          </div>
+        `);
       }
 
-      list.innerHTML = [...eatenItems].reverse().map(item => {
-        const cleanTime = normalizeTime(item.heure);
-        return `
-          <li class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-            <div class="min-w-0">
-              <div class="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-1.5 flex-wrap">
-                ${item.jeune ? '<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">⏳ Jeûne</span>' : ''}
-                ${item.moment ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHTML(item.moment)}</span>` : ''}
-                ${cleanTime ? `<span class="text-xs font-medium text-slate-400">🕒 ${escapeHTML(cleanTime)}</span>` : ''}
-                <span class="truncate">${escapeHTML(item.aliment)}</span>
-              </div>
-              ${!item.jeune ? `
-                <div class="flex items-center gap-2.5 mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                  <span class="font-semibold text-amber-600 dark:text-amber-400">${item.glucides}g G</span>
-                  <span class="text-emerald-600 dark:text-emerald-400 font-medium">${item.proteines}g P</span>
-                  <span>${item.calories} kcal</span>
-                </div>
-              ` : ''}
-            </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button data-edit-food="${item.id}" type="button" class="p-2 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors" aria-label="Modifier" title="Modifier">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                </svg>
-              </button>
-              <button data-del-food="${item.id}" type="button" class="p-2 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors" aria-label="Supprimer" title="Supprimer">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                </svg>
-              </button>
-            </div>
-          </li>
-        `;
-      }).join('');
+      grid.innerHTML = daysHTML.join('');
 
-      list.querySelectorAll('[data-edit-food]').forEach(btn => {
-        btn.addEventListener('click', () => openEditModal('nourriture', btn.dataset.editFood));
+      grid.querySelectorAll('.planner-quick-form').forEach(form => {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const input = form.querySelector('input');
+          const aliment = input.value.trim();
+          if (!aliment) return;
+
+          const row = {
+            id: generateId(),
+            date: form.dataset.planAddDate,
+            aliment,
+            glucides: 0,
+            proteines: 0,
+            calories: 0,
+            jeune: false,
+            statut: 'prevu',
+            moment: form.dataset.planAddMoment,
+            heure: ''
+          };
+          state.nourriture.push(row);
+          saveLocalData();
+          renderFoods();
+          showToast(`Prévu pour ${formatDateFR(row.date)} (${row.moment}) !`);
+          pushToSheets({ action: 'add', sheet: 'Nourriture', row });
+        });
       });
-      list.querySelectorAll('[data-del-food]').forEach(btn => {
-        btn.addEventListener('click', () => deleteRow('Nourriture', 'nourriture', btn.dataset.delFood));
+
+      grid.querySelectorAll('[data-plan-eat]').forEach(btn => {
+        btn.addEventListener('click', () => markPlannedAsEaten(btn.dataset.planEat));
+      });
+      grid.querySelectorAll('[data-plan-edit]').forEach(btn => {
+        btn.addEventListener('click', () => openEditModal('nourriture', btn.dataset.planEdit));
+      });
+      grid.querySelectorAll('[data-plan-del]').forEach(btn => {
+        btn.addEventListener('click', () => deleteRow('Nourriture', 'nourriture', btn.dataset.planDel));
       });
     }
 
@@ -2438,9 +2718,9 @@
     function updateWorkoutTypeUI() {
       document.querySelectorAll('.workout-type-btn').forEach(btn => {
         if (btn.dataset.type === state.workoutType) {
-          btn.className = 'workout-type-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-blue-600 border-blue-600 text-white shadow-sm';
+          btn.className = 'workout-type-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all bg-blue-600 text-white shadow-sm';
         } else {
-          btn.className = 'workout-type-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700';
+          btn.className = 'workout-type-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
         }
       });
     }
@@ -3177,11 +3457,12 @@
       setAiLoading(true);
 
       const today = getTodayISO();
-      const systemPrompt = `Tu es l'assistant d'une application personnelle de suivi santé et tâches (Mon Suivi).
+      const systemPrompt = `Tu es l'assistant d'une application personnelle de suivi santé et tâches (Mon Suivi) pour un utilisateur au Québec (Canada).
 Date d'aujourd'hui : ${today}. Unité de poids par défaut de l'utilisateur : ${state.unit}.
 Analyse le texte libre de l'utilisateur en français et extrais toutes les entrées détectées dans les 5 catégories :
 - poids : valeur numérique, unité ("lbs" ou "kg"), date (YYYY-MM-DD, par défaut ${today}), note optionnelle.
 - nourriture : aliment/repas, estimation réaliste des glucides (g), protéines (g) et calories (kcal), jeune (true si jeûne), statut ("prevu" si l'utilisateur parle d'un menu prévu/planifié/à venir, sinon "mange"), moment ("Déjeuner", "Dîner", "Souper", "Collation" ou ""), heure (format "HHhMM" si mentionnée, sinon ""), date (YYYY-MM-DD).
+  RÈGLE IMPORTANTE POUR LA NOURRITURE : Si l'utilisateur écrit simplement le nom d'un aliment, d'un plat, d'une collation ou d'un produit d'épicerie québécois/canadien (ex: "Smoked meat de porc", "rocher Suchard", "poutine", "pain protéiné", etc.) MÊME SANS VERBE ("j'ai mangé") ET SANS QUANTITÉ, ajoute-le TOUJOURS dans "nourriture" avec une estimation réaliste pour une portion standard (ex: 100g ou 1 portion commerciale typique) en te basant sur les ingrédients habituels du produit. Ne retourne JAMAIS un tableau vide pour un aliment reconnaissable.
 - entrainement : type parmi ["Musculation", "Marche", "Cardio", "Mobilité", "Autre"], duree en minutes (entier), pas (nombre de pas entier si mentionné, sinon 0), note libre, date (YYYY-MM-DD).
 - sante : médicament ou supplément pris (categorie: "medicament" ou "supplement", nom, dose ex: "400 mg" ou "", note optionnelle, date YYYY-MM-DD).
 - todo : titre de la tâche à faire ou rappel, priorite ("normale" ou "haute"), echeance (YYYY-MM-DD ou chaîne vide "").
@@ -3520,6 +3801,7 @@ Retourne uniquement les listes pertinentes (laisse un tableau vide [] si rien n'
     updateWeightRangeUI();
     updateFoodDateUI();
     updateFoodStatusUI();
+    updatePlannerUI();
     updateWorkoutTypeUI();
     updateSanteDateUI();
     updateSanteCatUI();
