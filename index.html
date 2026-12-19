@@ -756,7 +756,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres &amp; Synchronisation</h2>
-          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">v2.9.2</span>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">v2.9.3</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -3379,6 +3379,12 @@
 
     async function fetchGeminiWithBackoff(payload, timeoutMs = 20000) {
       const apiKey = getGeminiKey();
+      if (!apiKey) {
+        const err = new Error('Clé API Gemini manquante');
+        err.apiMessage = 'Ajoutez votre clé API Gemini dans Paramètres (⚙️)';
+        throw err;
+      }
+
       const models = [
         'gemini-3.5-flash-lite',
         'gemini-3.6-flash',
@@ -3402,5 +3408,450 @@
               signal: controller.signal
             });
             clearTimeout(timeoutId);
+
             if (res.ok) return await res.json();
-// ... existing code ... -->
+
+            let errMsg = `HTTP ${res.status}`;
+            try {
+              const errBody = await res.json();
+              if (errBody?.error?.message) {
+                errMsg = `${res.status}: ${errBody.error.message}`;
+              }
+            } catch (_) {}
+
+            const err = new Error(errMsg);
+            err.status = res.status;
+            err.apiMessage = errMsg;
+            lastErr = err;
+
+            // Si le modèle est introuvable (404) ou non supporté (400), on passe au modèle suivant
+            if (res.status === 404 || res.status === 400) break;
+            // Si la clé est invalide (401/403), inutile d'essayer d'autres modèles
+            if (res.status === 401 || res.status === 403) throw err;
+
+            if (attempt < delays.length) {
+              await new Promise(r => setTimeout(r, delays[attempt]));
+            }
+          } catch (err) {
+            clearTimeout(timeoutId);
+            if (err.status === 401 || err.status === 403) throw err;
+            lastErr = err.name === 'AbortError'
+              ? Object.assign(new Error('Délai dépassé'), { apiMessage: 'Délai dépassé (serveur lent)' })
+              : err;
+            if (attempt < delays.length) {
+              await new Promise(r => setTimeout(r, delays[attempt]));
+            }
+          }
+        }
+      }
+
+      throw lastErr || new Error('Impossible de contacter Gemini');
+    }
+
+    function renderAiPreview() {
+      if (!state.aiPendingItems.length) {
+        aiPreviewBox.classList.add('hidden');
+        aiPreviewList.innerHTML = '';
+        return;
+      }
+
+      aiPreviewBox.classList.remove('hidden');
+      aiPreviewList.innerHTML = state.aiPendingItems.map((item, idx) => {
+        let badge = '';
+        let summary = '';
+        if (item.kind === 'poids') {
+          badge = '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">⚖️ Poids</span>';
+          summary = `<strong>${item.valeur} ${escapeHTML(item.unite)}</strong>${item.note ? ` · ${escapeHTML(item.note)}` : ''}`;
+        } else if (item.kind === 'nourriture') {
+          badge = item.statut === 'prevu'
+            ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">📋 Prévu</span>'
+            : '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">🍽️ Repas</span>';
+          summary = `<strong>${escapeHTML(item.aliment)}</strong> (${item.glucides}g G · ${item.proteines}g P · ${item.calories} kcal)`;
+        } else if (item.kind === 'entrainement') {
+          badge = '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300">⚡ Gym</span>';
+          const parts = [escapeHTML(item.type)];
+          if (item.duree) parts.push(`${item.duree} min`);
+          if (item.pas) parts.push(`${item.pas} pas`);
+          if (item.note) parts.push(escapeHTML(item.note));
+          summary = `<strong>${parts.join(' · ')}</strong>`;
+        } else if (item.kind === 'sante') {
+          const isMed = item.categorie === 'medicament';
+          badge = isMed
+            ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">💊 Méd.</span>'
+            : '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">🌿 Supp.</span>';
+          summary = `<strong>${escapeHTML(item.nom)}</strong>${item.dose ? ` (${escapeHTML(item.dose)})` : ''}`;
+        } else if (item.kind === 'todo') {
+          badge = '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300">✅ To-Do</span>';
+          summary = `<strong>${escapeHTML(item.titre)}</strong>${item.priorite === 'haute' ? ' 🔥' : ''}`;
+        }
+
+        return `
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 cursor-pointer">
+            <input type="checkbox" data-ai-idx="${idx}" ${item.checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0" />
+            <div class="min-w-0 text-xs text-slate-700 dark:text-slate-200 flex items-center gap-1.5 flex-wrap">
+              ${badge}
+              <span>${summary}</span>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      aiPreviewList.querySelectorAll('[data-ai-idx]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const i = Number(cb.dataset.aiIdx);
+          if (state.aiPendingItems[i]) state.aiPendingItems[i].checked = cb.checked;
+        });
+      });
+    }
+
+    document.getElementById('btn-ai-cancel').addEventListener('click', () => {
+      state.aiPendingItems = [];
+      renderAiPreview();
+      aiErrorBox.classList.add('hidden');
+    });
+
+    document.getElementById('form-ai-input').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = aiInputEl.value.trim();
+      if (!text) return;
+
+      aiErrorBox.classList.add('hidden');
+      state.aiPendingItems = [];
+      renderAiPreview();
+      setAiLoading(true);
+
+      const today = getTodayISO();
+      const systemInstruction = `Tu es l'assistant nutrition et suivi personnel d'un utilisateur au Québec (fr-CA).
+Date du jour : ${today}. Unité de poids par défaut : ${state.unit}.
+Analyse le texte libre et extrais TOUS les éléments pertinents dans les tableaux JSON correspondants :
+- poids : pesées mentionnées (valeur numérique, unite "lbs" ou "kg", note).
+- nourriture : aliments, collations, boissons ou repas (même si l'utilisateur écrit seulement le nom d'un aliment ou d'une marque du Québec/France sans verbe ni quantité, comme "Smoked meat de porc" ou "Rocher Suchard" : suppose 1 portion standard et estime de façon réaliste glucides en g, proteines en g, calories en kcal). Indique statut "prevu" seulement si l'utilisateur parle d'un repas prévu/à venir, sinon "mange".
+- entrainement : activités physiques (type parmi Musculation, Marche, Cardio, Mobilité, Autre; duree en minutes; pas; note).
+- sante : médicaments ou suppléments pris (categorie "medicament" ou "supplement", nom, dose, note).
+- todo : tâches à faire / rappels (titre, priorite "haute" ou "normale", echeance YYYY-MM-DD ou "").
+Ne laisse jamais tous les tableaux vides si un aliment ou une action claire est mentionné.`;
+
+      const payload = {
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        contents: [{ role: 'user', parts: [{ text }] }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              poids: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    valeur: { type: 'NUMBER' },
+                    unite: { type: 'STRING' },
+                    note: { type: 'STRING' }
+                  },
+                  required: ['valeur']
+                }
+              },
+              nourriture: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    aliment: { type: 'STRING' },
+                    glucides: { type: 'NUMBER' },
+                    proteines: { type: 'NUMBER' },
+                    calories: { type: 'NUMBER' },
+                    statut: { type: 'STRING' },
+                    moment: { type: 'STRING' }
+                  },
+                  required: ['aliment', 'glucides', 'proteines', 'calories']
+                }
+              },
+              entrainement: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    type: { type: 'STRING' },
+                    duree: { type: 'NUMBER' },
+                    pas: { type: 'NUMBER' },
+                    note: { type: 'STRING' }
+                  },
+                  required: ['type']
+                }
+              },
+              sante: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    categorie: { type: 'STRING' },
+                    nom: { type: 'STRING' },
+                    dose: { type: 'STRING' },
+                    note: { type: 'STRING' }
+                  },
+                  required: ['categorie', 'nom']
+                }
+              },
+              todo: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    titre: { type: 'STRING' },
+                    priorite: { type: 'STRING' },
+                    echeance: { type: 'STRING' }
+                  },
+                  required: ['titre']
+                }
+              }
+            }
+          }
+        }
+      };
+
+      try {
+        const result = await fetchGeminiWithBackoff(payload, 20000);
+        const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawJson) throw new Error('Réponse vide du serveur IA');
+        const parsed = parseGeminiJson(rawJson);
+
+        const items = [];
+        (parsed.poids || []).forEach(p => {
+          if (Number(p.valeur) > 0) {
+            items.push({
+              kind: 'poids',
+              checked: true,
+              valeur: Number(Number(p.valeur).toFixed(1)),
+              unite: p.unite === 'kg' ? 'kg' : (p.unite === 'lbs' ? 'lbs' : state.unit),
+              note: String(p.note || '')
+            });
+          }
+        });
+        (parsed.nourriture || []).forEach(f => {
+          if (f.aliment) {
+            items.push({
+              kind: 'nourriture',
+              checked: true,
+              aliment: String(f.aliment).trim(),
+              glucides: Math.round(Number(f.glucides) || 0),
+              proteines: Math.round(Number(f.proteines) || 0),
+              calories: Math.round(Number(f.calories) || 0),
+              statut: f.statut === 'prevu' ? 'prevu' : 'mange',
+              moment: String(f.moment || '')
+            });
+          }
+        });
+        (parsed.entrainement || []).forEach(w => {
+          if (w.type) {
+            items.push({
+              kind: 'entrainement',
+              checked: true,
+              type: String(w.type),
+              duree: Math.round(Number(w.duree) || 0),
+              pas: Math.round(Number(w.pas) || 0),
+              note: String(w.note || '')
+            });
+          }
+        });
+        (parsed.sante || []).forEach(s => {
+          if (s.nom) {
+            items.push({
+              kind: 'sante',
+              checked: true,
+              categorie: s.categorie === 'supplement' ? 'supplement' : 'medicament',
+              nom: String(s.nom).trim(),
+              dose: String(s.dose || ''),
+              note: String(s.note || '')
+            });
+          }
+        });
+        (parsed.todo || []).forEach(t => {
+          if (t.titre) {
+            items.push({
+              kind: 'todo',
+              checked: true,
+              titre: String(t.titre).trim(),
+              priorite: t.priorite === 'haute' ? 'haute' : 'normale',
+              echeance: t.echeance ? normalizeDate(t.echeance) : ''
+            });
+          }
+        });
+
+        if (!items.length) {
+          showAiError("Aucun élément reconnu dans cette phrase. Essayez de préciser (ex: « 1 portion de smoked meat de porc »).");
+        } else {
+          state.aiPendingItems = items;
+          renderAiPreview();
+        }
+      } catch (err) {
+        console.error('Erreur analyse IA:', err);
+        const detail = err?.apiMessage || err?.message || 'Erreur inconnue';
+        showAiError(`Impossible d'analyser le texte (${detail}). Vérifiez votre connexion ou votre clé API dans Paramètres (⚙️).`);
+      } finally {
+        setAiLoading(false);
+      }
+    });
+
+    document.getElementById('btn-ai-save-all').addEventListener('click', () => {
+      const selected = state.aiPendingItems.filter(i => i.checked);
+      if (!selected.length) return;
+
+      const today = getTodayISO();
+      const nowTime = getCurrentTimeHHMM();
+
+      selected.forEach(item => {
+        if (item.kind === 'poids') {
+          const row = {
+            id: generateId(),
+            date: today,
+            valeur: item.valeur,
+            unite: item.unite,
+            note: item.note
+          };
+          state.poids.push(row);
+          pushToSheets({ action: 'add', sheet: 'Poids', row });
+        } else if (item.kind === 'nourriture') {
+          const row = {
+            id: generateId(),
+            date: state.foodDate || today,
+            aliment: item.aliment,
+            glucides: item.glucides,
+            proteines: item.proteines,
+            calories: item.calories,
+            jeune: false,
+            statut: item.statut,
+            moment: item.moment,
+            heure: item.statut === 'prevu' ? '' : nowTime
+          };
+          state.nourriture.push(row);
+          pushToSheets({ action: 'add', sheet: 'Nourriture', row });
+        } else if (item.kind === 'entrainement') {
+          const row = {
+            id: generateId(),
+            date: today,
+            type: item.type,
+            duree: item.duree,
+            pas: item.pas,
+            note: item.note
+          };
+          state.entrainement.push(row);
+          pushToSheets({ action: 'add', sheet: 'Entrainement', row });
+        } else if (item.kind === 'sante') {
+          const row = {
+            id: generateId(),
+            date: state.santeDate || today,
+            heure: nowTime,
+            categorie: item.categorie,
+            nom: item.nom,
+            dose: item.dose,
+            note: item.note
+          };
+          state.santePrises.push(row);
+          pushToSheets({ action: 'add', sheet: 'SantePrises', row });
+        } else if (item.kind === 'todo') {
+          const row = {
+            id: generateId(),
+            titre: item.titre,
+            priorite: item.priorite,
+            echeance: item.echeance,
+            fait: false
+          };
+          state.todo.unshift(row);
+          pushToSheets({ action: 'add', sheet: 'Todo', row });
+        }
+      });
+
+      saveLocalData();
+      renderAll();
+      state.aiPendingItems = [];
+      renderAiPreview();
+      aiInputEl.value = '';
+      showToast(`${selected.length} élément${selected.length > 1 ? 's' : ''} enregistré${selected.length > 1 ? 's' : ''} !`);
+    });
+
+    // ==========================================
+    // 9. SUPPRESSION & EXPORT CSV
+    // ==========================================
+    function deleteRow(sheetName, stateKey, id) {
+      if (!Array.isArray(state[stateKey])) return;
+      state[stateKey] = state[stateKey].filter(item => item.id !== id);
+      saveLocalData();
+      renderAll();
+      showToast('Élément supprimé');
+      pushToSheets({ action: 'delete', sheet: sheetName, id });
+    }
+
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      const lines = [];
+      lines.push(['Categorie', 'Date', 'Heure', 'Element', 'Valeur1', 'Valeur2', 'Valeur3', 'Note_Statut'].join(';'));
+
+      state.poids.forEach(p => {
+        lines.push(['Poids', p.date, '', p.valeur, p.unite, '', '', p.note].map(csvCell).join(';'));
+      });
+      state.nourriture.forEach(f => {
+        lines.push(['Nourriture', f.date, f.heure || '', f.aliment, `${f.glucides}g G`, `${f.proteines}g P`, `${f.calories} kcal`, `${f.statut || 'mange'} ${f.moment || ''}`.trim()].map(csvCell).join(';'));
+      });
+      state.entrainement.forEach(w => {
+        lines.push(['Entrainement', w.date, '', w.type, `${w.duree} min`, `${w.pas} pas`, '', w.note].map(csvCell).join(';'));
+      });
+      state.santePrises.forEach(s => {
+        lines.push(['Sante', s.date, s.heure || '', s.nom, s.categorie, s.dose, '', s.note].map(csvCell).join(';'));
+      });
+      state.todo.forEach(t => {
+        lines.push(['Todo', t.echeance || '', '', t.titre, t.priorite, t.fait ? 'Fait' : 'A faire', '', ''].map(csvCell).join(';'));
+      });
+
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mon_suivi_${getTodayISO()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Fichier CSV téléchargé !');
+    });
+
+    // ==========================================
+    // 10. RENDU GLOBAL & INITIALISATION
+    // ==========================================
+    function renderAll() {
+      renderWeights();
+      renderFoods();
+      renderWorkouts();
+      renderSante();
+      renderTodos();
+    }
+
+    function init() {
+      try {
+        initTheme();
+        loadLocalData();
+        updateUnitUI();
+        updateWeightRangeUI();
+        updateFoodDateUI();
+        updateFoodStatusUI();
+        updatePlannerUI();
+        updateWorkoutTypeUI();
+        updateSanteDateUI();
+        updateSanteCatUI();
+        updateTodoPrioUI();
+        updateTodoFilterUI();
+        switchTab('poids');
+        renderAll();
+
+        if (getSyncUrl()) {
+          syncFromSheets(false);
+        } else {
+          setSyncStatus('local');
+        }
+      } catch (e) {
+        console.error('Erreur initialisation Mon Suivi:', e);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
