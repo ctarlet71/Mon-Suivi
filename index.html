@@ -502,22 +502,28 @@
     <!-- ONGLET 3 : ENTRAÎNEMENT                    -->
     <!-- ========================================== -->
     <section id="tab-entrainement" class="hidden space-y-4">
-      <div class="grid grid-cols-3 gap-2.5">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200/70 dark:border-slate-800 text-center">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 shadow-sm border border-slate-200/70 dark:border-slate-800 text-center">
           <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Séances (sem.)</div>
           <div id="stat-workout-sessions" class="mt-1 text-xl font-bold text-blue-600 dark:text-blue-400">0</div>
+          <div id="stat-workout-sessions-today" class="text-[10px] font-medium text-slate-400 mt-0.5">Auj. : 0</div>
         </div>
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200/70 dark:border-slate-800 text-center">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 shadow-sm border border-slate-200/70 dark:border-slate-800 text-center">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Séries (sem.)</div>
+          <div id="stat-workout-sets" class="mt-1 text-xl font-bold text-indigo-600 dark:text-indigo-400">0</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 shadow-sm border border-slate-200/70 dark:border-slate-800 text-center">
           <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Minutes</div>
           <div id="stat-workout-minutes" class="mt-1 text-xl font-bold text-emerald-600 dark:text-emerald-400">0</div>
         </div>
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200/70 dark:border-slate-800 text-center">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 shadow-sm border border-slate-200/70 dark:border-slate-800 text-center">
           <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Pas</div>
           <div id="stat-workout-steps" class="mt-1 text-xl font-bold text-amber-600 dark:text-amber-400">0</div>
         </div>
       </div>
 
       <form id="form-workout" class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-3">
+        <!-- Choix du type d'activité -->
         <div class="flex flex-wrap gap-1.5">
           <button type="button" data-type="Musculation" class="workout-type-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">🏋️ Musculation</button>
           <button type="button" data-type="Marche" class="workout-type-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">🚶 Marche</button>
@@ -526,20 +532,59 @@
           <button type="button" data-type="Autre" class="workout-type-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">⚡ Autre</button>
         </div>
 
-        <div class="grid grid-cols-3 gap-2">
-          <input id="input-workout-date" type="date" required class="px-2.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <!-- Module Machines Push / Pull / Leg (affiché pour Musculation) -->
+        <div id="gym-machine-panel" class="space-y-3 pt-1">
+          <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+            <button type="button" data-gym-split="Push" class="gym-split-btn py-2 px-2 rounded-lg text-xs font-bold transition-all">🔴 Push</button>
+            <button type="button" data-gym-split="Pull" class="gym-split-btn py-2 px-2 rounded-lg text-xs font-bold transition-all">🔵 Pull</button>
+            <button type="button" data-gym-split="Leg" class="gym-split-btn py-2 px-2 rounded-lg text-xs font-bold transition-all">🟢 Leg</button>
+          </div>
+
+          <!-- Grille des machines du groupe sélectionné -->
+          <div id="gym-machine-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+
+          <!-- Dernière performance enregistrée sur cette machine -->
+          <div id="gym-last-perf" class="hidden text-[11px] font-medium px-3 py-1.5 rounded-xl bg-blue-50/70 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-900/60"></div>
+
+          <!-- Poids, Séries, Répétitions -->
+          <div class="grid grid-cols-3 gap-2">
+            <div class="relative">
+              <input id="input-workout-weight" type="number" step="0.5" min="0" max="2000" placeholder="Poids" class="w-full pl-3 pr-9 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <span id="input-workout-weight-unit" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">lbs</span>
+            </div>
+            <div class="relative">
+              <input id="input-workout-sets" type="number" min="1" max="50" placeholder="Séries" class="w-full pl-3 pr-11 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-medium text-slate-400">sér.</span>
+            </div>
+            <div class="relative">
+              <input id="input-workout-reps" type="number" min="1" max="200" placeholder="Reps (opt.)" class="w-full pl-3 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">rep</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Date & Heure (auto si vide) -->
+        <div class="grid grid-cols-2 gap-2">
+          <input id="input-workout-date" type="date" required class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500" />
           <div class="relative">
-            <input id="input-workout-duration" type="number" min="0" max="600" placeholder="Durée" class="w-full pl-3 pr-9 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <input id="input-workout-heure" type="time" aria-label="Heure de l'exercice (auto si vide)" title="Heure (auto si vide)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+
+        <!-- Durée & Pas (toujours accessibles pour Cardio/Marche, optionnels pour Gym) -->
+        <div id="workout-cardio-fields" class="grid grid-cols-2 gap-2">
+          <div class="relative">
+            <input id="input-workout-duration" type="number" min="0" max="600" placeholder="Durée (opt.)" class="w-full pl-3 pr-9 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
             <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">min</span>
           </div>
           <div class="relative">
-            <input id="input-workout-steps" type="number" min="0" max="200000" placeholder="Pas" class="w-full pl-3 pr-9 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <input id="input-workout-steps" type="number" min="0" max="200000" placeholder="Pas (opt.)" class="w-full pl-3 pr-9 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
             <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">pas</span>
           </div>
         </div>
 
         <div class="flex flex-col sm:flex-row gap-2">
-          <input id="input-workout-notes" type="text" placeholder="Notes (ex: Haut du corps, 5 km...)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input id="input-workout-notes" type="text" placeholder="Note (opt. ex: siège #4, facile, augmenter...)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
           <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-semibold text-sm shadow-sm transition-all shrink-0">
             Ajouter
           </button>
@@ -550,7 +595,10 @@
         <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
           <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Historique</h3>
           <select id="workout-filter-type" aria-label="Filtrer par type" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <option value="Tous">Tous les types</option>
+            <option value="Tous">Tout afficher</option>
+            <option value="Push">🔴 Push</option>
+            <option value="Pull">🔵 Pull</option>
+            <option value="Leg">🟢 Leg</option>
             <option value="Musculation">🏋️ Musculation</option>
             <option value="Marche">🚶 Marche</option>
             <option value="Cardio">🏃 Cardio</option>
@@ -756,7 +804,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres &amp; Synchronisation</h2>
-          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">v2.9.3</span>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">v3.1</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -990,6 +1038,8 @@
       foodPlannerDays: 3,
       workoutType: 'Musculation',
       workoutFilter: 'Tous',
+      gymSplit: 'Push',
+      gymMachine: 'Développé assis',
       santeDate: getTodayISO(),
       santeCat: 'medicament',
       todoPrio: 'normale',
@@ -1021,7 +1071,9 @@
           state.nourriture = Array.isArray(parsed.nourriture)
             ? parsed.nourriture.map(r => ({ ...r, heure: normalizeTime(r.heure) }))
             : [];
-          state.entrainement = Array.isArray(parsed.entrainement) ? parsed.entrainement : [];
+          state.entrainement = Array.isArray(parsed.entrainement)
+            ? parsed.entrainement.map(r => ({ ...r, heure: normalizeTime(r.heure) }))
+            : [];
           state.santeRoutine = Array.isArray(parsed.santeRoutine) ? parsed.santeRoutine : [];
           state.santePrises = Array.isArray(parsed.santePrises)
             ? parsed.santePrises.map(r => ({ ...r, heure: normalizeTime(r.heure) }))
@@ -1124,7 +1176,13 @@
           state.entrainement = data.entrainement.map(r => ({
             id: String(r.id || generateId()),
             date: normalizeDate(r.date),
+            heure: normalizeTime(r.heure),
             type: String(r.type || 'Autre'),
+            categorie: String(r.categorie || ''),
+            machine: String(r.machine || ''),
+            poids: Number(r.poids) || 0,
+            series: Number(r.series) || 0,
+            reps: Number(r.reps) || 0,
             duree: Number(r.duree) || 0,
             pas: Number(r.pas) || 0,
             note: String(r.note || '')
@@ -1391,6 +1449,9 @@
       } else if (category === 'entrainement') {
         editTitleEl.textContent = "Modifier l'entraînement";
         const types = ['Musculation', 'Marche', 'Cardio', 'Mobilité', 'Autre'];
+        const splits = ['', 'Push', 'Pull', 'Leg'];
+        const allMachines = Object.values(GYM_MACHINES).flat().map(m => m.name);
+        if (item.machine && !allMachines.includes(item.machine)) allMachines.unshift(item.machine);
         editFieldsEl.innerHTML = `
           <div class="grid grid-cols-2 gap-2">
             <div>
@@ -1398,10 +1459,43 @@
               <input id="edit-date" type="date" required value="${escapeHTML(item.date)}" class="${editInputCls}" />
             </div>
             <div>
+              <label class="${editLabelCls}">Heure</label>
+              <input id="edit-heure" type="time" value="${escapeHTML(timeToInputValue(item.heure))}" class="${editInputCls}" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
               <label class="${editLabelCls}">Type</label>
               <select id="edit-type" class="${editInputCls}">
                 ${types.map(t => `<option value="${t}" ${item.type === t ? 'selected' : ''}>${t}</option>`).join('')}
               </select>
+            </div>
+            <div>
+              <label class="${editLabelCls}">Groupe (Push/Pull/Leg)</label>
+              <select id="edit-categorie" class="${editInputCls}">
+                ${splits.map(s => `<option value="${s}" ${(item.categorie || '') === s ? 'selected' : ''}>${s || 'Aucun'}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="${editLabelCls}">Machine / Exercice</label>
+            <select id="edit-machine" class="${editInputCls}">
+              <option value="">Aucune</option>
+              ${allMachines.map(m => `<option value="${escapeHTML(m)}" ${item.machine === m ? 'selected' : ''}>${escapeHTML(m)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="${editLabelCls}">Poids (${state.unit})</label>
+              <input id="edit-poids" type="number" step="0.5" min="0" max="2000" value="${item.poids || 0}" class="${editInputCls}" />
+            </div>
+            <div>
+              <label class="${editLabelCls}">Séries</label>
+              <input id="edit-series" type="number" min="0" max="50" value="${item.series || 0}" class="${editInputCls}" />
+            </div>
+            <div>
+              <label class="${editLabelCls}">Reps</label>
+              <input id="edit-reps" type="number" min="0" max="200" value="${item.reps || 0}" class="${editInputCls}" />
             </div>
           </div>
           <div class="grid grid-cols-2 gap-2">
@@ -1544,7 +1638,13 @@
         item.jeune = document.getElementById('edit-jeune').checked;
       } else if (category === 'entrainement') {
         item.date = normalizeDate(document.getElementById('edit-date').value);
+        item.heure = normalizeTime(document.getElementById('edit-heure').value);
         item.type = document.getElementById('edit-type').value || 'Autre';
+        item.categorie = document.getElementById('edit-categorie').value || '';
+        item.machine = document.getElementById('edit-machine').value || '';
+        item.poids = Number(document.getElementById('edit-poids').value) || 0;
+        item.series = Math.round(Number(document.getElementById('edit-series').value) || 0);
+        item.reps = Math.round(Number(document.getElementById('edit-reps').value) || 0);
         item.duree = Math.round(Number(document.getElementById('edit-duree').value) || 0);
         item.pas = Math.round(Number(document.getElementById('edit-pas').value) || 0);
         item.note = document.getElementById('edit-note').value.trim();
@@ -1630,7 +1730,8 @@
       document.getElementById('input-weight-unit').textContent = state.unit;
       const goalUnitEl = document.getElementById('input-weight-goal-unit');
       if (goalUnitEl) goalUnitEl.textContent = state.unit;
-
+      const workoutUnitEl = document.getElementById('input-workout-weight-unit');
+      if (workoutUnitEl) workoutUnitEl.textContent = state.unit;
       if (state.unit === 'lbs') {
         lbsBtn.className = 'px-3 py-1 rounded-lg transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm';
         kgBtn.className = 'px-3 py-1 rounded-lg transition-all text-slate-500 dark:text-slate-400';
@@ -1645,6 +1746,17 @@
       localStorage.setItem(STORAGE_UNIT_KEY, 'lbs');
       updateUnitUI();
       renderWeights();
+      renderWorkouts();
+      renderGymMachineGrid();
+    });
+
+    document.getElementById('unit-kg').addEventListener('click', () => {
+      state.unit = 'kg';
+      localStorage.setItem(STORAGE_UNIT_KEY, 'kg');
+      updateUnitUI();
+      renderWeights();
+      renderWorkouts();
+      renderGymMachineGrid();
     });
 
     document.getElementById('unit-kg').addEventListener('click', () => {
@@ -2176,17 +2288,32 @@
     }
 
     // ==========================================
-    // 7. ONGLET NOURRITURE
+    // 7. ONGLET NOURRITURE, PHOTO IA & PLANIFICATEUR
     // ==========================================
+    function parseGeminiJson(rawText) {
+      let cleaned = String(rawText || '').trim();
+      cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+      try {
+        return JSON.parse(cleaned);
+      } catch (_) {
+        const firstBrace = cleaned.indexOf('{');
+        const lastBrace = cleaned.lastIndexOf('}');
+        if (firstBrace !== -1 && lastBrace > firstBrace) {
+          return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+        }
+        throw new Error('Format JSON invalide retourné par Gemini');
+      }
+    }
+
     function updateFoodDateUI() {
       document.getElementById('food-today-btn').textContent = formatDateFR(state.foodDate);
     }
 
     function updateFoodStatusUI() {
-      const submitBtn = document.getElementById('btn-food-submit');
+      const isPlanned = state.foodStatus === 'prevu';
       document.querySelectorAll('.food-status-btn').forEach(btn => {
         if (btn.dataset.foodStatus === state.foodStatus) {
-          btn.className = state.foodStatus === 'prevu'
+          btn.className = isPlanned
             ? 'food-status-btn px-3 py-1.5 rounded-lg transition-all bg-indigo-600 text-white shadow-sm'
             : 'food-status-btn px-3 py-1.5 rounded-lg transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm';
         } else {
@@ -2194,12 +2321,12 @@
         }
       });
 
-      if (state.foodStatus === 'prevu') {
-        submitBtn.textContent = 'Enregistrer le menu prévu';
-        submitBtn.className = 'flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-semibold text-sm shadow-sm transition-all';
-      } else {
-        submitBtn.textContent = 'Ajouter au journal';
-        submitBtn.className = 'flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-semibold text-sm shadow-sm transition-all';
+      const submitBtn = document.getElementById('btn-food-submit');
+      if (submitBtn) {
+        submitBtn.textContent = isPlanned ? 'Ajouter au menu prévu' : 'Ajouter au journal';
+        submitBtn.className = isPlanned
+          ? 'flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-semibold text-sm shadow-sm transition-all'
+          : 'flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-semibold text-sm shadow-sm transition-all';
       }
     }
 
@@ -2208,163 +2335,6 @@
         state.foodStatus = btn.dataset.foodStatus;
         updateFoodStatusUI();
       });
-    });
-
-    function parseGeminiJson(rawText) {
-      const cleaned = String(rawText || '')
-        .trim()
-        .replace(/^```(?:json)?\s*/i, '')
-        .replace(/\s*```$/i, '')
-        .trim();
-      return JSON.parse(cleaned);
-    }
-
-    async function resizeImageToBase64(file, maxDim = 800, quality = 0.72) {
-      if (typeof createImageBitmap === 'function') {
-        try {
-          const bitmap = await createImageBitmap(file);
-          const largest = Math.max(bitmap.width, bitmap.height) || 1;
-          const scale = Math.min(1, maxDim / largest);
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-          canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-          bitmap.close();
-          const dataUrl = canvas.toDataURL('image/jpeg', quality);
-          return { dataUrl, base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' };
-        } catch (e) {
-          console.warn('Repli après createImageBitmap:', e);
-        }
-      }
-
-      try {
-        return await new Promise((resolve, reject) => {
-          const objectUrl = URL.createObjectURL(file);
-          const img = new Image();
-          img.onload = () => {
-            try {
-              const largest = Math.max(img.width, img.height) || 1;
-              const scale = Math.min(1, maxDim / largest);
-              const canvas = document.createElement('canvas');
-              canvas.width = Math.max(1, Math.round(img.width * scale));
-              canvas.height = Math.max(1, Math.round(img.height * scale));
-              const ctx = canvas.getContext('2d');
-              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-              const dataUrl = canvas.toDataURL('image/jpeg', quality);
-              URL.revokeObjectURL(objectUrl);
-              resolve({ dataUrl, base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' });
-            } catch (err) {
-              URL.revokeObjectURL(objectUrl);
-              reject(err);
-            }
-          };
-          img.onerror = () => {
-            URL.revokeObjectURL(objectUrl);
-            reject(new Error('Image illisible'));
-          };
-          img.src = objectUrl;
-        });
-      } catch (e) {
-        return await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            const dataUrl = String(ev.target.result || '');
-            const base64 = dataUrl.split(',')[1];
-            if (!base64) return reject(new Error('Fichier image vide'));
-            resolve({ dataUrl, base64, mimeType: file.type || 'image/jpeg' });
-          };
-          reader.onerror = () => reject(new Error('Impossible de lire le fichier photo'));
-          reader.readAsDataURL(file);
-        });
-      }
-    }
-
-    const foodCameraInput = document.getElementById('input-food-camera');
-    const foodPhotoInput = document.getElementById('input-food-photo');
-    const foodPhotoStatus = document.getElementById('food-photo-status');
-    const foodPhotoThumb = document.getElementById('food-photo-thumb');
-    const foodPhotoMsg = document.getElementById('food-photo-msg');
-
-    document.getElementById('btn-food-camera').addEventListener('click', () => {
-      foodCameraInput.value = '';
-      foodCameraInput.click();
-    });
-
-    document.getElementById('btn-food-photo').addEventListener('click', () => {
-      foodPhotoInput.value = '';
-      foodPhotoInput.click();
-    });
-
-    document.getElementById('btn-food-photo-clear').addEventListener('click', () => {
-      foodPhotoStatus.classList.add('hidden');
-      foodCameraInput.value = '';
-      foodPhotoInput.value = '';
-    });
-
-    async function handleFoodPhotoFile(file) {
-      if (!file) return;
-
-      foodPhotoMsg.textContent = 'Préparation de la photo...';
-      foodPhotoStatus.classList.remove('hidden');
-
-      try {
-        const { dataUrl, base64, mimeType } = await resizeImageToBase64(file);
-        foodPhotoThumb.src = dataUrl;
-        foodPhotoMsg.textContent = 'Analyse de la photo en cours...';
-
-        const payload = {
-          contents: [{
-            role: 'user',
-            parts: [
-              { text: "Identifie tous les aliments/repas visibles sur cette photo en français (description courte et claire) et estime de façon réaliste le total des glucides (g), protéines (g) et calories (kcal) pour les portions visibles." },
-              { inlineData: { mimeType: mimeType || 'image/jpeg', data: base64 } }
-            ]
-          }],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            responseSchema: {
-              type: 'OBJECT',
-              properties: {
-                aliment: { type: 'STRING' },
-                glucides: { type: 'NUMBER' },
-                proteines: { type: 'NUMBER' },
-                calories: { type: 'NUMBER' }
-              },
-              required: ['aliment', 'glucides', 'proteines', 'calories']
-            }
-          }
-        };
-
-        const result = await fetchGeminiWithBackoff(payload, 25000);
-        const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!rawJson) throw new Error('Réponse vide du serveur IA');
-        const parsed = parseGeminiJson(rawJson);
-
-        document.getElementById('input-food-name').value = parsed.aliment || '';
-        document.getElementById('input-food-carbs').value = Math.round(Number(parsed.glucides) || 0);
-        document.getElementById('input-food-protein').value = Math.round(Number(parsed.proteines) || 0);
-        document.getElementById('input-food-cals').value = Math.round(Number(parsed.calories) || 0);
-
-        foodPhotoMsg.textContent = '✨ Photo analysée avec succès !';
-        showToast('Repas estimé à partir de la photo !');
-      } catch (err) {
-        console.error('Erreur analyse photo:', err);
-        if (!getGeminiKey()) {
-          foodPhotoMsg.textContent = "Ajoutez votre clé API Gemini dans Paramètres (⚙️) pour analyser des photos.";
-        } else {
-          const detail = err?.apiMessage || err?.message || 'Erreur inconnue';
-          foodPhotoMsg.textContent = `Échec de l'analyse (${detail}). Réessayez ou saisissez manuellement.`;
-        }
-      }
-    }
-
-    foodCameraInput.addEventListener('change', (e) => {
-      handleFoodPhotoFile(e.target.files && e.target.files[0]);
-    });
-
-    foodPhotoInput.addEventListener('change', (e) => {
-      handleFoodPhotoFile(e.target.files && e.target.files[0]);
     });
 
     document.getElementById('food-prev-day').addEventListener('click', () => {
@@ -2385,6 +2355,134 @@
       renderFoods();
     });
 
+    // --- Analyse photo (Caméra & Galerie) ---
+    const foodCameraInput = document.getElementById('input-food-camera');
+    const foodPhotoInput = document.getElementById('input-food-photo');
+    const foodPhotoStatus = document.getElementById('food-photo-status');
+    const foodPhotoThumb = document.getElementById('food-photo-thumb');
+    const foodPhotoMsg = document.getElementById('food-photo-msg');
+
+    document.getElementById('btn-food-camera').addEventListener('click', () => {
+      foodCameraInput.value = '';
+      foodCameraInput.click();
+    });
+
+    document.getElementById('btn-food-photo').addEventListener('click', () => {
+      foodPhotoInput.value = '';
+      foodPhotoInput.click();
+    });
+
+    document.getElementById('btn-food-photo-clear').addEventListener('click', () => {
+      foodPhotoStatus.classList.add('hidden');
+      foodPhotoThumb.src = '';
+    });
+
+    async function compressImageToBase64(file, maxDim = 640, quality = 0.72) {
+      if (typeof createImageBitmap === 'function') {
+        try {
+          const bitmap = await createImageBitmap(file);
+          const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+          const w = Math.max(1, Math.round(bitmap.width * scale));
+          const h = Math.max(1, Math.round(bitmap.height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(bitmap, 0, 0, w, h);
+          bitmap.close();
+          const dataUrl = canvas.toDataURL('image/jpeg', quality);
+          return { dataUrl, base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' };
+        } catch (_) {}
+      }
+
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Impossible de lire la photo'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Format d’image non supporté'));
+          img.onload = () => {
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve({ dataUrl, base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleFoodPhotoSelected(file) {
+      if (!file) return;
+      foodPhotoStatus.classList.remove('hidden');
+      foodPhotoMsg.textContent = 'Compression et analyse de la photo en cours...';
+      foodPhotoMsg.className = 'text-xs font-semibold text-blue-700 dark:text-blue-300';
+
+      try {
+        const { dataUrl, base64, mimeType } = await compressImageToBase64(file, 640, 0.72);
+        foodPhotoThumb.src = dataUrl;
+
+        const payload = {
+          contents: [{
+            role: 'user',
+            parts: [
+              {
+                text: `Identifie le repas ou l'aliment sur cette photo (contexte Québec/fr-CA) et estime une portion réaliste.
+Retourne UNIQUEMENT un objet JSON avec :
+- aliment (string, description courte en français)
+- glucides (nombre en g)
+- proteines (nombre en g)
+- calories (nombre en kcal)`
+              },
+              { inlineData: { mimeType, data: base64 } }
+            ]
+          }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                aliment: { type: 'STRING' },
+                glucides: { type: 'NUMBER' },
+                proteines: { type: 'NUMBER' },
+                calories: { type: 'NUMBER' }
+              },
+              required: ['aliment', 'glucides', 'proteines', 'calories']
+            }
+          }
+        };
+
+        const result = await fetchGeminiWithBackoff(payload, 22000);
+        const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawJson) throw new Error('Réponse vide du serveur IA');
+        const parsed = parseGeminiJson(rawJson);
+
+        document.getElementById('input-food-name').value = String(parsed.aliment || '').trim();
+        document.getElementById('input-food-carbs').value = Math.round(Number(parsed.glucides) || 0);
+        document.getElementById('input-food-protein').value = Math.round(Number(parsed.proteines) || 0);
+        document.getElementById('input-food-cals').value = Math.round(Number(parsed.calories) || 0);
+
+        foodPhotoMsg.textContent = `✓ Détecté : ${parsed.aliment || 'Repas'}`;
+        foodPhotoMsg.className = 'text-xs font-semibold text-emerald-700 dark:text-emerald-400';
+      } catch (err) {
+        console.error('Erreur analyse photo:', err);
+        const detail = err?.apiMessage || err?.message || 'Erreur inconnue';
+        foodPhotoMsg.textContent = `Impossible d'analyser cette photo (${detail}).`;
+        foodPhotoMsg.className = 'text-xs font-semibold text-red-600 dark:text-red-400';
+      }
+    }
+
+    foodCameraInput.addEventListener('change', (e) => handleFoodPhotoSelected(e.target.files?.[0]));
+    foodPhotoInput.addEventListener('change', (e) => handleFoodPhotoSelected(e.target.files?.[0]));
+
+    // --- Formulaire repas & Jeûne ---
     document.getElementById('form-food').addEventListener('submit', (e) => {
       e.preventDefault();
       const nameEl = document.getElementById('input-food-name');
@@ -2397,9 +2495,8 @@
       const aliment = nameEl.value.trim();
       if (!aliment) return;
 
-      const heureVal = heureEl.value
-        ? normalizeTime(heureEl.value)
-        : (state.foodStatus === 'prevu' ? '' : getCurrentTimeHHMM());
+      const isPlanned = state.foodStatus === 'prevu';
+      const heureVal = heureEl.value ? normalizeTime(heureEl.value) : (isPlanned ? '' : getCurrentTimeHHMM());
 
       const row = {
         id: generateId(),
@@ -2424,8 +2521,7 @@
       calsEl.value = '';
       heureEl.value = '';
       foodPhotoStatus.classList.add('hidden');
-      nameEl.focus();
-      showToast(row.statut === 'prevu' ? 'Menu prévu enregistré !' : 'Repas ajouté !');
+      showToast(isPlanned ? 'Ajouté aux menus prévus !' : 'Repas enregistré !');
       pushToSheets({ action: 'add', sheet: 'Nourriture', row });
     });
 
@@ -2433,14 +2529,14 @@
       const row = {
         id: generateId(),
         date: state.foodDate,
-        aliment: 'Journée de jeûne',
+        aliment: '⏳ Journée de jeûne',
         glucides: 0,
         proteines: 0,
         calories: 0,
         jeune: true,
         statut: 'mange',
         moment: '',
-        heure: ''
+        heure: getCurrentTimeHHMM()
       };
       state.nourriture.push(row);
       saveLocalData();
@@ -2456,161 +2552,37 @@
       if (!item.heure) item.heure = getCurrentTimeHHMM();
       saveLocalData();
       renderFoods();
-      showToast('Repas validé comme mangé !');
+      showToast(`${item.aliment} marqué comme mangé !`);
       pushToSheets({ action: 'update', sheet: 'Nourriture', row: item });
     }
 
-    function renderFoods() {
-      const dayItems = state.nourriture.filter(f => f.date === state.foodDate);
-      const eatenItems = dayItems.filter(f => f.statut !== 'prevu');
-      const plannedItems = dayItems.filter(f => f.statut === 'prevu');
-
-      const totalCarbs = eatenItems.reduce((s, f) => s + (Number(f.glucides) || 0), 0);
-      const totalProt = eatenItems.reduce((s, f) => s + (Number(f.proteines) || 0), 0);
-      const totalCals = eatenItems.reduce((s, f) => s + (Number(f.calories) || 0), 0);
-
-      document.getElementById('stat-food-carbs').textContent = `${totalCarbs} g`;
-      document.getElementById('stat-food-protein').textContent = `${totalProt} g`;
-      document.getElementById('stat-food-cals').textContent = `${totalCals} kcal`;
-      document.getElementById('food-count').textContent = `${eatenItems.length} entrée${eatenItems.length > 1 ? 's' : ''}`;
-
-      const plannedCard = document.getElementById('food-planned-card');
-      const plannedList = document.getElementById('food-planned-list');
-      const plannedSummary = document.getElementById('food-planned-summary');
-
-      if (plannedItems.length === 0) {
-        plannedCard.classList.add('hidden');
-      } else {
-        plannedCard.classList.remove('hidden');
-        const pCarbs = plannedItems.reduce((s, f) => s + (Number(f.glucides) || 0), 0);
-        const pProt = plannedItems.reduce((s, f) => s + (Number(f.proteines) || 0), 0);
-        const pCals = plannedItems.reduce((s, f) => s + (Number(f.calories) || 0), 0);
-        plannedSummary.textContent = pCals > 0 ? `Est. ${pCarbs}g G · ${pProt}g P · ${pCals} kcal` : `${plannedItems.length} prévu${plannedItems.length > 1 ? 's' : ''}`;
-
-        plannedList.innerHTML = plannedItems.map(item => {
-          const cleanTime = normalizeTime(item.heure);
-          return `
-            <li class="px-4 py-3 flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="text-sm font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-1.5 flex-wrap">
-                  ${item.moment ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-100 dark:bg-indigo-900/80 text-indigo-700 dark:text-indigo-300">${escapeHTML(item.moment)}</span>` : ''}
-                  ${cleanTime ? `<span class="text-xs font-medium text-slate-400">🕒 ${escapeHTML(cleanTime)}</span>` : ''}
-                  <span class="truncate">${escapeHTML(item.aliment)}</span>
-                </div>
-                ${(item.glucides || item.proteines || item.calories) ? `
-                  <div class="flex items-center gap-2.5 mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                    <span>${item.glucides}g G</span>
-                    <span>${item.proteines}g P</span>
-                    <span>${item.calories} kcal</span>
-                  </div>
-                ` : ''}
-              </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <button data-eat-planned="${item.id}" type="button" title="Valider comme mangé" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors">
-                  ✓ Mangé
-                </button>
-                <button data-edit-food="${item.id}" type="button" class="p-2 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors" aria-label="Modifier" title="Modifier">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                  </svg>
-                </button>
-                <button data-del-food="${item.id}" type="button" class="p-2 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors" aria-label="Supprimer" title="Supprimer">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                  </svg>
-                </button>
-              </div>
-            </li>
-          `;
-        }).join('');
-
-        plannedList.querySelectorAll('[data-eat-planned]').forEach(btn => {
-          btn.addEventListener('click', () => markPlannedAsEaten(btn.dataset.eatPlanned));
-        });
-        plannedList.querySelectorAll('[data-edit-food]').forEach(btn => {
-          btn.addEventListener('click', () => openEditModal('nourriture', btn.dataset.editFood));
-        });
-        plannedList.querySelectorAll('[data-del-food]').forEach(btn => {
-          btn.addEventListener('click', () => deleteRow('Nourriture', 'nourriture', btn.dataset.delFood));
-        });
-      }
-
-      const list = document.getElementById('food-list');
-      if (eatenItems.length === 0) {
-        list.innerHTML = `<li class="p-6 text-center text-sm text-slate-400">Rien d'enregistré pour cette journée.</li>`;
-      } else {
-        list.innerHTML = [...eatenItems].reverse().map(item => {
-          const cleanTime = normalizeTime(item.heure);
-          return `
-            <li class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-              <div class="min-w-0">
-                <div class="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-1.5 flex-wrap">
-                  ${item.jeune ? '<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">⏳ Jeûne</span>' : ''}
-                  ${item.moment ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHTML(item.moment)}</span>` : ''}
-                  ${cleanTime ? `<span class="text-xs font-medium text-slate-400">🕒 ${escapeHTML(cleanTime)}</span>` : ''}
-                  <span class="truncate">${escapeHTML(item.aliment)}</span>
-                </div>
-                ${!item.jeune ? `
-                  <div class="flex items-center gap-2.5 mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                    <span class="font-semibold text-amber-600 dark:text-amber-400">${item.glucides}g G</span>
-                    <span class="text-emerald-600 dark:text-emerald-400 font-medium">${item.proteines}g P</span>
-                    <span>${item.calories} kcal</span>
-                  </div>
-                ` : ''}
-              </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <button data-edit-food="${item.id}" type="button" class="p-2 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors" aria-label="Modifier" title="Modifier">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                  </svg>
-                </button>
-                <button data-del-food="${item.id}" type="button" class="p-2 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors" aria-label="Supprimer" title="Supprimer">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                  </svg>
-                </button>
-              </div>
-            </li>
-          `;
-        }).join('');
-
-        list.querySelectorAll('[data-edit-food]').forEach(btn => {
-          btn.addEventListener('click', () => openEditModal('nourriture', btn.dataset.editFood));
-        });
-        list.querySelectorAll('[data-del-food]').forEach(btn => {
-          btn.addEventListener('click', () => deleteRow('Nourriture', 'nourriture', btn.dataset.delFood));
-        });
-      }
-      renderFoodPlanner();
-    }
-
-    // Planificateur de menus 2 ou 3 jours (Matin / Midi / Soir)
+    // --- Planificateur de menus (2 ou 3 jours : Matin / Midi / Soir) ---
     function updatePlannerUI() {
       const body = document.getElementById('food-planner-body');
-      const chev = document.getElementById('btn-toggle-planner-chevron');
+      const chevron = document.getElementById('btn-toggle-planner-chevron');
       if (body) body.classList.toggle('hidden', !state.foodPlannerOpen);
-      if (chev) chev.textContent = state.foodPlannerOpen ? 'Fermer' : 'Ouvrir';
+      if (chevron) chevron.textContent = state.foodPlannerOpen ? 'Fermer' : 'Ouvrir';
 
       document.querySelectorAll('.planner-days-btn').forEach(btn => {
         if (Number(btn.dataset.plannerDays) === state.foodPlannerDays) {
-          btn.className = 'planner-days-btn px-2 py-0.5 rounded-md transition-all bg-white dark:bg-slate-700 text-indigo-700 dark:text-indigo-300 shadow-sm';
+          btn.className = 'planner-days-btn px-2 py-0.5 rounded-md transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm';
         } else {
           btn.className = 'planner-days-btn px-2 py-0.5 rounded-md transition-all text-slate-500 dark:text-slate-400';
         }
       });
     }
 
-    function toggleFoodPlanner() {
+    function togglePlanner() {
       state.foodPlannerOpen = !state.foodPlannerOpen;
       updatePlannerUI();
       if (state.foodPlannerOpen) renderFoodPlanner();
     }
 
-    document.getElementById('btn-toggle-planner').addEventListener('click', toggleFoodPlanner);
-    document.getElementById('btn-toggle-planner-chevron').addEventListener('click', toggleFoodPlanner);
+    document.getElementById('btn-toggle-planner').addEventListener('click', togglePlanner);
+    document.getElementById('btn-toggle-planner-chevron').addEventListener('click', togglePlanner);
     document.querySelectorAll('.planner-days-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        state.foodPlannerDays = Number(btn.dataset.plannerDays) || 3;
+        state.foodPlannerDays = Number(btn.dataset.plannerDays) === 2 ? 2 : 3;
         state.foodPlannerOpen = true;
         updatePlannerUI();
         renderFoodPlanner();
@@ -2622,98 +2594,601 @@
       if (!grid || !state.foodPlannerOpen) return;
 
       const slots = [
-        { key: 'Déjeuner', label: '☀️ Matin', placeholder: 'Déjeuner prévu...' },
-        { key: 'Dîner', label: '🌤️ Midi', placeholder: 'Dîner prévu...' },
-        { key: 'Souper', label: '🌙 Soir', placeholder: 'Souper prévu...' }
+        { key: 'Déjeuner', label: '☀️ Matin (Déjeuner)' },
+        { key: 'Dîner', label: '🌤️ Midi (Dîner)' },
+        { key: 'Souper', label: '🌙 Soir (Souper)' }
       ];
 
-      const daysHTML = [];
-      for (let d = 0; d < state.foodPlannerDays; d++) {
-        const dayISO = shiftDateISO(state.foodDate, d);
-        const dayPlanned = state.nourriture.filter(f => f.date === dayISO && f.statut === 'prevu');
-        const dayCals = dayPlanned.reduce((s, f) => s + (Number(f.calories) || 0), 0);
-        const dayCarbs = dayPlanned.reduce((s, f) => s + (Number(f.glucides) || 0), 0);
-
-        const slotsHTML = slots.map(slot => {
-          const items = dayPlanned.filter(f => f.moment === slot.key);
-          const itemsHTML = items.map(item => `
-            <div class="flex items-center justify-between gap-1.5 pl-2 pr-1 py-1 rounded-lg bg-indigo-50/80 dark:bg-indigo-950/40 text-xs">
-              <span class="truncate font-medium text-slate-800 dark:text-slate-100">${escapeHTML(item.aliment)}</span>
-              <div class="flex items-center gap-0.5 shrink-0">
-                <button type="button" data-plan-eat="${item.id}" title="Valider comme mangé" class="px-1.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold">✓</button>
-                <button type="button" data-plan-edit="${item.id}" title="Modifier" class="p-1 rounded text-slate-400 hover:text-blue-600">✏️</button>
-                <button type="button" data-plan-del="${item.id}" title="Supprimer" class="p-1 rounded text-slate-400 hover:text-red-500">✕</button>
-              </div>
-            </div>
-          `).join('');
-
-          return `
-            <div class="space-y-1">
-              <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">${slot.label}</div>
-              ${itemsHTML}
-              <form data-plan-add-date="${dayISO}" data-plan-add-moment="${slot.key}" class="planner-quick-form flex items-center gap-1.5">
-                <input type="text" required placeholder="${slot.placeholder}" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-                <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shrink-0">+</button>
-              </form>
-            </div>
-          `;
-        }).join('');
-
-        daysHTML.push(`
-          <div class="bg-white dark:bg-slate-900 rounded-xl p-3 border border-slate-200/80 dark:border-slate-800 space-y-2.5">
-            <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
-              <span class="text-xs font-bold text-slate-900 dark:text-white">${formatDateFR(dayISO)} <span class="font-normal text-slate-400">(${dayISO})</span></span>
-              ${dayPlanned.length > 0 ? `<span class="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400">${dayPlanned.length} prévu${dayPlanned.length > 1 ? 's' : ''}${dayCals ? ` · ${dayCarbs}g G · ${dayCals} kcal` : ''}</span>` : ''}
-            </div>
-            <div class="space-y-2.5">${slotsHTML}</div>
-          </div>
-        `);
+      const days = [];
+      for (let i = 0; i < state.foodPlannerDays; i++) {
+        days.push(shiftDateISO(state.foodDate, i));
       }
 
-      grid.innerHTML = daysHTML.join('');
+      grid.innerHTML = days.map(dayISO => {
+        const dayPlanned = state.nourriture.filter(f => f.date === dayISO && f.statut === 'prevu');
+        return `
+          <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-800 dark:text-slate-100">${formatDateFR(dayISO)} <span class="font-normal text-slate-400">(${dayISO})</span></span>
+              <span class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">${dayPlanned.length} prévu${dayPlanned.length > 1 ? 's' : ''}</span>
+            </div>
+            <div class="space-y-2">
+              ${slots.map(slot => {
+                const slotItems = dayPlanned.filter(f => f.moment === slot.key);
+                return `
+                  <div class="rounded-lg bg-slate-50 dark:bg-slate-800/60 p-2 space-y-1.5">
+                    <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">${slot.label}</div>
+                    ${slotItems.length ? `
+                      <ul class="space-y-1">
+                        ${slotItems.map(it => `
+                          <li class="flex items-center justify-between gap-2 text-xs bg-white dark:bg-slate-900 px-2 py-1 rounded-md border border-slate-200/60 dark:border-slate-700">
+                            <span class="font-medium text-slate-800 dark:text-slate-100 truncate">${escapeHTML(it.aliment)}</span>
+                            <div class="flex items-center gap-1 shrink-0">
+                              <button type="button" data-eat-planned="${it.id}" class="px-1.5 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold" title="Marquer mangé">✓</button>
+                              <button type="button" data-del-food="${it.id}" class="px-1 py-0.5 rounded text-slate-400 hover:text-red-500 text-[10px] font-bold" title="Supprimer">✕</button>
+                            </div>
+                          </li>
+                        `).join('')}
+                      </ul>
+                    ` : ''}
+                    <form class="planner-slot-form flex items-center gap-1.5" data-slot-date="${dayISO}" data-slot-moment="${slot.key}">
+                      <input type="text" placeholder="Ajouter un repas prévu..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                      <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shrink-0">+</button>
+                    </form>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
 
-      grid.querySelectorAll('.planner-quick-form').forEach(form => {
+      grid.querySelectorAll('.planner-slot-form').forEach(form => {
         form.addEventListener('submit', (e) => {
           e.preventDefault();
           const input = form.querySelector('input');
           const aliment = input.value.trim();
           if (!aliment) return;
-
           const row = {
             id: generateId(),
-            date: form.dataset.planAddDate,
+            date: form.dataset.slotDate,
             aliment,
             glucides: 0,
             proteines: 0,
             calories: 0,
             jeune: false,
             statut: 'prevu',
-            moment: form.dataset.planAddMoment,
+            moment: form.dataset.slotMoment,
             heure: ''
           };
           state.nourriture.push(row);
           saveLocalData();
           renderFoods();
-          showToast(`Prévu pour ${formatDateFR(row.date)} (${row.moment}) !`);
+          showToast('Ajouté au planificateur !');
           pushToSheets({ action: 'add', sheet: 'Nourriture', row });
         });
       });
 
-      grid.querySelectorAll('[data-plan-eat]').forEach(btn => {
-        btn.addEventListener('click', () => markPlannedAsEaten(btn.dataset.planEat));
+      grid.querySelectorAll('[data-eat-planned]').forEach(btn => {
+        btn.addEventListener('click', () => markPlannedAsEaten(btn.dataset.eatPlanned));
       });
-      grid.querySelectorAll('[data-plan-edit]').forEach(btn => {
-        btn.addEventListener('click', () => openEditModal('nourriture', btn.dataset.planEdit));
+      grid.querySelectorAll('[data-del-food]').forEach(btn => {
+        btn.addEventListener('click', () => deleteRow('Nourriture', 'nourriture', btn.dataset.delFood));
       });
-      grid.querySelectorAll('[data-plan-del]').forEach(btn => {
-        btn.addEventListener('click', () => deleteRow('Nourriture', 'nourriture', btn.dataset.planDel));
+    }
+
+    function renderFoods() {
+      const dayItems = state.nourriture.filter(f => f.date === state.foodDate);
+      const eatenItems = dayItems.filter(f => f.statut !== 'prevu');
+      const plannedItems = dayItems.filter(f => f.statut === 'prevu');
+
+      const totalCarbs = eatenItems.reduce((s, f) => s + (Number(f.glucides) || 0), 0);
+      const totalProtein = eatenItems.reduce((s, f) => s + (Number(f.proteines) || 0), 0);
+      const totalCals = eatenItems.reduce((s, f) => s + (Number(f.calories) || 0), 0);
+
+      document.getElementById('stat-food-carbs').textContent = `${totalCarbs} g`;
+      document.getElementById('stat-food-protein').textContent = `${totalProtein} g`;
+      document.getElementById('stat-food-cals').textContent = `${totalCals} kcal`;
+
+      // Section Menus prévus du jour
+      const plannedCard = document.getElementById('food-planned-card');
+      const plannedList = document.getElementById('food-planned-list');
+      const plannedSummary = document.getElementById('food-planned-summary');
+
+      if (plannedItems.length > 0) {
+        plannedCard.classList.remove('hidden');
+        const pCarbs = plannedItems.reduce((s, f) => s + (Number(f.glucides) || 0), 0);
+        const pProt = plannedItems.reduce((s, f) => s + (Number(f.proteines) || 0), 0);
+        const pCals = plannedItems.reduce((s, f) => s + (Number(f.calories) || 0), 0);
+        plannedSummary.textContent = `${pCarbs}g G · ${pProt}g P · ${pCals} kcal`;
+
+        plannedList.innerHTML = plannedItems.map(item => `
+          <li class="px-4 py-3 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${item.moment ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">${escapeHTML(item.moment)}</span>` : ''}
+                <span class="text-sm font-semibold text-slate-800 dark:text-slate-100 break-words">${escapeHTML(item.aliment)}</span>
+              </div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                ${item.glucides || 0}g G · ${item.proteines || 0}g P · ${item.calories || 0} kcal
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button data-eat-planned="${item.id}" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors">
+                ✓ Mangé
+              </button>
+              <button data-edit-food="${item.id}" type="button" class="p-2 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors" aria-label="Modifier" title="Modifier">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                </svg>
+              </button>
+              <button data-del-food="${item.id}" type="button" class="p-2 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors" aria-label="Supprimer" title="Supprimer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+            </div>
+          </li>
+        `).join('');
+
+        plannedList.querySelectorAll('[data-eat-planned]').forEach(btn => {
+          btn.addEventListener('click', () => markPlannedAsEaten(btn.dataset.eatPlanned));
+        });
+        plannedList.querySelectorAll('[data-edit-food]').forEach(btn => {
+          btn.addEventListener('click', () => openEditModal('nourriture', btn.dataset.editFood));
+        });
+        plannedList.querySelectorAll('[data-del-food]').forEach(btn => {
+          btn.addEventListener('click', () => deleteRow('Nourriture', 'nourriture', btn.dataset.delFood));
+        });
+      } else {
+        plannedCard.classList.add('hidden');
+        plannedList.innerHTML = '';
+      }
+
+      // Planificateur 2–3 jours
+      renderFoodPlanner();
+
+      // Journal des repas mangés
+      document.getElementById('food-count').textContent = `${eatenItems.length} entrée${eatenItems.length > 1 ? 's' : ''}`;
+      const list = document.getElementById('food-list');
+      if (eatenItems.length === 0) {
+        list.innerHTML = `<li class="p-6 text-center text-sm text-slate-400">Rien d'enregistré pour cette journée.</li>`;
+        return;
+      }
+
+      list.innerHTML = [...eatenItems].reverse().map(item => {
+        const cleanTime = normalizeTime(item.heure);
+        return `
+          <li class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${item.moment ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHTML(item.moment)}</span>` : ''}
+                <span class="text-sm font-bold text-slate-900 dark:text-white break-words">${escapeHTML(item.aliment)}</span>
+                ${cleanTime ? `<span class="text-xs font-medium text-slate-400">🕒 ${escapeHTML(cleanTime)}</span>` : ''}
+              </div>
+              ${item.jeune ? `<div class="text-xs font-medium text-blue-600 dark:text-blue-400 mt-0.5">Jeûne enregistré</div>` : `
+                <div class="flex items-center gap-2 mt-1 text-xs font-semibold flex-wrap">
+                  <span class="text-amber-600 dark:text-amber-400">${item.glucides || 0}g G</span>
+                  <span class="text-slate-300 dark:text-slate-700">·</span>
+                  <span class="text-emerald-600 dark:text-emerald-400">${item.proteines || 0}g P</span>
+                  <span class="text-slate-300 dark:text-slate-700">·</span>
+                  <span class="text-blue-600 dark:text-blue-400">${item.calories || 0} kcal</span>
+                </div>
+              `}
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button data-edit-food="${item.id}" type="button" class="p-2 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors" aria-label="Modifier" title="Modifier">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                </svg>
+              </button>
+              <button data-del-food="${item.id}" type="button" class="p-2 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors" aria-label="Supprimer" title="Supprimer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+            </div>
+          </li>
+        `;
+      }).join('');
+
+      list.querySelectorAll('[data-edit-food]').forEach(btn => {
+        btn.addEventListener('click', () => openEditModal('nourriture', btn.dataset.editFood));
+      });
+      list.querySelectorAll('[data-del-food]').forEach(btn => {
+        btn.addEventListener('click', () => deleteRow('Nourriture', 'nourriture', btn.dataset.delFood));
       });
     }
 
     // ==========================================
-    // 8. ONGLET ENTRAÎNEMENT
+    // 8. ONGLET ENTRAÎNEMENT (PUSH / PULL / LEG)
     // ==========================================
     document.getElementById('input-workout-date').value = getTodayISO();
+
+    const GYM_MACHINES = {
+      Push: [
+        { name: 'Développé assis', sub: 'Chest Press', svg: 'chest_press', bodyweight: false },
+        { name: 'Développé épaules', sub: 'Shoulder Press', svg: 'shoulder_press', bodyweight: false },
+        { name: 'Écarté au pec deck', sub: 'Pectoraux · Butterfly', svg: 'pec_deck', bodyweight: false },
+        { name: 'Pompes', sub: 'Poids du corps', svg: 'pushups', bodyweight: true }
+      ],
+      Pull: [
+        { name: 'Tirage vertical', sub: 'Lat Pulldown', svg: 'lat_pulldown', bodyweight: false },
+        { name: 'Tirage horizontal', sub: 'Rowing assis', svg: 'seated_row', bodyweight: false },
+        { name: 'Oiseau machine', sub: 'Arrière épaules · Pec Deck inv.', svg: 'reverse_fly', bodyweight: false }
+      ],
+      Leg: [
+        { name: 'Extension des jambes', sub: 'Leg Extension', svg: 'leg_extension', bodyweight: false },
+        { name: 'Flexion des jambes assis', sub: 'Seated Leg Curl', svg: 'leg_curl', bodyweight: false },
+        { name: 'Abduction des hanches', sub: 'Écarter les jambes', svg: 'hip_abduction', bodyweight: false },
+        { name: 'Adduction des hanches', sub: 'Rapprocher les jambes', svg: 'hip_adduction', bodyweight: false },
+        { name: 'Bodyweight Squat', sub: 'Squat poids du corps', svg: 'squat', bodyweight: true }
+      ]
+    };
+
+    // Illustrations SVG miniatures pour chaque exercice (100 % autonome hors-ligne)
+    function getGymMachineSvg(key) {
+      const bg = `<rect width="120" height="92" rx="10" fill="#d9eaf2"/>
+                  <ellipse cx="60" cy="83" rx="34" ry="4.5" fill="#b7cedb"/>`;
+      const shapes = {
+        chest_press: `
+          <!-- Structure machine -->
+          <rect x="74" y="16" width="7" height="62" rx="2" fill="#94a3b8"/>
+          <rect x="52" y="54" width="24" height="5" rx="2" fill="#64748b"/>
+          <rect x="64" y="59" width="5" height="21" fill="#64748b"/>
+          <rect x="48" y="77" width="36" height="4" rx="2" fill="#64748b"/>
+          <line x1="50" y1="77" x2="38" y2="38" stroke="#64748b" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Personne assise profil -->
+          <circle cx="62" cy="24" r="6.5" fill="#d9a066"/>
+          <path d="M57 22 Q62 15 68 20 Q69 24 66 25 Q63 21 57 22Z" fill="#4a3320"/>
+          <path d="M56 32 L68 32 L68 52 L55 52 Z" rx="3" fill="#3b82f6"/>
+          <path d="M55 51 L68 51 L67 59 L46 59 L46 53 Z" fill="#1e3a5f"/>
+          <path d="M47 58 L44 76 L49 76 L52 59 Z" fill="#d9a066"/>
+          <rect x="40" y="75" width="11" height="4.5" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+          <path d="M60 36 L41 42 L41 46 L60 42 Z" fill="#d9a066"/>
+          <circle cx="40" cy="43" r="2.8" fill="#d9a066"/>
+        `,
+        shoulder_press: `
+          <!-- Cadre arrière et poids -->
+          <rect x="26" y="18" width="10" height="60" rx="2" fill="#94a3b8"/>
+          <rect x="84" y="18" width="10" height="60" rx="2" fill="#94a3b8"/>
+          <rect x="55" y="18" width="10" height="42" rx="2" fill="#94a3b8"/>
+          <rect x="48" y="55" width="24" height="5" rx="2" fill="#64748b"/>
+          <line x1="34" y1="26" x2="86" y2="26" stroke="#64748b" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Personne face bras levés -->
+          <circle cx="60" cy="24" r="6" fill="#d9a066"/>
+          <path d="M54 22 Q60 16 66 22 Z" fill="#4a3320"/>
+          <rect x="52" y="32" width="16" height="22" rx="4" fill="#3b82f6"/>
+          <rect x="50" y="53" width="20" height="9" rx="3" fill="#1e3a5f"/>
+          <rect x="50" y="61" width="5.5" height="16" rx="2" fill="#d9a066"/>
+          <rect x="64.5" y="61" width="5.5" height="16" rx="2" fill="#d9a066"/>
+          <rect x="48" y="75" width="9" height="4.5" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+          <rect x="63" y="75" width="9" height="4.5" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+          <path d="M52 36 L40 36 L38 25" fill="none" stroke="#d9a066" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M68 36 L80 36 L82 25" fill="none" stroke="#d9a066" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        `,
+        pec_deck: `
+          <!-- Arche Pec Deck -->
+          <path d="M36 78 L36 16 L84 16 L84 78" fill="none" stroke="#94a3b8" stroke-width="4.5" stroke-linejoin="round"/>
+          <rect x="55" y="18" width="10" height="42" rx="2" fill="#64748b"/>
+          <line x1="36" y1="20" x2="26" y2="47" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+          <line x1="84" y1="20" x2="94" y2="47" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+          <!-- Personne bras écartés -->
+          <circle cx="60" cy="25" r="6" fill="#d9a066"/>
+          <path d="M54 23 Q60 17 66 23 Z" fill="#4a3320"/>
+          <rect x="52" y="33" width="16" height="21" rx="4" fill="#3b82f6"/>
+          <rect x="49" y="53" width="22" height="9" rx="3" fill="#1e3a5f"/>
+          <rect x="49" y="61" width="5.5" height="16" rx="2" fill="#d9a066"/>
+          <rect x="65.5" y="61" width="5.5" height="16" rx="2" fill="#d9a066"/>
+          <rect x="47" y="75" width="9" height="4.5" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+          <rect x="64" y="75" width="9" height="4.5" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+          <line x1="52" y1="38" x2="28" y2="42" stroke="#d9a066" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="68" y1="38" x2="92" y2="42" stroke="#d9a066" stroke-width="4.5" stroke-linecap="round"/>
+        `,
+        pushups: `
+          <!-- Tapis -->
+          <polygon points="18,74 96,74 104,80 12,80" fill="#94a3b8"/>
+          <!-- Corps en planche -->
+          <circle cx="88" cy="36" r="6" fill="#d9a066"/>
+          <path d="M84 32 Q90 28 94 34 Z" fill="#4a3320"/>
+          <line x1="81" y1="43" x2="54" y2="50" stroke="#3b82f6" stroke-width="11" stroke-linecap="round"/>
+          <line x1="54" y1="50" x2="40" y2="57" stroke="#1e3a5f" stroke-width="10" stroke-linecap="round"/>
+          <line x1="40" y1="57" x2="24" y2="69" stroke="#d9a066" stroke-width="6" stroke-linecap="round"/>
+          <rect x="19" y="66" width="6" height="9" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+          <line x1="78" y1="45" x2="80" y2="73" stroke="#d9a066" stroke-width="5" stroke-linecap="round"/>
+          <line x1="72" y1="47" x2="73" y2="74" stroke="#c88d55" stroke-width="4.5" stroke-linecap="round"/>
+        `,
+        lat_pulldown: `
+          <!-- Tour poulie haute -->
+          <rect x="46" y="14" width="28" height="64" rx="2" fill="none" stroke="#94a3b8" stroke-width="3.5"/>
+          <rect x="52" y="42" width="16" height="24" rx="1" fill="#64748b"/>
+          <line x1="60" y1="14" x2="60" y2="23" stroke="#475569" stroke-width="2"/>
+          <path d="M28 24 L36 21 L84 21 L92 24" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
+          <!-- Personne de dos -->
+          <circle cx="60" cy="31" r="6" fill="#d9a066"/>
+          <path d="M54 31 Q54 24 60 24 Q66 24 66 31 Q63 29 60 29 Q57 29 54 31Z" fill="#4a3320"/>
+          <path d="M51 39 L69 39 L66 57 L54 57 Z" fill="#3b82f6"/>
+          <rect x="51" y="56" width="18" height="9" rx="2" fill="#1e3a5f"/>
+          <rect x="51" y="64" width="5" height="14" rx="2" fill="#d9a066"/>
+          <rect x="64" y="64" width="5" height="14" rx="2" fill="#d9a066"/>
+          <path d="M52 41 L38 35 L33 23" fill="none" stroke="#d9a066" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M68 41 L82 35 L87 23" fill="none" stroke="#d9a066" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        `,
+        seated_row: `
+          <!-- Tour câble & banc -->
+          <rect x="86" y="14" width="12" height="64" rx="2" fill="#94a3b8"/>
+          <rect x="88" y="34" width="8" height="24" fill="#64748b"/>
+          <rect x="24" y="58" width="38" height="5" rx="2" fill="#64748b"/>
+          <rect x="30" y="63" width="4" height="16" fill="#64748b"/>
+          <rect x="54" y="63" width="4" height="16" fill="#64748b"/>
+          <polygon points="68,62 79,54 83,58 72,66" fill="#64748b"/>
+          <line x1="86" y1="53" x2="64" y2="48" stroke="#475569" stroke-width="2"/>
+          <!-- Personne ramant -->
+          <circle cx="42" cy="25" r="6" fill="#d9a066"/>
+          <path d="M36 24 Q40 18 47 21 Q44 25 36 24Z" fill="#4a3320"/>
+          <path d="M35 33 L47 33 L49 54 L36 54 Z" fill="#3b82f6"/>
+          <path d="M36 53 L49 53 L60 60 L56 64 L36 59 Z" fill="#1e3a5f"/>
+          <line x1="58" y1="62" x2="73" y2="62" stroke="#d9a066" stroke-width="5.5" stroke-linecap="round"/>
+          <rect x="72" y="55" width="5" height="10" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+          <line x1="44" y1="39" x2="64" y2="48" stroke="#d9a066" stroke-width="4.5" stroke-linecap="round"/>
+        `,
+        reverse_fly: `
+          <!-- Machine Oiseau inversé -->
+          <rect x="66" y="16" width="24" height="62" rx="2" fill="none" stroke="#94a3b8" stroke-width="3.5"/>
+          <rect x="72" y="42" width="12" height="24" fill="#64748b"/>
+          <rect x="52" y="34" width="6" height="20" rx="2" fill="#64748b"/>
+          <rect x="36" y="56" width="18" height="5" rx="2" fill="#64748b"/>
+          <rect x="43" y="61" width="4" height="17" fill="#64748b"/>
+          <line x1="68" y1="22" x2="65" y2="44" stroke="#64748b" stroke-width="2.8"/>
+          <!-- Personne face au coussin -->
+          <circle cx="44" cy="25" r="6" fill="#d9a066"/>
+          <path d="M38 25 Q40 18 48 21 Q45 25 38 25Z" fill="#4a3320"/>
+          <path d="M38 33 L50 33 L51 54 L39 54 Z" fill="#3b82f6"/>
+          <path d="M39 53 L51 53 L57 62 L52 65 L39 59 Z" fill="#1e3a5f"/>
+          <rect x="52" y="62" width="5" height="15" rx="2" fill="#d9a066"/>
+          <rect x="52" y="75" width="10" height="4.5" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+          <line x1="47" y1="39" x2="67" y2="39" stroke="#d9a066" stroke-width="4.5" stroke-linecap="round"/>
+        `,
+        leg_extension: `
+          <!-- Machine Leg Extension -->
+          <rect x="32" y="14" width="22" height="64" rx="4" fill="#94a3b8"/>
+          <rect x="40" y="24" width="6" height="44" fill="#64748b"/>
+          <rect x="56" y="55" width="24" height="5" rx="2" fill="#64748b"/>
+          <rect x="78" y="30" width="6" height="28" rx="2" fill="#64748b"/>
+          <rect x="64" y="60" width="4" height="18" fill="#64748b"/>
+          <!-- Personne jambes tendues -->
+          <circle cx="67" cy="23" r="6" fill="#d9a066"/>
+          <path d="M62 21 Q67 16 73 21 Z" fill="#4a3320"/>
+          <path d="M62 31 L74 31 L74 53 L61 53 Z" fill="#3b82f6"/>
+          <path d="M51 51 L74 51 L74 58 L51 58 Z" fill="#1e3a5f"/>
+          <line x1="51" y1="55" x2="26" y2="55" stroke="#d9a066" stroke-width="6" stroke-linecap="round"/>
+          <rect x="21" y="46" width="5.5" height="11" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+          <circle cx="33" cy="60" r="4.5" fill="#475569"/>
+          <line x1="68" y1="37" x2="66" y2="54" stroke="#d9a066" stroke-width="4" stroke-linecap="round"/>
+        `,
+        leg_curl: `
+          <!-- Machine Seated Leg Curl -->
+          <rect x="34" y="22" width="20" height="56" rx="4" fill="#94a3b8"/>
+          <rect x="58" y="54" width="24" height="5" rx="2" fill="#64748b"/>
+          <rect x="80" y="28" width="6" height="30" rx="2" fill="#64748b"/>
+          <rect x="66" y="59" width="4" height="19" fill="#64748b"/>
+          <!-- Personne jambes fléchies -->
+          <circle cx="69" cy="23" r="6" fill="#d9a066"/>
+          <path d="M64 21 Q69 16 75 21 Z" fill="#4a3320"/>
+          <path d="M64 31 L76 31 L76 52 L63 52 Z" fill="#3b82f6"/>
+          <path d="M46 51 L76 51 L76 58 L46 58 Z" fill="#1e3a5f"/>
+          <circle cx="52" cy="49" r="4.5" fill="#475569"/>
+          <line x1="48" y1="56" x2="48" y2="75" stroke="#d9a066" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="43" cy="70" r="4" fill="#475569"/>
+          <rect x="39" y="74" width="11" height="4.5" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+          <line x1="70" y1="37" x2="68" y2="54" stroke="#d9a066" stroke-width="4" stroke-linecap="round"/>
+        `,
+        hip_abduction: `
+          <!-- Machine Abduction (écarter) -->
+          <rect x="53" y="18" width="14" height="42" rx="3" fill="#94a3b8"/>
+          <rect x="44" y="54" width="32" height="5" rx="2" fill="#64748b"/>
+          <rect x="44" y="54" width="5" height="24" fill="#64748b"/>
+          <rect x="71" y="54" width="5" height="24" fill="#64748b"/>
+          <!-- Personne face -->
+          <circle cx="60" cy="22" r="6" fill="#d9a066"/>
+          <path d="M54 20 Q60 14 66 20 Z" fill="#4a3320"/>
+          <rect x="52" y="30" width="16" height="21" rx="4" fill="#3b82f6"/>
+          <rect x="48" y="50" width="24" height="9" rx="3" fill="#1e3a5f"/>
+          <rect x="48" y="58" width="6" height="17" rx="2" fill="#d9a066"/>
+          <rect x="66" y="58" width="6" height="17" rx="2" fill="#d9a066"/>
+          <rect x="46" y="74" width="9" height="4.5" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+          <rect x="65" y="74" width="9" height="4.5" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+          <!-- Coussins extérieurs + flèches vers l'extérieur -->
+          <rect x="42" y="53" width="5" height="14" rx="2" fill="#475569"/>
+          <rect x="73" y="53" width="5" height="14" rx="2" fill="#475569"/>
+          <path d="M36 60 L24 60 M28 56 L24 60 L28 64" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M84 60 L96 60 M92 56 L96 60 L92 64" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        `,
+        hip_adduction: `
+          <!-- Machine Adduction (rapprocher) -->
+          <rect x="53" y="18" width="14" height="42" rx="3" fill="#94a3b8"/>
+          <rect x="40" y="54" width="40" height="5" rx="2" fill="#64748b"/>
+          <rect x="42" y="54" width="5" height="24" fill="#64748b"/>
+          <rect x="73" y="54" width="5" height="24" fill="#64748b"/>
+          <!-- Personne jambes ouvertes -->
+          <circle cx="60" cy="22" r="6" fill="#d9a066"/>
+          <path d="M54 20 Q60 14 66 20 Z" fill="#4a3320"/>
+          <rect x="52" y="30" width="16" height="21" rx="4" fill="#3b82f6"/>
+          <path d="M44 50 L76 50 L79 59 L41 59 Z" fill="#1e3a5f"/>
+          <rect x="41" y="58" width="6" height="17" rx="2" fill="#d9a066"/>
+          <rect x="73" y="58" width="6" height="17" rx="2" fill="#d9a066"/>
+          <rect x="39" y="74" width="9" height="4.5" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+          <rect x="72" y="74" width="9" height="4.5" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+          <!-- Coussins intérieurs + flèches vers l'intérieur -->
+          <rect x="49" y="54" width="5" height="13" rx="2" fill="#475569"/>
+          <rect x="66" y="54" width="5" height="13" rx="2" fill="#475569"/>
+          <path d="M22 60 L34 60 M30 56 L34 60 L30 64" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M98 60 L86 60 M90 56 L86 60 L90 64" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        `,
+        squat: `
+          <!-- Squat poids du corps -->
+          <circle cx="54" cy="22" r="6" fill="#d9a066"/>
+          <path d="M48 20 Q54 14 60 20 Z" fill="#4a3320"/>
+          <path d="M48 30 L60 30 L57 50 L45 50 Z" fill="#3b82f6"/>
+          <path d="M45 49 L58 49 L64 60 L54 61 L44 56 Z" fill="#1e3a5f"/>
+          <line x1="59" y1="59" x2="55" y2="76" stroke="#d9a066" stroke-width="5.5" stroke-linecap="round"/>
+          <line x1="48" y1="57" x2="45" y2="76" stroke="#c88d55" stroke-width="5.5" stroke-linecap="round"/>
+          <rect x="42" y="74" width="10" height="4.5" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+          <rect x="53" y="74" width="10" height="4.5" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+          <line x1="56" y1="34" x2="82" y2="34" stroke="#d9a066" stroke-width="4.5" stroke-linecap="round"/>
+        `
+      };
+      return `<svg viewBox="0 0 120 92" class="w-full h-full block" aria-hidden="true">${bg}${shapes[key] || ''}</svg>`;
+    }
+
+    function getMachineMeta(machineName) {
+      for (const group of Object.values(GYM_MACHINES)) {
+        const found = group.find(m => m.name === machineName);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    function heureToMinutes(val) {
+      const clean = normalizeTime(val);
+      const m = clean.match(/^(\d{2})h(\d{2})$/);
+      return m ? (Number(m[1]) * 60 + Number(m[2])) : null;
+    }
+
+    // Compte les séances distinctes (plusieurs séances possibles dans une même journée si espacées de > 45 min)
+    function countWorkoutSessions(entries) {
+      if (!entries.length) return 0;
+      const byDate = new Map();
+      entries.forEach(w => {
+        if (!byDate.has(w.date)) byDate.set(w.date, []);
+        byDate.get(w.date).push(w);
+      });
+
+      let totalSessions = 0;
+      byDate.forEach(dayList => {
+        const timed = dayList
+          .map(w => ({ w, mins: heureToMinutes(w.heure) }))
+          .filter(x => x.mins !== null)
+          .sort((a, b) => a.mins - b.mins);
+
+        if (timed.length === 0) {
+          totalSessions += 1;
+          return;
+        }
+        let daySessions = 1;
+        for (let i = 1; i < timed.length; i++) {
+          if (timed[i].mins - timed[i - 1].mins > 45) {
+            daySessions++;
+          }
+        }
+        totalSessions += daySessions;
+      });
+      return totalSessions;
+    }
+
+    function getLastMachineEntry(machineName) {
+      return [...state.entrainement]
+        .filter(w => w.machine === machineName)
+        .sort((a, b) => b.date.localeCompare(a.date) || (b.heure || '').localeCompare(a.heure || '') || b.id.localeCompare(a.id))[0] || null;
+    }
+
+    function updateGymSplitUI() {
+      const activeStyles = {
+        Push: 'gym-split-btn py-2 px-2 rounded-lg text-xs font-bold transition-all bg-rose-600 text-white shadow-sm',
+        Pull: 'gym-split-btn py-2 px-2 rounded-lg text-xs font-bold transition-all bg-blue-600 text-white shadow-sm',
+        Leg: 'gym-split-btn py-2 px-2 rounded-lg text-xs font-bold transition-all bg-emerald-600 text-white shadow-sm'
+      };
+      document.querySelectorAll('.gym-split-btn').forEach(btn => {
+        if (btn.dataset.gymSplit === state.gymSplit) {
+          btn.className = activeStyles[state.gymSplit] || activeStyles.Push;
+        } else {
+          btn.className = 'gym-split-btn py-2 px-2 rounded-lg text-xs font-bold transition-all text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700/60';
+        }
+      });
+
+      const list = GYM_MACHINES[state.gymSplit] || [];
+      if (list.length && !list.some(m => m.name === state.gymMachine)) {
+        state.gymMachine = list[0].name;
+      }
+      renderGymMachineGrid();
+    }
+
+    function renderGymMachineGrid() {
+      const grid = document.getElementById('gym-machine-grid');
+      const lastPerfEl = document.getElementById('gym-last-perf');
+      if (!grid) return;
+
+      const list = GYM_MACHINES[state.gymSplit] || [];
+      const ringColors = {
+        Push: 'border-rose-500 bg-rose-50/70 dark:bg-rose-950/30 ring-1 ring-rose-500/40',
+        Pull: 'border-blue-500 bg-blue-50/70 dark:bg-blue-950/30 ring-1 ring-blue-500/40',
+        Leg: 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/30 ring-1 ring-emerald-500/40'
+      };
+
+      grid.innerHTML = list.map(m => {
+        const isSelected = m.name === state.gymMachine;
+        const last = getLastMachineEntry(m.name);
+        const lastBadge = last
+          ? `<div class="mt-1 text-[10px] font-semibold text-blue-600 dark:text-blue-400 truncate">${last.poids ? `${last.poids} ${state.unit}` : 'Poids corps'}${last.series ? ` · ${last.series} sér.` : ''}</div>`
+          : `<div class="mt-1 text-[10px] text-slate-400 truncate">Nouveau</div>`;
+        return `
+          <button type="button" data-select-machine="${escapeHTML(m.name)}" class="text-left p-2 rounded-xl border transition-all overflow-hidden flex flex-col ${isSelected ? ringColors[state.gymSplit] : 'border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+            <div class="w-full aspect-[120/92] rounded-lg overflow-hidden bg-[#d9eaf2] mb-2 border border-slate-200/60 dark:border-slate-700/60">
+              ${getGymMachineSvg(m.svg)}
+            </div>
+            <div class="text-xs font-bold text-slate-900 dark:text-white leading-tight line-clamp-2">${escapeHTML(m.name)}</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHTML(m.sub)}</div>
+            ${lastBadge}
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-select-machine]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.gymMachine = btn.dataset.selectMachine;
+          renderGymMachineGrid();
+          prefillFromLastMachine(state.gymMachine);
+        });
+      });
+
+      const currentLast = getLastMachineEntry(state.gymMachine);
+      if (lastPerfEl) {
+        if (currentLast) {
+          const parts = [];
+          if (currentLast.poids) parts.push(`${currentLast.poids} ${state.unit}`);
+          if (currentLast.series) parts.push(`${currentLast.series} série${currentLast.series > 1 ? 's' : ''}`);
+          if (currentLast.reps) parts.push(`${currentLast.reps} reps`);
+          lastPerfEl.innerHTML = `📌 Dernière fois sur <strong>${escapeHTML(state.gymMachine)}</strong> (${formatDateFR(currentLast.date)}) : ${parts.join(' · ') || 'Enregistré'}`;
+          lastPerfEl.classList.remove('hidden');
+        } else {
+          lastPerfEl.classList.add('hidden');
+        }
+      }
+    }
+
+    function prefillFromLastMachine(machineName) {
+      const weightEl = document.getElementById('input-workout-weight');
+      const setsEl = document.getElementById('input-workout-sets');
+      const repsEl = document.getElementById('input-workout-reps');
+      const last = getLastMachineEntry(machineName);
+      if (last) {
+        if (weightEl) weightEl.value = last.poids ? last.poids : '';
+        if (setsEl) setsEl.value = last.series ? last.series : '';
+        if (repsEl) repsEl.value = last.reps ? last.reps : '';
+      } else {
+        if (weightEl) weightEl.value = '';
+        if (setsEl) setsEl.value = '3';
+        if (repsEl) repsEl.value = '';
+      }
+    }
+
+    document.querySelectorAll('.gym-split-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.gymSplit = btn.dataset.gymSplit;
+        updateGymSplitUI();
+        prefillFromLastMachine(state.gymMachine);
+      });
+    });
 
     function updateWorkoutTypeUI() {
       document.querySelectorAll('.workout-type-btn').forEach(btn => {
@@ -2723,6 +3198,12 @@
           btn.className = 'workout-type-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
         }
       });
+
+      const isMuscu = state.workoutType === 'Musculation';
+      const panel = document.getElementById('gym-machine-panel');
+      const cardioFields = document.getElementById('workout-cardio-fields');
+      if (panel) panel.classList.toggle('hidden', !isMuscu);
+      if (cardioFields) cardioFields.classList.toggle('hidden', isMuscu);
     }
 
     document.querySelectorAll('.workout-type-btn').forEach(btn => {
@@ -2740,27 +3221,42 @@
     document.getElementById('form-workout').addEventListener('submit', (e) => {
       e.preventDefault();
       const dateEl = document.getElementById('input-workout-date');
+      const heureEl = document.getElementById('input-workout-heure');
+      const weightEl = document.getElementById('input-workout-weight');
+      const setsEl = document.getElementById('input-workout-sets');
+      const repsEl = document.getElementById('input-workout-reps');
       const durEl = document.getElementById('input-workout-duration');
       const stepsEl = document.getElementById('input-workout-steps');
       const notesEl = document.getElementById('input-workout-notes');
 
+      const isMuscu = state.workoutType === 'Musculation';
+      const heureVal = heureEl.value ? normalizeTime(heureEl.value) : getCurrentTimeHHMM();
+
       const row = {
         id: generateId(),
         date: normalizeDate(dateEl.value || getTodayISO()),
+        heure: heureVal,
         type: state.workoutType,
-        duree: Math.round(Number(durEl.value) || 0),
-        pas: Math.round(Number(stepsEl.value) || 0),
+        categorie: isMuscu ? state.gymSplit : '',
+        machine: isMuscu ? state.gymMachine : '',
+        poids: isMuscu ? (Number(weightEl.value) || 0) : 0,
+        series: isMuscu ? Math.round(Number(setsEl.value) || 0) : 0,
+        reps: isMuscu ? Math.round(Number(repsEl.value) || 0) : 0,
+        duree: isMuscu ? 0 : Math.round(Number(durEl.value) || 0),
+        pas: isMuscu ? 0 : Math.round(Number(stepsEl.value) || 0),
         note: notesEl.value.trim()
       };
 
       state.entrainement.push(row);
       saveLocalData();
       renderWorkouts();
+      renderGymMachineGrid();
 
+      heureEl.value = '';
       durEl.value = '';
       stepsEl.value = '';
       notesEl.value = '';
-      showToast('Entraînement enregistré !');
+      showToast(isMuscu ? `${row.machine} enregistré !` : 'Entraînement enregistré !');
       pushToSheets({ action: 'add', sheet: 'Entrainement', row });
     });
 
@@ -2774,17 +3270,34 @@
 
     function renderWorkouts() {
       const startWeek = getStartOfWeekISO();
+      const todayISO = getTodayISO();
       const thisWeek = state.entrainement.filter(w => w.date >= startWeek);
+      const todayEntries = state.entrainement.filter(w => w.date === todayISO);
+      const weekSessions = countWorkoutSessions(thisWeek);
+      const todaySessions = countWorkoutSessions(todayEntries);
+      const totalSets = thisWeek.reduce((s, w) => s + (Number(w.series) || 0), 0);
       const totalMinutes = thisWeek.reduce((s, w) => s + (Number(w.duree) || 0), 0);
       const totalSteps = thisWeek.reduce((s, w) => s + (Number(w.pas) || 0), 0);
 
-      document.getElementById('stat-workout-sessions').textContent = thisWeek.length;
+      document.getElementById('stat-workout-sessions').textContent = weekSessions;
+      const todaySessionsEl = document.getElementById('stat-workout-sessions-today');
+      if (todaySessionsEl) todaySessionsEl.textContent = `Auj. : ${todaySessions}`;
+      const setsStatEl = document.getElementById('stat-workout-sets');
+      if (setsStatEl) setsStatEl.textContent = totalSets;
       document.getElementById('stat-workout-minutes').textContent = totalMinutes;
       document.getElementById('stat-workout-steps').textContent = totalSteps.toLocaleString('fr-CA');
 
-      let items = [...state.entrainement].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+      let items = [...state.entrainement].sort((a, b) =>
+        b.date.localeCompare(a.date) ||
+        (b.heure || '').localeCompare(a.heure || '') ||
+        b.id.localeCompare(a.id)
+      );
       if (state.workoutFilter !== 'Tous') {
-        items = items.filter(w => w.type === state.workoutFilter);
+        if (['Push', 'Pull', 'Leg'].includes(state.workoutFilter)) {
+          items = items.filter(w => w.categorie === state.workoutFilter);
+        } else {
+          items = items.filter(w => w.type === state.workoutFilter);
+        }
       }
 
       const icons = {
@@ -2794,6 +3307,11 @@
         Mobilité: '🧘',
         Autre: '⚡'
       };
+      const splitBadgeStyles = {
+        Push: 'bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300',
+        Pull: 'bg-blue-100 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300',
+        Leg: 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300'
+      };
 
       const list = document.getElementById('workout-list');
       if (items.length === 0) {
@@ -2801,31 +3319,55 @@
         return;
       }
 
-      list.innerHTML = items.map(item => `
-        <li class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-sm font-bold text-slate-900 dark:text-white">${icons[item.type] || '⚡'} ${escapeHTML(item.type)}</span>
-              ${item.duree ? `<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">${item.duree} min</span>` : ''}
-              ${item.pas ? `<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">👟 ${Number(item.pas).toLocaleString('fr-CA')} pas</span>` : ''}
-              <span class="text-xs text-slate-400">${formatDateFR(item.date)}</span>
+      list.innerHTML = items.map(item => {
+        const cleanTime = normalizeTime(item.heure);
+        const machineMeta = item.machine ? getMachineMeta(item.machine) : null;
+        const thumbHtml = machineMeta
+          ? `<div class="w-12 h-10 rounded-lg overflow-hidden bg-[#d9eaf2] border border-slate-200/70 dark:border-slate-700 shrink-0">${getGymMachineSvg(machineMeta.svg)}</div>`
+          : '';
+        const title = item.machine ? escapeHTML(item.machine) : `${icons[item.type] || '⚡'} ${escapeHTML(item.type)}`;
+        const splitBadge = item.categorie && splitBadgeStyles[item.categorie]
+          ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${splitBadgeStyles[item.categorie]}">${escapeHTML(item.categorie)}</span>`
+          : '';
+        const setsText = item.series
+          ? (item.reps ? `${item.series} × ${item.reps}` : `${item.series} série${item.series > 1 ? 's' : ''}`)
+          : '';
+
+        return `
+          <li class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+            <div class="flex items-center gap-3 min-w-0">
+              ${thumbHtml}
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  ${splitBadge}
+                  <span class="text-sm font-bold text-slate-900 dark:text-white">${title}</span>
+                  ${item.poids ? `<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300">${item.poids} ${state.unit}</span>` : ''}
+                  ${setsText ? `<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">${setsText}</span>` : ''}
+                  ${item.duree ? `<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">${item.duree} min</span>` : ''}
+                  ${item.pas ? `<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">👟 ${Number(item.pas).toLocaleString('fr-CA')} pas</span>` : ''}
+                </div>
+                <div class="flex items-center gap-2 mt-0.5 text-xs text-slate-400">
+                  <span>${formatDateFR(item.date)}</span>
+                  ${cleanTime ? `<span>🕒 ${escapeHTML(cleanTime)}</span>` : ''}
+                </div>
+                ${item.note ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 break-words">${escapeHTML(item.note)}</p>` : ''}
+              </div>
             </div>
-            ${item.note ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 break-words">${escapeHTML(item.note)}</p>` : ''}
-          </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <button data-edit-workout="${item.id}" type="button" class="p-2 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors" aria-label="Modifier" title="Modifier">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-              </svg>
-            </button>
-            <button data-del-workout="${item.id}" type="button" class="p-2 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors" aria-label="Supprimer" title="Supprimer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-              </svg>
-            </button>
-          </div>
-        </li>
-      `).join('');
+            <div class="flex items-center gap-1 shrink-0">
+              <button data-edit-workout="${item.id}" type="button" class="p-2 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors" aria-label="Modifier" title="Modifier">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                </svg>
+              </button>
+              <button data-del-workout="${item.id}" type="button" class="p-2 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors" aria-label="Supprimer" title="Supprimer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+            </div>
+          </li>
+        `;
+      }).join('');
 
       list.querySelectorAll('[data-edit-workout]').forEach(btn => {
         btn.addEventListener('click', () => openEditModal('entrainement', btn.dataset.editWorkout));
@@ -3729,7 +4271,13 @@ Ne laisse jamais tous les tableaux vides si un aliment ou une action claire est 
           const row = {
             id: generateId(),
             date: today,
+            heure: nowTime,
             type: item.type,
+            categorie: '',
+            machine: '',
+            poids: 0,
+            series: 0,
+            reps: 0,
             duree: item.duree,
             pas: item.pas,
             note: item.note
@@ -3792,7 +4340,10 @@ Ne laisse jamais tous les tableaux vides si un aliment ou une action claire est 
         lines.push(['Nourriture', f.date, f.heure || '', f.aliment, `${f.glucides}g G`, `${f.proteines}g P`, `${f.calories} kcal`, `${f.statut || 'mange'} ${f.moment || ''}`.trim()].map(csvCell).join(';'));
       });
       state.entrainement.forEach(w => {
-        lines.push(['Entrainement', w.date, '', w.type, `${w.duree} min`, `${w.pas} pas`, '', w.note].map(csvCell).join(';'));
+        const label = w.machine ? `${w.categorie ? w.categorie + ' - ' : ''}${w.machine}` : w.type;
+        const val1 = w.poids ? `${w.poids} ${state.unit}` : (w.duree ? `${w.duree} min` : '');
+        const val2 = w.series ? `${w.series} séries${w.reps ? ' x ' + w.reps : ''}` : (w.pas ? `${w.pas} pas` : '');
+        lines.push(['Entrainement', w.date, w.heure || '', label, val1, val2, '', w.note].map(csvCell).join(';'));
       });
       state.santePrises.forEach(s => {
         lines.push(['Sante', s.date, s.heure || '', s.nom, s.categorie, s.dose, '', s.note].map(csvCell).join(';'));
@@ -3820,6 +4371,7 @@ Ne laisse jamais tous les tableaux vides si un aliment ou une action claire est 
       renderWeights();
       renderFoods();
       renderWorkouts();
+      renderGymMachineGrid();
       renderSante();
       renderTodos();
     }
@@ -3834,6 +4386,7 @@ Ne laisse jamais tous les tableaux vides si un aliment ou une action claire est 
         updateFoodStatusUI();
         updatePlannerUI();
         updateWorkoutTypeUI();
+        updateGymSplitUI();
         updateSanteDateUI();
         updateSanteCatUI();
         updateTodoPrioUI();
