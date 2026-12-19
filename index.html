@@ -553,13 +553,21 @@
               <span id="input-workout-weight-unit" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">lbs</span>
             </div>
             <div class="relative">
-              <input id="input-workout-sets" type="number" min="1" max="50" placeholder="Séries" class="w-full pl-3 pr-11 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <input id="input-workout-sets" type="number" min="1" max="50" value="1" placeholder="Séries" class="w-full pl-3 pr-11 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500" />
               <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-medium text-slate-400">sér.</span>
             </div>
             <div class="relative">
-              <input id="input-workout-reps" type="number" min="1" max="200" placeholder="Reps (opt.)" class="w-full pl-3 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <input id="input-workout-reps" type="number" min="1" max="200" placeholder="Reps" class="w-full pl-3 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500" />
               <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">rep</span>
             </div>
+          </div>
+        </div>
+
+        <!-- Date & Heure (pré-remplie automatiquement) -->
+        <div class="grid grid-cols-2 gap-2">
+          <input id="input-workout-date" type="date" required class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <div class="relative">
+            <input id="input-workout-heure" type="time" aria-label="Heure de l'exercice" title="Heure de l'exercice" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
         </div>
 
@@ -804,7 +812,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres &amp; Synchronisation</h2>
-          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">v3.2</span>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">v3.3</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -905,6 +913,12 @@
     function getCurrentTimeHHMM() {
       const d = new Date();
       return `${String(d.getHours()).padStart(2, '0')}h${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    // Format "08:41" pour pré-remplir les champs <input type="time">
+    function getCurrentTimeInputValue() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     }
 
     // Reconvertit proprement les heures ("08h41", "08:41", ou "1899-12-30T13:41:00.000Z")
@@ -1220,6 +1234,11 @@
 
         saveLocalData();
         renderAll();
+        const wWeightEl = document.getElementById('input-workout-weight');
+        const wRepsEl = document.getElementById('input-workout-reps');
+        if (wWeightEl && wRepsEl && !wWeightEl.value && !wRepsEl.value) {
+          prefillFromLastMachine(state.gymMachine);
+        }
         setSyncStatus('synced');
         if (showNotify) showToast('Données synchronisées !');
         return true;
@@ -1702,6 +1721,15 @@
           btn.classList.add('text-slate-400', 'dark:text-slate-500');
         }
       });
+
+      if (tabName === 'entrainement') {
+        refreshWorkoutTimeDefault();
+        const wWeightEl = document.getElementById('input-workout-weight');
+        const wRepsEl = document.getElementById('input-workout-reps');
+        if (wWeightEl && wRepsEl && !wWeightEl.value && !wRepsEl.value) {
+          prefillFromLastMachine(state.gymMachine);
+        }
+      }
     }
 
     document.querySelectorAll('[data-tab]').forEach(btn => {
@@ -2779,6 +2807,11 @@ Retourne UNIQUEMENT un objet JSON avec :
     // ==========================================
     document.getElementById('input-workout-date').value = getTodayISO();
 
+    function refreshWorkoutTimeDefault() {
+      const heureEl = document.getElementById('input-workout-heure');
+      if (heureEl) heureEl.value = getCurrentTimeInputValue();
+    }
+
     const GYM_MACHINES = {
       Push: [
         { name: 'Développé assis', sub: 'Chest Press', svg: 'chest_press', bodyweight: false },
@@ -3103,7 +3136,7 @@ Retourne UNIQUEMENT un objet JSON avec :
         const isSelected = m.name === state.gymMachine;
         const last = getLastMachineEntry(m.name);
         const lastBadge = last
-          ? `<div class="mt-1 text-[10px] font-semibold text-blue-600 dark:text-blue-400 truncate">${last.poids ? `${last.poids} ${state.unit}` : 'Poids corps'}${last.series ? ` · ${last.series} sér.` : ''}</div>`
+          ? `<div class="mt-1 text-[10px] font-semibold text-blue-600 dark:text-blue-400 truncate">${last.poids ? `${last.poids} ${state.unit}` : 'Poids corps'}${last.reps ? ` · ${last.reps} rep` : (last.series ? ` · ${last.series} sér.` : '')}</div>`
           : `<div class="mt-1 text-[10px] text-slate-400 truncate">Nouveau</div>`;
         return `
           <button type="button" data-select-machine="${escapeHTML(m.name)}" class="text-left p-2 rounded-xl border transition-all overflow-hidden flex flex-col ${isSelected ? ringColors[state.gymSplit] : 'border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800'}">
@@ -3145,13 +3178,12 @@ Retourne UNIQUEMENT un objet JSON avec :
       const setsEl = document.getElementById('input-workout-sets');
       const repsEl = document.getElementById('input-workout-reps');
       const last = getLastMachineEntry(machineName);
+      if (setsEl) setsEl.value = '1';
       if (last) {
         if (weightEl) weightEl.value = last.poids ? last.poids : '';
-        if (setsEl) setsEl.value = last.series ? last.series : '';
         if (repsEl) repsEl.value = last.reps ? last.reps : '';
       } else {
         if (weightEl) weightEl.value = '';
-        if (setsEl) setsEl.value = '3';
         if (repsEl) repsEl.value = '';
       }
     }
@@ -3214,7 +3246,7 @@ Retourne UNIQUEMENT un objet JSON avec :
         categorie: isMuscu ? state.gymSplit : '',
         machine: isMuscu ? state.gymMachine : '',
         poids: isMuscu ? (Number(weightEl.value) || 0) : 0,
-        series: isMuscu ? Math.round(Number(setsEl.value) || 0) : 0,
+        series: isMuscu ? Math.max(1, Math.round(Number(setsEl.value) || 1)) : 0,
         reps: isMuscu ? Math.round(Number(repsEl.value) || 0) : 0,
         duree: isMuscu ? 0 : Math.round(Number(durEl.value) || 0),
         pas: isMuscu ? 0 : Math.round(Number(stepsEl.value) || 0),
@@ -3226,7 +3258,8 @@ Retourne UNIQUEMENT un objet JSON avec :
       renderWorkouts();
       renderGymMachineGrid();
 
-      heureEl.value = '';
+      refreshWorkoutTimeDefault();
+      if (isMuscu && setsEl) setsEl.value = '1';
       durEl.value = '';
       stepsEl.value = '';
       notesEl.value = '';
@@ -4361,6 +4394,8 @@ Ne laisse jamais tous les tableaux vides si un aliment ou une action claire est 
         updatePlannerUI();
         updateWorkoutTypeUI();
         updateGymSplitUI();
+        refreshWorkoutTimeDefault();
+        prefillFromLastMachine(state.gymMachine);
         updateSanteDateUI();
         updateSanteCatUI();
         updateTodoPrioUI();
