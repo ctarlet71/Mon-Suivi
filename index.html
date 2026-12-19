@@ -335,7 +335,7 @@
         </div>
         <div id="weight-chart-legend" class="hidden mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
           <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-blue-600 inline-block rounded"></span>Pesées</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 border-t-2 border-dashed border-violet-500 inline-block"></span>Tendance estimée</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 border-t-2 border-dashed border-violet-500 inline-block"></span>Extrapolation (-0.25 lbs/j)</span>
           <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 border-t-2 border-dashed border-emerald-500 inline-block"></span>Trajectoire objectif</span>
         </div>
       </div>
@@ -804,7 +804,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres &amp; Synchronisation</h2>
-          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">v3.1</span>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">v3.2</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1759,13 +1759,6 @@
       renderGymMachineGrid();
     });
 
-    document.getElementById('unit-kg').addEventListener('click', () => {
-      state.unit = 'kg';
-      localStorage.setItem(STORAGE_UNIT_KEY, 'kg');
-      updateUnitUI();
-      renderWeights();
-    });
-
     function updateWeightRangeUI() {
       document.querySelectorAll('.weight-range-btn').forEach(btn => {
         if (btn.dataset.range === state.weightRange) {
@@ -2022,12 +2015,14 @@
       const projEl = document.getElementById('stat-weight-proj');
       const projSubEl = document.getElementById('stat-weight-proj-sub');
 
+      // Rythme fixe d'extrapolation : -0.25 lbs/jour (converti si affichage en kg)
+      const extrapRatePerDay = -convertWeight(0.25, 'lbs', state.unit);
+
       if (daysUntilTarget <= 0) {
         projEl.textContent = `${latestPt.val.toFixed(1)} ${state.unit}`;
         projSubEl.textContent = 'Date atteinte';
       } else {
-        const smoothedCurrent = meanY + slopePerDay * (latestPt.dayNum - meanX);
-        const rawProjected = smoothedCurrent + slopePerDay * daysUntilTarget;
+        const rawProjected = latestPt.val + extrapRatePerDay * daysUntilTarget;
         const minSafe = state.unit === 'kg' ? 30 : 65;
         const projectedVal = Math.max(minSafe, rawProjected);
         const deltaProj = projectedVal - latestPt.val;
@@ -2036,9 +2031,11 @@
         projSubEl.textContent = `dans ${daysUntilTarget}j (${deltaProj > 0 ? '+' : ''}${deltaProj.toFixed(1)})`;
       }
 
-      const spanDays = recent[n - 1].dayNum - recent[0].dayNum;
+      const rateLabel = state.unit === 'kg'
+        ? `-0.25 lbs/jour (${extrapRatePerDay.toFixed(2)} kg/j)`
+        : `-0.25 lbs/jour`;
       document.getElementById('weight-trend-note').textContent =
-        `Extrapolation lissée sur vos ${n} dernières journées de pesées (${spanDays} jour${spanDays > 1 ? 's' : ''}) · se rectifie à chaque nouvelle pesée.`;
+        `Extrapolation calculée à ${rateLabel} à partir du dernier relevé (${formatDateFR(latestPt.date)} · ${latestPt.val.toFixed(1)} ${state.unit}).`;
     }
 
     function renderWeightChart(sortedAsc) {
@@ -2065,38 +2062,15 @@
       const targetISO = state.projectionDate || getNextMarchFirstISO();
       const targetDayNum = isoToDayNumber(targetISO);
 
-      // Calcul de la tendance lissée (10 dernières journées) pour la vue Objectif
+      // Extrapolation fixe à -0.25 lbs/jour à partir du dernier relevé pour la vue Objectif
       let projectedVal = null;
-      let smoothedLatestVal = values[values.length - 1];
       const lastDayNum = dayNums[dayNums.length - 1];
       const showProjection = isGoalView && targetDayNum > lastDayNum;
 
       if (showProjection) {
-        const byDayMap = new Map();
-        sortedAsc.forEach(item => {
-          const v = convertWeight(item.valeur, item.unite, state.unit);
-          if (!byDayMap.has(item.date)) byDayMap.set(item.date, []);
-          byDayMap.get(item.date).push(v);
-        });
-        const dailyPts = Array.from(byDayMap.entries())
-          .map(([date, vals]) => ({ dayNum: isoToDayNumber(date), val: vals.reduce((a, b) => a + b, 0) / vals.length }))
-          .sort((a, b) => a.dayNum - b.dayNum);
-        if (dailyPts.length >= 2) {
-          const recent = dailyPts.slice(-10);
-          const n = recent.length;
-          const meanX = recent.reduce((s, p) => s + p.dayNum, 0) / n;
-          const meanY = recent.reduce((s, p) => s + p.val, 0) / n;
-          let num = 0, den = 0;
-          recent.forEach(p => {
-            const dx = p.dayNum - meanX;
-            num += dx * (p.val - meanY);
-            den += dx * dx;
-          });
-          const slope = den > 0 ? (num / den) : 0;
-          smoothedLatestVal = meanY + slope * (lastDayNum - meanX);
-          const minSafe = state.unit === 'kg' ? 30 : 65;
-          projectedVal = Math.max(minSafe, smoothedLatestVal + slope * (targetDayNum - lastDayNum));
-        }
+        const extrapRatePerDay = -convertWeight(0.25, 'lbs', state.unit);
+        const minSafe = state.unit === 'kg' ? 30 : 65;
+        projectedVal = Math.max(minSafe, values[values.length - 1] + extrapRatePerDay * (targetDayNum - lastDayNum));
       }
 
       const allY = [...values];
@@ -2168,7 +2142,7 @@
         trendLineSvg = `
           <line x1="${lastPt.x.toFixed(1)}" y1="${lastPt.y.toFixed(1)}" x2="${targetX.toFixed(1)}" y2="${projY.toFixed(1)}" class="stroke-violet-500 dark:stroke-violet-400" stroke-width="2" stroke-dasharray="4 3"/>
           <circle cx="${targetX.toFixed(1)}" cy="${projY.toFixed(1)}" r="4" class="fill-violet-500 stroke-white dark:stroke-slate-900" stroke-width="2">
-            <title>Tendance estimée : ${projectedVal.toFixed(1)} ${state.unit} (${formatDateFR(targetISO)})</title>
+            <title>Extrapolation (-0.25 lbs/j) : ${projectedVal.toFixed(1)} ${state.unit} (${formatDateFR(targetISO)})</title>
           </circle>
           <text x="${(targetX - 6).toFixed(1)}" y="${Math.min(padT + plotH - 4, Math.max(padT + 10, projY + labelOffset)).toFixed(1)}" text-anchor="end" class="fill-violet-600 dark:fill-violet-400 text-[10px] font-bold">Est: ${projectedVal.toFixed(1)}</text>
         `;
