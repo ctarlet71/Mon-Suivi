@@ -1067,7 +1067,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres &amp; Synchronisation</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.11</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.12</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1104,8 +1104,8 @@
         <label for="input-chat-model" class="block text-xs font-bold text-slate-700 dark:text-slate-200">3. Modèle de la discussion</label>
         <select id="input-chat-model" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
           <option value="rapide">Rapide (Flash-Lite)</option>
-          <option value="equilibre">Équilibré (Flash, réflexion moyenne)</option>
-          <option value="avance">Avancé (Pro, réflexion moyenne)</option>
+          <option value="equilibre">Équilibré (Flash, réflexion légère)</option>
+          <option value="avance">Avancé (Pro, réflexion moyenne, plus lent)</option>
         </select>
         <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Plus le modèle est avancé, plus les réponses sont fouillées, mais plus elles sont lentes et coûteuses. Le modèle Pro peut exiger la facturation activée sur votre clé ; sinon l'app utilise automatiquement le modèle Flash.</p>
       </div>
@@ -1319,9 +1319,10 @@
     // Modèles de la discussion : du plus rapide au plus réfléchi ("medium" = réflexion moyenne)
     const STORAGE_CHAT_MODEL_KEY = 'mon_suivi_chat_model';
     const CHAT_MODEL_TIERS = {
-      rapide: { models: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'], thinkingLevel: null, timeout: 30000 },
-      equilibre: { models: ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'], thinkingLevel: 'medium', timeout: 60000 },
-      avance: { models: ['gemini-3.1-pro-preview', 'gemini-3.8-flash', 'gemini-3.6-flash'], thinkingLevel: 'medium', timeout: 90000 }
+      // firstTextMs : délai max avant le premier mot (réflexion comprise) ; au-delà, on passe au modèle suivant
+      rapide: { models: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'], thinkingLevel: null, firstTextMs: 15000, timeout: 45000 },
+      equilibre: { models: ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'], thinkingLevel: 'low', firstTextMs: 20000, timeout: 60000 },
+      avance: { models: ['gemini-3.1-pro-preview', 'gemini-3.8-flash'], thinkingLevel: 'medium', firstTextMs: 45000, timeout: 90000 }
     };
     function getChatModelTier() {
       const v = localStorage.getItem(STORAGE_CHAT_MODEL_KEY);
@@ -1350,13 +1351,14 @@
     }
 
     const I18N_ES = {
+      "Le conseiller réfléchit…": "El asesor está pensando…",
       "Aucun entraînement ce jour-là.": "Ningún entrenamiento ese día.",
       "Aucune mesure ce jour-là.": "Ninguna medición ese día.",
       "Constantes du jour": "Signos vitales del día",
       "3. Modèle de la discussion": "3. Modelo del chat",
       "Rapide (Flash-Lite)": "Rápido (Flash-Lite)",
-      "Équilibré (Flash, réflexion moyenne)": "Equilibrado (Flash, razonamiento medio)",
-      "Avancé (Pro, réflexion moyenne)": "Avanzado (Pro, razonamiento medio)",
+      "Équilibré (Flash, réflexion légère)": "Equilibrado (Flash, razonamiento ligero)",
+      "Avancé (Pro, réflexion moyenne, plus lent)": "Avanzado (Pro, razonamiento medio, más lento)",
       "Plus le modèle est avancé, plus les réponses sont fouillées, mais plus elles sont lentes et coûteuses. Le modèle Pro peut exiger la facturation activée sur votre clé ; sinon l'app utilise automatiquement le modèle Flash.": "Cuanto más avanzado es el modelo, más completas son las respuestas, pero más lentas y costosas. El modelo Pro puede requerir la facturación activada en su clave; si no, la app usa automáticamente el modelo Flash.",
       "Modèle de la discussion enregistré": "Modelo del chat guardado",
       "🏋️ Volume du jour": "🏋️ Volumen del día",
@@ -2192,7 +2194,8 @@
       editingContext: null,
       profile: null,
       chat: [],
-      chatBusy: false
+      chatBusy: false,
+      chatStream: ''
     };
 
     function getSyncUrl() {
@@ -6389,6 +6392,101 @@ ${listStr}`
       aiErrorBox.classList.remove('hidden');
     }
 
+    // Discussion : réponse reçue au fil de l'eau (streaming SSE) pour afficher les premiers mots tout de suite
+    async function streamGeminiChat(payload, tier, onText) {
+      const apiKey = getGeminiKey();
+      if (!apiKey) {
+        const err = new Error('Clé API Gemini manquante');
+        err.apiMessage = 'Ajoutez votre clé API Gemini dans Paramètres (⚙️)';
+        throw err;
+      }
+      const body = tier.thinkingLevel
+        ? { ...payload, generationConfig: { ...(payload.generationConfig || {}), thinkingConfig: { thinkingLevel: tier.thinkingLevel } } }
+        : payload;
+
+      let lastErr = null;
+      for (const modelName of tier.models) {
+        const controller = new AbortController();
+        let full = '';
+        let finishReason = '';
+        const firstTimer = setTimeout(() => controller.abort(), tier.firstTextMs);
+        const totalTimer = setTimeout(() => controller.abort(), tier.timeout);
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:streamGenerateContent?alt=sse&key=${apiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+            signal: controller.signal
+          });
+          if (!res.ok) {
+            let errMsg = `HTTP ${res.status}`;
+            try {
+              const errBody = await res.json();
+              if (errBody?.error?.message) errMsg = `${res.status}: ${errBody.error.message}`;
+            } catch (_) {}
+            const err = Object.assign(new Error(errMsg), { status: res.status, apiMessage: errMsg });
+            if (res.status === 401 || res.status === 403) throw err;
+            lastErr = err;
+            clearTimeout(firstTimer);
+            clearTimeout(totalTimer);
+            continue; // modèle indisponible ou quota atteint : modèle suivant, sans attendre
+          }
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buf = '';
+          for (;;) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buf += decoder.decode(value, { stream: true });
+            let nl;
+            while ((nl = buf.indexOf('\n')) >= 0) {
+              const line = buf.slice(0, nl).trim();
+              buf = buf.slice(nl + 1);
+              if (!line.startsWith('data:')) continue;
+              let obj;
+              try { obj = JSON.parse(line.slice(5).trim()); } catch (_) { continue; }
+              const cand = obj?.candidates?.[0];
+              if (cand?.finishReason) finishReason = cand.finishReason;
+              const chunk = (cand?.content?.parts || []).filter(p => p.text && !p.thought).map(p => p.text).join('');
+              if (chunk) {
+                if (!full) clearTimeout(firstTimer);
+                full += chunk;
+                onText(full, modelName);
+              }
+            }
+          }
+          clearTimeout(firstTimer);
+          clearTimeout(totalTimer);
+          // Réponse reçue d'un seul bloc (sans flux) : on la lit quand même
+          if (!full.trim() && buf.trim()) {
+            try {
+              const parsed = JSON.parse(buf.trim());
+              (Array.isArray(parsed) ? parsed : [parsed]).forEach(obj => {
+                const cand = obj?.candidates?.[0];
+                if (cand?.finishReason) finishReason = cand.finishReason;
+                full += (cand?.content?.parts || []).filter(p => p.text && !p.thought).map(p => p.text).join('');
+              });
+            } catch (_) {}
+          }
+          if (full.trim()) return { text: full.trim(), model: modelName };
+          if (finishReason === 'SAFETY') {
+            throw Object.assign(new Error('Réponse bloquée par le filtre de sécurité de Gemini. Reformulez la question.'), { status: 400 });
+          }
+          lastErr = new Error('Réponse vide du serveur IA');
+        } catch (err) {
+          clearTimeout(firstTimer);
+          clearTimeout(totalTimer);
+          if (err.status === 401 || err.status === 403 || (err.status === 400 && !err.apiMessage)) throw err;
+          // Coupure en cours de réponse : on garde ce qui a déjà été écrit
+          if (full.trim()) return { text: `${full.trim()} …`, model: modelName, partial: true };
+          lastErr = err.name === 'AbortError'
+            ? Object.assign(new Error('Délai dépassé'), { apiMessage: `Délai dépassé (${modelName})` })
+            : err;
+        }
+      }
+      throw lastErr || new Error('Impossible de contacter Gemini');
+    }
+
     async function fetchGeminiWithBackoff(payload, timeoutMs = 20000, opts = {}) {
       const apiKey = getGeminiKey();
       if (!apiKey) {
@@ -7312,7 +7410,7 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
         if (m.role === 'error') {
           return `<div class="flex justify-start"><div class="max-w-[90%] px-3 py-2 rounded-2xl rounded-bl-md bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900 text-xs font-medium text-red-700 dark:text-red-300">${escapeHTML(m.text)}</div></div>`;
         }
-        const modelTag = m.model ? `<div data-noi18n class="mt-1 text-xs text-slate-400">${escapeHTML(m.model)}</div>` : '';
+        const modelTag = m.model ? `<div data-noi18n class="mt-1 text-xs text-slate-400">${escapeHTML(m.model)}${m.secs ? ` · ${m.secs} s` : ''}</div>` : '';
         return `<div class="flex justify-start"><div class="max-w-[90%]"><div data-noi18n class="px-3 py-2 rounded-2xl rounded-bl-md bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 space-y-1.5 break-words">${renderChatMarkdown(m.text)}</div>${modelTag}</div></div>`;
       };
       // Regroupe chaque question avec sa réponse, puis affiche le dernier échange en premier
@@ -7321,7 +7419,9 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
         if (m.role === 'user' || !exchanges.length) exchanges.push([]);
         exchanges[exchanges.length - 1].push(m);
       });
-      const busyHtml = `<div class="flex justify-start"><div class="px-3 py-2 rounded-2xl rounded-bl-md bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-sm text-slate-400 animate-pulse">Analyse de vos données…</div></div>`;
+      const busyHtml = state.chatStream
+        ? `<div class="flex justify-start"><div id="chat-stream-bubble" data-noi18n class="max-w-[90%] px-3 py-2 rounded-2xl rounded-bl-md bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 space-y-1.5 break-words">${renderChatMarkdown(state.chatStream)}</div></div>`
+        : `<div class="flex justify-start"><div class="px-3 py-2 rounded-2xl rounded-bl-md bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-sm text-slate-400 animate-pulse">Le conseiller réfléchit… <span id="chat-wait-secs" data-noi18n></span></div></div>`;
       html = exchanges.map((ex, i) => {
         const isLatest = i === exchanges.length - 1;
         return `<div class="space-y-2 ${isLatest ? '' : 'pt-4 border-t border-dashed border-slate-200 dark:border-slate-700'}">
@@ -7334,6 +7434,7 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
       renderChatSuggestions();
     }
 
+    let chatWaitTimer = null;
     async function sendChatMessage(rawText) {
       const text = String(rawText || '').trim();
       if (!text || state.chatBusy) return;
@@ -7367,25 +7468,29 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
         };
 
         const tier = CHAT_MODEL_TIERS[getChatModelTier()];
-        const result = await fetchGeminiWithBackoff(payload, tier.timeout, { models: tier.models, thinkingLevel: tier.thinkingLevel });
-        const cand = result?.candidates?.[0];
-        const answer = (cand?.content?.parts || [])
-          .filter(p => p.text && !p.thought)
-          .map(p => p.text)
-          .join('')
-          .trim();
-        if (!answer) {
-          throw new Error(cand?.finishReason === 'SAFETY'
-            ? 'Réponse bloquée par le filtre de sécurité de Gemini. Reformulez la question.'
-            : 'Réponse vide du serveur IA');
-        }
-        state.chat.push({ role: 'model', text: answer, ts: Date.now(), model: result._model || '' });
+        const started = performance.now();
+        // Compteur visible tant que le premier mot n'est pas arrivé
+        chatWaitTimer = setInterval(() => {
+          const el = document.getElementById('chat-wait-secs');
+          if (el) el.textContent = `${Math.round((performance.now() - started) / 1000)} s`;
+        }, 1000);
+        const result = await streamGeminiChat(payload, tier, (partial) => {
+          // Affiche le texte au fur et à mesure dans la bulle en cours
+          state.chatStream = partial;
+          const live = document.getElementById('chat-stream-bubble');
+          if (live) live.innerHTML = renderChatMarkdown(partial);
+          else renderChat();
+        });
+        const secs = Math.max(1, Math.round((performance.now() - started) / 1000));
+        state.chat.push({ role: 'model', text: result.text, ts: Date.now(), model: result.model, secs });
       } catch (err) {
         console.error('Erreur discussion IA:', err);
         const detail = err?.apiMessage || err?.message || 'Erreur inconnue';
         state.chat.push({ role: 'error', text: `Impossible d'obtenir une réponse (${detail}).`, ts: Date.now() });
       } finally {
+        clearInterval(chatWaitTimer);
         state.chatBusy = false;
+        state.chatStream = '';
         saveChat();
         renderChat();
       }
