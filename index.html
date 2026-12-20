@@ -1023,7 +1023,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres &amp; Synchronisation</h2>
-          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.4</span>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.5</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1410,26 +1410,48 @@
       }
     }
 
+    // Erreur renvoyée par le script (réponse reçue, mais { status: 'error' })
+    class SheetsServerError extends Error {}
+
     async function sendPostRequest(url, payload) {
+      // On n'envoie pas le compteur interne de tentatives au script
+      const { _attempts, ...body } = payload;
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(body)
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return true;
+      let data = null;
+      try {
+        data = await res.json();
+      } catch (_) {
+        // Page HTML au lieu de JSON : déploiement non public ou URL invalide
+        throw new Error('Réponse non JSON du script (vérifiez le déploiement « Tout le monde »)');
+      }
+      if (!data || data.status !== 'ok') {
+        throw new SheetsServerError((data && data.message) || 'Erreur inconnue du script');
+      }
+      return data;
     }
 
+    // Toutes les écritures passent par cette file unique, envoyée une par une dans l'ordre.
+    // Évite les doublons (update arrivé avant add) et les lignes fantômes (delete avant add).
+    const MAX_SERVER_ATTEMPTS = 3;
     let isFlushingQueue = false;
+    let localMutationSeq = 0;
+
     async function flushOfflineQueue(silent = false) {
       const url = getSyncUrl();
-      if (!url || !state.offlineQueue.length || isFlushingQueue || navigator.onLine === false) {
+      if (isFlushingQueue) return false; // la boucle en cours traitera aussi les nouveaux éléments
+      if (!url || !state.offlineQueue.length || navigator.onLine === false) {
         if (state.offlineQueue.length > 0 && url) setSyncStatus('pending');
-        return false;
+        return state.offlineQueue.length === 0;
       }
       isFlushingQueue = true;
       setSyncStatus('syncing');
       let sentCount = 0;
+      const dropped = [];
 
       try {
         while (state.offlineQueue.length > 0) {
@@ -1440,16 +1462,32 @@
             saveOfflineQueue();
             sentCount++;
           } catch (err) {
-            console.error('Échec renvoi file hors-ligne:', err);
-            break;
+            if (err instanceof SheetsServerError) {
+              nextPayload._attempts = (nextPayload._attempts || 0) + 1;
+              console.error(`Le script a refusé l'envoi (tentative ${nextPayload._attempts}):`, err.message, nextPayload);
+              if (nextPayload._attempts >= MAX_SERVER_ATTEMPTS) {
+                // Erreur permanente : on retire l'élément pour ne pas bloquer toute la file
+                state.offlineQueue.shift();
+                dropped.push(err.message);
+              }
+              saveOfflineQueue();
+              if (nextPayload._attempts < MAX_SERVER_ATTEMPTS) break;
+            } else {
+              console.error('Échec réseau, nouvel essai plus tard:', err);
+              break;
+            }
           }
         }
       } finally {
         isFlushingQueue = false;
       }
 
+      if (dropped.length) {
+        showToast(`⚠️ ${dropped.length} envoi${dropped.length > 1 ? 's' : ''} refusé${dropped.length > 1 ? 's' : ''} par Google Sheets : ${dropped[0]}`);
+      }
+
       if (state.offlineQueue.length === 0) {
-        setSyncStatus('synced');
+        setSyncStatus(dropped.length ? 'error' : 'synced');
         if (!silent && sentCount > 0) {
           showToast(`${sentCount} envoi${sentCount > 1 ? 's' : ''} en attente synchronisé${sentCount > 1 ? 's' : ''} !`);
         }
@@ -1460,37 +1498,20 @@
       }
     }
 
-    async function pushToSheets(payload) {
-      const url = getSyncUrl();
-      if (!url) return;
-
-      if (navigator.onLine === false) {
-        state.offlineQueue.push(payload);
-        saveOfflineQueue();
-        setSyncStatus('pending');
-        return;
-      }
-
-      setSyncStatus('syncing');
-      try {
-        if (state.offlineQueue.length > 0) {
-          await flushOfflineQueue(true);
-        }
-        await sendPostRequest(url, payload);
-        setSyncStatus(state.offlineQueue.length > 0 ? 'pending' : 'synced');
-      } catch (e) {
-        console.error('Erreur synchronisation POST (mis en file):', e);
-        state.offlineQueue.push(payload);
-        saveOfflineQueue();
-        setSyncStatus('pending');
-      }
+    function pushToSheets(payload) {
+      if (!getSyncUrl()) return;
+      localMutationSeq++;
+      state.offlineQueue.push(payload);
+      saveOfflineQueue();
+      flushOfflineQueue(true);
     }
 
     function syncParamToSheets(id, valueObj) {
+      // Toujours 'update' : le script ajoute la ligne si elle n'existe pas encore.
+      // Un 'add' créait des doublons, et la valeur relue au rechargement pouvait être l'ancienne.
       const row = { id, valeur: JSON.stringify(valueObj) };
-      const action = state.syncedParamIds.has(id) ? 'update' : 'add';
       state.syncedParamIds.add(id);
-      pushToSheets({ action, sheet: 'Parametres', row });
+      pushToSheets({ action: 'update', sheet: 'Parametres', row });
     }
 
     function applyRemoteParametres(paramRows) {
@@ -1544,11 +1565,27 @@
         await flushOfflineQueue(true);
       }
 
+      // Si des envois n'ont pas pu partir, on ne remplace pas les données locales :
+      // les saisies non envoyées disparaîtraient de l'écran.
+      if (state.offlineQueue.length > 0) {
+        setSyncStatus('pending');
+        if (showNotify) showToast(`Synchro reportée : ${state.offlineQueue.length} envoi(s) en attente`);
+        return false;
+      }
+
+      const seqAtStart = localMutationSeq;
       setSyncStatus('syncing');
       try {
         const res = await fetch(url, { method: 'GET', cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
+
+        // Une saisie faite pendant le téléchargement serait écrasée par des données
+        // déjà périmées : on garde l'état local, la prochaine synchro le confirmera.
+        if (localMutationSeq !== seqAtStart || state.offlineQueue.length > 0) {
+          setSyncStatus(state.offlineQueue.length > 0 ? 'pending' : 'synced');
+          return true;
+        }
 
         if (Array.isArray(data.poids)) {
           state.poids = data.poids.map(r => ({
@@ -4159,6 +4196,12 @@ ${listStr}`
       const isMuscu = state.workoutType === 'Musculation';
       const heureVal = heureEl.value ? normalizeTime(heureEl.value) : getCurrentTimeHHMM();
 
+      // Une série de musculation sans poids ni répétitions fausserait l'historique et les records
+      if (isMuscu && !(Number(weightEl.value) > 0) && !(Number(repsEl.value) > 0)) {
+        showToast('Entrez au moins le poids ou le nombre de répétitions.');
+        return;
+      }
+
       const prevRec = isMuscu ? getMachineRecords(state.gymMachine) : null;
 
       const row = {
@@ -5639,6 +5682,10 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
         renderAll();
 
         setInterval(renderFastingTimer, 60000);
+        // Relance la file d'envoi après une coupure réseau ou une erreur passagère du script
+        setInterval(() => {
+          if (state.offlineQueue.length > 0) flushOfflineQueue(true);
+        }, 60000);
 
         if (getSyncUrl()) {
           syncFromSheets(false);
