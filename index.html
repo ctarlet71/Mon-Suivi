@@ -520,6 +520,22 @@
     <!-- ONGLET 3 : ENTRAÎNEMENT                    -->
     <!-- ========================================== -->
     <section id="tab-entrainement" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-2 shadow-sm border border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
+        <button id="gym-prev-day" type="button" aria-label="Jour précédent" class="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 disabled:opacity-30 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+          </svg>
+        </button>
+        <button id="gym-today-btn" type="button" class="text-sm font-bold text-slate-800 dark:text-slate-100 px-3 py-1 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          Aujourd'hui
+        </button>
+        <button id="gym-next-day" type="button" aria-label="Jour suivant" class="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 disabled:opacity-30 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
+
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 shadow-sm border border-slate-200/70 dark:border-slate-800 text-center">
           <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Séances (sem.)</div>
@@ -544,11 +560,6 @@
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">🏋️ Volume du jour</h3>
-          <div class="flex items-center gap-1">
-            <button id="vol-prev-day" type="button" aria-label="Jour précédent" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg></button>
-            <span id="vol-date-label" class="text-xs font-semibold text-slate-700 dark:text-slate-200 min-w-[96px] text-center">Aujourd'hui</span>
-            <button id="vol-next-day" type="button" aria-label="Jour suivant" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
-          </div>
         </div>
         <div id="vol-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
         <p id="vol-note" class="text-xs text-slate-400"></p>
@@ -658,7 +669,7 @@
 
       <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800 overflow-hidden">
         <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Historique</h3>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Journal du jour</h3>
           <select id="workout-filter-type" aria-label="Filtrer par type" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
             <option value="Tous">Tout afficher</option>
             <option value="Push">🔴 Push</option>
@@ -672,7 +683,7 @@
           </select>
         </div>
         <ul id="workout-list" class="divide-y divide-slate-100 dark:divide-slate-800">
-          <li class="p-6 text-center text-sm text-slate-400">Aucun entraînement enregistré.</li>
+          <li class="p-6 text-center text-sm text-slate-400">Aucun entraînement ce jour-là.</li>
         </ul>
       </div>
     </section>
@@ -891,7 +902,7 @@
         <!-- Historique Constantes -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800 overflow-hidden">
           <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Historique des constantes</h3>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Constantes du jour</h3>
             <span id="constantes-count" class="text-xs font-medium text-slate-400">0 mesure</span>
           </div>
           <ul id="constantes-list" class="divide-y divide-slate-100 dark:divide-slate-800">
@@ -1056,7 +1067,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres &amp; Synchronisation</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.10</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.11</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1087,6 +1098,16 @@
           Pour la Saisie Intelligente, le Coach IA et l'analyse photo sur <strong>GitHub Pages / cellulaire</strong>, collez une clé depuis Google AI Studio (stockée uniquement sur cet appareil).
         </p>
         <input id="input-gemini-key" type="password" placeholder="AIzaSy... (laisser vide dans l'aperçu)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+
+      <div class="space-y-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+        <label for="input-chat-model" class="block text-xs font-bold text-slate-700 dark:text-slate-200">3. Modèle de la discussion</label>
+        <select id="input-chat-model" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="rapide">Rapide (Flash-Lite)</option>
+          <option value="equilibre">Équilibré (Flash, réflexion moyenne)</option>
+          <option value="avance">Avancé (Pro, réflexion moyenne)</option>
+        </select>
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Plus le modèle est avancé, plus les réponses sont fouillées, mais plus elles sont lentes et coûteuses. Le modèle Pro peut exiger la facturation activée sur votre clé ; sinon l'app utilise automatiquement le modèle Flash.</p>
       </div>
 
       <div id="modal-sync-feedback" class="hidden text-xs font-medium px-3 py-2 rounded-xl"></div>
@@ -1295,6 +1316,18 @@
     const STORAGE_PROFILE_KEY = 'mon_suivi_profile';
     const STORAGE_CHAT_KEY = 'mon_suivi_chat'; // conversation gardée sur cet appareil seulement
     const CHAT_MAX_STORED = 60;
+    // Modèles de la discussion : du plus rapide au plus réfléchi ("medium" = réflexion moyenne)
+    const STORAGE_CHAT_MODEL_KEY = 'mon_suivi_chat_model';
+    const CHAT_MODEL_TIERS = {
+      rapide: { models: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'], thinkingLevel: null, timeout: 30000 },
+      equilibre: { models: ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'], thinkingLevel: 'medium', timeout: 60000 },
+      avance: { models: ['gemini-3.1-pro-preview', 'gemini-3.8-flash', 'gemini-3.6-flash'], thinkingLevel: 'medium', timeout: 90000 }
+    };
+    function getChatModelTier() {
+      const v = localStorage.getItem(STORAGE_CHAT_MODEL_KEY);
+      return CHAT_MODEL_TIERS[v] ? v : 'equilibre';
+    }
+
 
     // ==========================================
     // 0. LANGUE DE L'INTERFACE (français / espagnol)
@@ -1317,6 +1350,15 @@
     }
 
     const I18N_ES = {
+      "Aucun entraînement ce jour-là.": "Ningún entrenamiento ese día.",
+      "Aucune mesure ce jour-là.": "Ninguna medición ese día.",
+      "Constantes du jour": "Signos vitales del día",
+      "3. Modèle de la discussion": "3. Modelo del chat",
+      "Rapide (Flash-Lite)": "Rápido (Flash-Lite)",
+      "Équilibré (Flash, réflexion moyenne)": "Equilibrado (Flash, razonamiento medio)",
+      "Avancé (Pro, réflexion moyenne)": "Avanzado (Pro, razonamiento medio)",
+      "Plus le modèle est avancé, plus les réponses sont fouillées, mais plus elles sont lentes et coûteuses. Le modèle Pro peut exiger la facturation activée sur votre clé ; sinon l'app utilise automatiquement le modèle Flash.": "Cuanto más avanzado es el modelo, más completas son las respuestas, pero más lentas y costosas. El modelo Pro puede requerir la facturación activada en su clave; si no, la app usa automáticamente el modelo Flash.",
+      "Modèle de la discussion enregistré": "Modelo del chat guardado",
       "🏋️ Volume du jour": "🏋️ Volumen del día",
       "Aucune musculation ce jour-là.": "Sin musculación ese día.",
       "Le poids du corps compte dans les reps, pas dans le volume.": "El peso corporal cuenta en las reps, no en el volumen.",
@@ -2128,7 +2170,7 @@
       foodPlannerOpen: false,
       foodPlannerDays: 3,
       workoutType: 'Musculation',
-      volDate: getTodayISO(),
+      gymDate: getTodayISO(),
       workoutFilter: 'Tous',
       gymSplit: 'Push',
       gymMachine: 'Développé assis',
@@ -2630,6 +2672,12 @@
     }
 
     document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);
+    const chatModelEl = document.getElementById('input-chat-model');
+    chatModelEl.value = getChatModelTier();
+    chatModelEl.addEventListener('change', () => {
+      localStorage.setItem(STORAGE_CHAT_MODEL_KEY, chatModelEl.value);
+      showToast('Modèle de la discussion enregistré');
+    });
     const langSelectEl = document.getElementById('input-lang');
     langSelectEl.value = APP_LANG;
     langSelectEl.addEventListener('change', () => {
@@ -5080,6 +5128,9 @@ ${listStr}`
 
       state.entrainement.push(row);
       saveLocalData();
+      // Affiche le jour où l'exercice vient d'être enregistré
+      state.gymDate = row.date;
+      updateGymDateUI();
       renderWorkouts();
       renderGymMachineGrid();
 
@@ -5155,14 +5206,11 @@ ${listStr}`
       const box = document.getElementById('vol-cards');
       if (!box) return;
       const today = getTodayISO();
-      if (state.volDate > today) state.volDate = today;
-      document.getElementById('vol-date-label').textContent = formatDateFR(state.volDate);
-      document.getElementById('vol-next-day').disabled = state.volDate >= today;
-
-      const day = getDayVolume(state.volDate);
+      if (state.gymDate > today) state.gymDate = today;
+      const day = getDayVolume(state.gymDate);
       // Comparaison avec le dernier jour précédent où ce groupe a été travaillé
       const pastDates = [...new Set(state.entrainement
-        .filter(w => w.date < state.volDate && w.type === 'Musculation')
+        .filter(w => w.date < state.gymDate && w.type === 'Musculation')
         .map(w => w.date))].sort().reverse();
       const prevFor = (key) => {
         for (const d of pastDates) {
@@ -5200,14 +5248,23 @@ ${listStr}`
       else note.textContent = 'Volume = charge × séries × répétitions.';
     }
 
-    document.getElementById('vol-prev-day').addEventListener('click', () => {
-      state.volDate = shiftDateISO(state.volDate, -1);
-      renderDayVolume();
-    });
-    document.getElementById('vol-next-day').addEventListener('click', () => {
-      state.volDate = shiftDateISO(state.volDate, 1);
-      renderDayVolume();
-    });
+    // --- Navigation par jour du Gym (journal + volume + date du formulaire) ---
+    function updateGymDateUI() {
+      const today = getTodayISO();
+      if (state.gymDate > today) state.gymDate = today;
+      document.getElementById('gym-today-btn').textContent = formatDateFR(state.gymDate);
+      document.getElementById('gym-next-day').disabled = state.gymDate >= today;
+      const dateInput = document.getElementById('input-workout-date');
+      if (dateInput) dateInput.value = state.gymDate;
+    }
+    function setGymDate(iso) {
+      state.gymDate = iso;
+      updateGymDateUI();
+      renderWorkouts();
+    }
+    document.getElementById('gym-prev-day').addEventListener('click', () => setGymDate(shiftDateISO(state.gymDate, -1)));
+    document.getElementById('gym-next-day').addEventListener('click', () => setGymDate(shiftDateISO(state.gymDate, 1)));
+    document.getElementById('gym-today-btn').addEventListener('click', () => setGymDate(getTodayISO()));
 
     function renderWorkouts() {
       renderDayVolume();
@@ -5231,7 +5288,7 @@ ${listStr}`
 
       if (state.workoutType !== 'Musculation') renderCardioShortcuts();
 
-      let items = [...state.entrainement].sort((a, b) =>
+      let items = state.entrainement.filter(w => w.date === state.gymDate).sort((a, b) =>
         b.date.localeCompare(a.date) ||
         (b.heure || '').localeCompare(a.heure || '') ||
         b.id.localeCompare(a.id)
@@ -5359,7 +5416,7 @@ ${listStr}`
     function refreshConstantesDateTimeDefault() {
       const dEl = document.getElementById('input-const-date');
       const hEl = document.getElementById('input-const-heure');
-      if (dEl) dEl.value = getTodayISO();
+      if (dEl) dEl.value = state.santeDate || getTodayISO();
       if (hEl) hEl.value = getCurrentTimeInputValue();
     }
 
@@ -5386,7 +5443,7 @@ ${listStr}`
       const medSuppBox = document.getElementById('sante-medsupp-container');
       const constBox = document.getElementById('sante-constantes-container');
 
-      if (dateNav) dateNav.classList.toggle('hidden', isConst);
+      // La barre de date sert aussi à l'historique des constantes
       if (medSuppBox) medSuppBox.classList.toggle('hidden', isConst);
       if (constBox) constBox.classList.toggle('hidden', !isConst);
 
@@ -5430,18 +5487,21 @@ ${listStr}`
       state.santeDate = shiftDateISO(state.santeDate, -1);
       updateSanteDateUI();
       renderSante();
+      if (state.santeCat === 'constantes') refreshConstantesDateTimeDefault();
     });
 
     document.getElementById('sante-next-day').addEventListener('click', () => {
       state.santeDate = shiftDateISO(state.santeDate, 1);
       updateSanteDateUI();
       renderSante();
+      if (state.santeCat === 'constantes') refreshConstantesDateTimeDefault();
     });
 
     document.getElementById('sante-today-btn').addEventListener('click', () => {
       state.santeDate = getTodayISO();
       updateSanteDateUI();
       renderSante();
+      if (state.santeCat === 'constantes') refreshConstantesDateTimeDefault();
     });
 
     const routineFormEl = document.getElementById('form-sante-routine');
@@ -5634,6 +5694,10 @@ ${listStr}`
 
       state.constantes.push(row);
       saveLocalData();
+      if (row.date !== state.santeDate) {
+        state.santeDate = row.date;
+        updateSanteDateUI();
+      }
       renderConstantes();
 
       sysEl.value = '';
@@ -5811,17 +5875,19 @@ ${listStr}`
 
       renderBPChart();
 
+      // L'historique suit le jour choisi dans la barre de date (les cartes et le graphique restent globaux)
+      const dayItems = sorted.filter(c => c.date === state.santeDate);
       const countEl = document.getElementById('constantes-count');
-      if (countEl) countEl.textContent = `${sorted.length} mesure${sorted.length > 1 ? 's' : ''}`;
+      if (countEl) countEl.textContent = `${dayItems.length} mesure${dayItems.length > 1 ? 's' : ''}`;
 
       const listEl = document.getElementById('constantes-list');
       if (!listEl) return;
-      if (!sorted.length) {
-        listEl.innerHTML = `<li class="p-6 text-center text-sm text-slate-400">Aucune constante enregistrée.</li>`;
+      if (!dayItems.length) {
+        listEl.innerHTML = `<li class="p-6 text-center text-sm text-slate-400">Aucune mesure ce jour-là.</li>`;
         return;
       }
 
-      listEl.innerHTML = sorted.map(item => {
+      listEl.innerHTML = dayItems.map(item => {
         const cleanTime = normalizeTime(item.heure);
         const hasBP = Number(item.systolique) > 0 || Number(item.diastolique) > 0;
         const hasGluc = Number(item.glucose) > 0;
@@ -5888,6 +5954,8 @@ ${listStr}`
         pushToSheets({ action: 'add', sheet: 'Nourriture', row });
       });
       saveLocalData();
+      state.foodDate = today;
+      updateFoodDateUI();
       renderAll();
       const what = copies.length === 1 ? copies[0].aliment : `${copies.length} repas`;
       showToast(`${what} ${isPlanned ? "ajouté aux menus prévus d'aujourd'hui" : "ajouté à aujourd'hui"} ✓`);
@@ -5950,6 +6018,9 @@ ${listStr}`
       });
       saveLocalData();
       renderAll();
+      state.gymDate = today;
+      updateGymDateUI();
+      renderWorkouts();
       showToast(ordered.length === 1
         ? `${ordered[0].machine || ordered[0].type} ajouté à aujourd'hui ✓`
         : `Séance de ${ordered.length} exercices recopiée à aujourd'hui ✓`);
@@ -5967,6 +6038,8 @@ ${listStr}`
       };
       recordPrise(row);
       saveLocalData();
+      state.santeDate = row.date;
+      updateSanteDateUI();
       renderAll();
       showToast(`${p.nom} pris aujourd'hui à ${row.heure} ✓`);
     }
@@ -6082,6 +6155,9 @@ ${listStr}`
             renderSante();
             switchTab('sante');
           } else if (go === 'gym') {
+            state.gymDate = getTodayISO();
+            updateGymDateUI();
+            renderWorkouts();
             switchTab('entrainement');
           }
           if (go !== 'weight') window.scrollTo({ top: 0 });
@@ -6313,7 +6389,7 @@ ${listStr}`
       aiErrorBox.classList.remove('hidden');
     }
 
-    async function fetchGeminiWithBackoff(payload, timeoutMs = 20000) {
+    async function fetchGeminiWithBackoff(payload, timeoutMs = 20000, opts = {}) {
       const apiKey = getGeminiKey();
       if (!apiKey) {
         const err = new Error('Clé API Gemini manquante');
@@ -6321,12 +6397,18 @@ ${listStr}`
         throw err;
       }
 
-      const models = [
+      const models = opts.models || [
         'gemini-3.5-flash-lite',
         'gemini-3.6-flash',
         'gemini-3.8-flash',
         'gemini-3.1-flash-lite'
       ];
+      if (opts.thinkingLevel) {
+        payload = {
+          ...payload,
+          generationConfig: { ...(payload.generationConfig || {}), thinkingConfig: { thinkingLevel: opts.thinkingLevel } }
+        };
+      }
 
       let lastErr = null;
       for (const modelName of models) {
@@ -6345,7 +6427,11 @@ ${listStr}`
             });
             clearTimeout(timeoutId);
 
-            if (res.ok) return await res.json();
+            if (res.ok) {
+              const json = await res.json();
+              json._model = modelName;
+              return json;
+            }
 
             let errMsg = `HTTP ${res.status}`;
             try {
@@ -7226,7 +7312,8 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
         if (m.role === 'error') {
           return `<div class="flex justify-start"><div class="max-w-[90%] px-3 py-2 rounded-2xl rounded-bl-md bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900 text-xs font-medium text-red-700 dark:text-red-300">${escapeHTML(m.text)}</div></div>`;
         }
-        return `<div class="flex justify-start"><div data-noi18n class="max-w-[90%] px-3 py-2 rounded-2xl rounded-bl-md bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 space-y-1.5 break-words">${renderChatMarkdown(m.text)}</div></div>`;
+        const modelTag = m.model ? `<div data-noi18n class="mt-1 text-xs text-slate-400">${escapeHTML(m.model)}</div>` : '';
+        return `<div class="flex justify-start"><div class="max-w-[90%]"><div data-noi18n class="px-3 py-2 rounded-2xl rounded-bl-md bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 space-y-1.5 break-words">${renderChatMarkdown(m.text)}</div>${modelTag}</div></div>`;
       };
       // Regroupe chaque question avec sa réponse, puis affiche le dernier échange en premier
       const exchanges = [];
@@ -7279,7 +7366,8 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
           contents: history
         };
 
-        const result = await fetchGeminiWithBackoff(payload, 30000);
+        const tier = CHAT_MODEL_TIERS[getChatModelTier()];
+        const result = await fetchGeminiWithBackoff(payload, tier.timeout, { models: tier.models, thinkingLevel: tier.thinkingLevel });
         const cand = result?.candidates?.[0];
         const answer = (cand?.content?.parts || [])
           .filter(p => p.text && !p.thought)
@@ -7291,7 +7379,7 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
             ? 'Réponse bloquée par le filtre de sécurité de Gemini. Reformulez la question.'
             : 'Réponse vide du serveur IA');
         }
-        state.chat.push({ role: 'model', text: answer, ts: Date.now() });
+        state.chat.push({ role: 'model', text: answer, ts: Date.now(), model: result._model || '' });
       } catch (err) {
         console.error('Erreur discussion IA:', err);
         const detail = err?.apiMessage || err?.message || 'Erreur inconnue';
@@ -7466,6 +7554,7 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
         updateUnitUI();
         updateWeightRangeUI();
         updateFoodDateUI();
+        updateGymDateUI();
         updateFoodStatusUI();
         updatePlannerUI();
         updateWorkoutTypeUI();
