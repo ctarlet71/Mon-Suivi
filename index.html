@@ -75,6 +75,12 @@
           </svg>
         </button>
 
+        <button id="btn-open-profile" type="button" aria-label="Mon profil" title="Mon profil (âge, taille, conditions...)" class="p-2 rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+          </svg>
+        </button>
+
         <button id="btn-open-settings" type="button" aria-label="Paramètres de synchronisation" title="Paramètres Google Sheets" class="p-2 rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
@@ -133,6 +139,12 @@
           </svg>
           <span>To-Do</span>
           <span id="badge-todo-desktop" class="hidden px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-blue-600 text-white">0</span>
+        </button>
+        <button data-tab="discussion" type="button" class="nav-btn-desktop flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-sm font-semibold transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+          </svg>
+          Discussion
         </button>
       </div>
     </nav>
@@ -972,13 +984,61 @@
       </div>
     </section>
 
+    <!-- ========================================== -->
+    <!-- ONGLET 5 : DISCUSSION (CONSEILLER IA)      -->
+    <!-- ========================================== -->
+    <section id="tab-discussion" class="hidden space-y-4">
+      <!-- Résumé du profil -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">👤 Mon profil</div>
+          <div id="profile-summary" class="text-xs text-slate-600 dark:text-slate-300 mt-0.5 truncate">Profil non configuré</div>
+        </div>
+        <button id="btn-edit-profile-inline" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 dark:hover:bg-blue-900/60 text-blue-700 dark:text-blue-300 transition-colors shrink-0">
+          Modifier
+        </button>
+      </div>
+
+      <!-- Fenêtre de discussion -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800 overflow-hidden flex flex-col">
+        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <span class="text-sm">💬</span>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-violet-700 dark:text-violet-400">Conseiller santé IA</h2>
+          </div>
+          <button id="btn-chat-clear" type="button" class="text-xs font-semibold text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition-colors">Effacer</button>
+        </div>
+
+        <div id="chat-messages" class="h-[52vh] min-h-[280px] overflow-y-auto p-3 space-y-3 bg-slate-50/60 dark:bg-slate-950/40"></div>
+
+        <div id="chat-suggestions" class="px-3 pt-2.5 flex flex-wrap gap-1.5"></div>
+
+        <form id="form-chat" class="p-3 flex items-end gap-2">
+          <div class="relative flex-1 min-w-0">
+            <textarea id="input-chat" rows="1" placeholder="Ex : Comment trouves-tu ma pression cette semaine ?" class="w-full resize-none pl-3.5 pr-11 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 max-h-32"></textarea>
+            <button id="btn-chat-mic" type="button" title="Dicter en français (fr-CA)" aria-label="Dicter" class="absolute right-1.5 bottom-1.5 p-2 rounded-lg text-slate-400 hover:text-violet-600 dark:hover:text-violet-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+              </svg>
+            </button>
+          </div>
+          <button id="btn-chat-send" type="submit" class="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 active:scale-[0.98] disabled:opacity-50 text-white font-semibold text-sm shadow-sm transition-all shrink-0">
+            Envoyer
+          </button>
+        </form>
+        <p class="px-4 pb-3 text-[10px] text-slate-400 leading-snug">
+          Le conseiller lit vos données de l'app (profil, pression, glucose, poids, repas, entraînements, médicaments). Il ne remplace pas votre médecin ou votre pharmacien. En cas d'urgence, composez le 911 ; pour un conseil santé, Info-Santé 811.
+        </p>
+      </div>
+    </section>
+
   </main>
 
   <!-- ========================================== -->
   <!-- NAVIGATION MOBILE (FIXE EN BAS)            -->
   <!-- ========================================== -->
   <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 pb-safe">
-    <div class="grid grid-cols-5 h-16">
+    <div class="grid grid-cols-6 h-16">
       <button data-tab="poids" type="button" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/>
@@ -1012,6 +1072,12 @@
         </div>
         <span>To-Do</span>
       </button>
+      <button data-tab="discussion" type="button" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+        </svg>
+        <span>Discuter</span>
+      </button>
     </div>
   </nav>
 
@@ -1023,7 +1089,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres &amp; Synchronisation</h2>
-          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.5</span>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.6</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1058,6 +1124,118 @@
           Synchroniser
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODALE PROFIL                              -->
+  <!-- ========================================== -->
+  <div id="modal-profile" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200 dark:border-slate-800 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-slate-900 dark:text-white">👤 Mon profil</h2>
+        <button id="btn-close-profile" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Ces informations servent au conseiller IA et au Coach. Votre poids actuel est pris automatiquement dans vos pesées.</p>
+
+      <form id="form-profile" class="space-y-3">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="profile-prenom" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Prénom (opt.)</label>
+            <input id="profile-prenom" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label for="profile-sexe" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Sexe</label>
+            <select id="profile-sexe" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="">Non précisé</option>
+              <option value="homme">Homme</option>
+              <option value="femme">Femme</option>
+              <option value="autre">Autre</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="profile-naissance" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Année de naissance</label>
+            <input id="profile-naissance" type="number" min="1900" max="2025" step="1" placeholder="ex : 1971" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <div id="profile-age-hint" class="text-[10px] text-slate-400 mt-0.5"></div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Taille</label>
+            <div class="flex items-center gap-1">
+              <select id="profile-taille-unit" aria-label="Unité de taille" class="px-1.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="ftin">pi/po</option>
+                <option value="cm">cm</option>
+              </select>
+              <input id="profile-taille-cm" type="number" min="100" max="250" step="1" placeholder="cm" class="hidden w-full min-w-0 px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <input id="profile-taille-ft" type="number" min="3" max="8" step="1" placeholder="pi" class="w-full min-w-0 px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <input id="profile-taille-in" type="number" min="0" max="11" step="1" placeholder="po" class="w-full min-w-0 px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+          </div>
+        </div>
+
+        <div id="profile-weight-info" class="text-xs px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300"></div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="profile-diabete" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Diabète</label>
+            <select id="profile-diabete" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="non">Non</option>
+              <option value="prediabete">Prédiabète</option>
+              <option value="type2">Type 2</option>
+              <option value="type1">Type 1</option>
+            </select>
+          </div>
+          <div>
+            <label for="profile-hypertension" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Hypertension</label>
+            <select id="profile-hypertension" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="non">Non</option>
+              <option value="traitee">Oui, traitée</option>
+              <option value="non_traitee">Oui, non traitée</option>
+              <option value="inconnu">Je ne sais pas</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="profile-activite" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Niveau d'activité</label>
+            <select id="profile-activite" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="">Non précisé</option>
+              <option value="sedentaire">Sédentaire</option>
+              <option value="leger">Légèrement actif</option>
+              <option value="modere">Modérément actif</option>
+              <option value="actif">Actif</option>
+              <option value="tres_actif">Très actif</option>
+            </select>
+          </div>
+          <div>
+            <label for="profile-objectif" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Objectif principal</label>
+            <select id="profile-objectif" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="">Non précisé</option>
+              <option value="perte">Perte de poids</option>
+              <option value="maintien">Maintien</option>
+              <option value="masse">Prise de masse musculaire</option>
+              <option value="sante">Améliorer mes constantes</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="profile-autres" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Autres conditions, allergies, consignes du médecin (opt.)</label>
+          <textarea id="profile-autres" rows="3" placeholder="ex : cholestérol, apnée du sommeil, allergie aux noix, cible de pression donnée par le médecin..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button id="btn-cancel-profile" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm transition-all">Annuler</button>
+          <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-semibold text-sm shadow-sm transition-all">Enregistrer</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1110,6 +1288,9 @@
     const STORAGE_MACRO_TARGETS_KEY = 'mon_suivi_macro_targets';
     const STORAGE_FOOD_FAVORITES_KEY = 'mon_suivi_food_favorites';
     const STORAGE_QUEUE_KEY = 'mon_suivi_offline_queue';
+    const STORAGE_PROFILE_KEY = 'mon_suivi_profile';
+    const STORAGE_CHAT_KEY = 'mon_suivi_chat'; // conversation gardée sur cet appareil seulement
+    const CHAT_MAX_STORED = 60;
 
     // ==========================================
     // 1. UTILITAIRES
@@ -1276,7 +1457,10 @@
       offlineQueue: [],
       syncedParamIds: new Set(),
       aiPendingItems: [],
-      editingContext: null
+      editingContext: null,
+      profile: null,
+      chat: [],
+      chatBusy: false
     };
 
     function getSyncUrl() {
@@ -1349,6 +1533,16 @@
         if (rawFavs) {
           const favs = JSON.parse(rawFavs);
           if (Array.isArray(favs)) state.foodFavorites = favs;
+        }
+        const rawProfile = localStorage.getItem(STORAGE_PROFILE_KEY);
+        if (rawProfile) {
+          const prof = JSON.parse(rawProfile);
+          if (prof && typeof prof === 'object') state.profile = prof;
+        }
+        const rawChat = localStorage.getItem(STORAGE_CHAT_KEY);
+        if (rawChat) {
+          const chat = JSON.parse(rawChat);
+          if (Array.isArray(chat)) state.chat = chat;
         }
         loadOfflineQueue();
       } catch (e) {
@@ -1550,6 +1744,9 @@
         } else if (id === 'foodFavorites' && Array.isArray(parsed)) {
           state.foodFavorites = parsed;
           localStorage.setItem(STORAGE_FOOD_FAVORITES_KEY, JSON.stringify(state.foodFavorites));
+        } else if (id === 'profile' && parsed && typeof parsed === 'object') {
+          state.profile = parsed;
+          localStorage.setItem(STORAGE_PROFILE_KEY, JSON.stringify(state.profile));
         }
       });
     }
@@ -2188,7 +2385,7 @@
     // ==========================================
     function switchTab(tabName) {
       state.activeTab = tabName;
-      ['poids', 'nourriture', 'entrainement', 'sante', 'todo'].forEach(t => {
+      ['poids', 'nourriture', 'entrainement', 'sante', 'todo', 'discussion'].forEach(t => {
         const sec = document.getElementById(`tab-${t}`);
         if (!sec) return;
         if (t === tabName) sec.classList.remove('hidden');
@@ -2222,6 +2419,8 @@
         }
       } else if (tabName === 'sante' && state.santeCat === 'constantes') {
         if (typeof refreshConstantesDateTimeDefault === 'function') refreshConstantesDateTimeDefault();
+      } else if (tabName === 'discussion') {
+        if (typeof renderChat === 'function') renderChat();
       }
     }
 
@@ -2813,7 +3012,8 @@
         const c7 = state.constantes.filter(c => c.date >= cutoff7 && Number(c.glucose) > 0);
         const avgGluc = c7.length ? (c7.reduce((s, c) => s + Number(c.glucose), 0) / c7.length).toFixed(1) : 'N/A';
 
-        const statsBlock = `Données des 7 derniers jours (${cutoff7} à ${getTodayISO()}) :
+        const profileLine = describeProfileForAI();
+        const statsBlock = `${profileLine ? `Profil : ${profileLine}\n` : ''}Données des 7 derniers jours (${cutoff7} à ${getTodayISO()}) :
 - Poids : ${weightSummary}${state.weightGoal ? ` (Objectif : ${convertWeight(state.weightGoal.target, state.weightGoal.unite, state.unit).toFixed(1)} ${state.unit})` : ''}
 - Nutrition (${foodDays} jours saisis, ${fastDays} jour(s) de jeûne) : moy. ${avgCarbs}g glucides/j, ${avgProt}g protéines/j, ${avgCals} kcal/j${state.macroTargets.carbs || state.macroTargets.protein ? ` (Cibles : ${state.macroTargets.carbs || '-'}g G max, ${state.macroTargets.protein || '-'}g P min, ${state.macroTargets.cals || '-'} kcal)` : ''}
 - Entraînement : ${sessions7} séance(s), ${sets7} séries, ${steps7} pas
@@ -5595,6 +5795,556 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
     });
 
     // ==========================================
+    // 8D. PROFIL & DISCUSSION (CONSEILLER IA)
+    // ==========================================
+    const PROFILE_LABELS = {
+      sexe: { homme: 'Homme', femme: 'Femme', autre: 'Autre' },
+      diabete: { non: 'Non diabétique', prediabete: 'Prédiabète', type2: 'Diabète de type 2', type1: 'Diabète de type 1' },
+      hypertension: { non: 'Pas d\'hypertension connue', traitee: 'Hypertension traitée', non_traitee: 'Hypertension non traitée', inconnu: 'Hypertension : ne sait pas' },
+      activite: { sedentaire: 'Sédentaire', leger: 'Légèrement actif', modere: 'Modérément actif', actif: 'Actif', tres_actif: 'Très actif' },
+      objectif: { perte: 'Perte de poids', maintien: 'Maintien', masse: 'Prise de masse musculaire', sante: 'Améliorer ses constantes' }
+    };
+
+    function getProfileAge(p) {
+      const year = Number(p && p.anneeNaissance);
+      if (!year || year < 1900) return null;
+      return new Date().getFullYear() - year;
+    }
+
+    function getLatestWeight() {
+      if (!state.poids.length) return null;
+      const latest = [...state.poids].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id)).pop();
+      return {
+        date: latest.date,
+        kg: convertWeight(latest.valeur, latest.unite, 'kg'),
+        lbs: convertWeight(latest.valeur, latest.unite, 'lbs')
+      };
+    }
+
+    function getBMI(p) {
+      const cm = Number(p && p.tailleCm);
+      const w = getLatestWeight();
+      if (!cm || !w) return null;
+      const m = cm / 100;
+      return w.kg / (m * m);
+    }
+
+    function formatHeight(cm) {
+      if (!cm) return '';
+      const totalIn = Math.round(cm / 2.54);
+      return `${Math.floor(totalIn / 12)}'${totalIn % 12}" (${Math.round(cm)} cm)`;
+    }
+
+    function describeProfileForAI() {
+      const p = state.profile;
+      const parts = [];
+      if (p) {
+        const age = getProfileAge(p);
+        if (age) parts.push(`${age} ans`);
+        if (p.sexe && PROFILE_LABELS.sexe[p.sexe]) parts.push(PROFILE_LABELS.sexe[p.sexe]);
+        if (p.tailleCm) parts.push(`taille ${formatHeight(Number(p.tailleCm))}`);
+      }
+      const w = getLatestWeight();
+      if (w) parts.push(`poids actuel ${w.lbs.toFixed(1)} lbs / ${w.kg.toFixed(1)} kg (pesée du ${w.date})`);
+      const bmi = getBMI(p);
+      if (bmi) parts.push(`IMC ${bmi.toFixed(1)}`);
+      if (p) {
+        if (p.diabete && PROFILE_LABELS.diabete[p.diabete]) parts.push(PROFILE_LABELS.diabete[p.diabete]);
+        if (p.hypertension && PROFILE_LABELS.hypertension[p.hypertension]) parts.push(PROFILE_LABELS.hypertension[p.hypertension]);
+        if (p.activite && PROFILE_LABELS.activite[p.activite]) parts.push(`activité : ${PROFILE_LABELS.activite[p.activite]}`);
+        if (p.objectif && PROFILE_LABELS.objectif[p.objectif]) parts.push(`objectif : ${PROFILE_LABELS.objectif[p.objectif]}`);
+        if (p.autres) parts.push(`autres informations : ${p.autres}`);
+      }
+      return parts.join(' ; ');
+    }
+
+    function renderProfileSummary() {
+      const el = document.getElementById('profile-summary');
+      if (!el) return;
+      const p = state.profile;
+      if (!p) {
+        el.textContent = 'Profil non configuré : touchez « Modifier » pour personnaliser les conseils.';
+        return;
+      }
+      const bits = [];
+      if (p.prenom) bits.push(p.prenom);
+      const age = getProfileAge(p);
+      if (age) bits.push(`${age} ans`);
+      if (p.tailleCm) bits.push(formatHeight(Number(p.tailleCm)));
+      const bmi = getBMI(p);
+      if (bmi) bits.push(`IMC ${bmi.toFixed(1)}`);
+      if (p.diabete && p.diabete !== 'non') bits.push(PROFILE_LABELS.diabete[p.diabete]);
+      if (p.hypertension === 'traitee' || p.hypertension === 'non_traitee') bits.push('Hypertension');
+      el.textContent = bits.join(' · ') || 'Profil enregistré';
+    }
+
+    // --- Modale profil ---
+    const profileModalEl = document.getElementById('modal-profile');
+    const profileUnitEl = document.getElementById('profile-taille-unit');
+    const profileCmEl = document.getElementById('profile-taille-cm');
+    const profileFtEl = document.getElementById('profile-taille-ft');
+    const profileInEl = document.getElementById('profile-taille-in');
+    const profileBirthEl = document.getElementById('profile-naissance');
+    profileBirthEl.max = String(new Date().getFullYear());
+
+    function updateProfileHeightUnitUI() {
+      const isCm = profileUnitEl.value === 'cm';
+      profileCmEl.classList.toggle('hidden', !isCm);
+      profileFtEl.classList.toggle('hidden', isCm);
+      profileInEl.classList.toggle('hidden', isCm);
+    }
+
+    function readProfileHeightCm() {
+      if (profileUnitEl.value === 'cm') {
+        const cm = Number(profileCmEl.value);
+        return cm > 0 ? Math.round(cm) : 0;
+      }
+      const ft = Number(profileFtEl.value) || 0;
+      const inch = Number(profileInEl.value) || 0;
+      const totalIn = ft * 12 + inch;
+      return totalIn > 0 ? Math.round(totalIn * 2.54) : 0;
+    }
+
+    function updateProfileAgeHint() {
+      const age = getProfileAge({ anneeNaissance: profileBirthEl.value });
+      document.getElementById('profile-age-hint').textContent = age && age > 0 && age < 120 ? `≈ ${age} ans` : '';
+    }
+
+    profileUnitEl.addEventListener('change', () => {
+      // Convertit la valeur saisie d'une unité à l'autre
+      const cm = profileUnitEl.value === 'cm'
+        ? (() => { const t = (Number(profileFtEl.value) || 0) * 12 + (Number(profileInEl.value) || 0); return t ? Math.round(t * 2.54) : 0; })()
+        : Number(profileCmEl.value) || 0;
+      if (profileUnitEl.value === 'cm') {
+        profileCmEl.value = cm || '';
+      } else if (cm) {
+        const totalIn = Math.round(cm / 2.54);
+        profileFtEl.value = Math.floor(totalIn / 12);
+        profileInEl.value = totalIn % 12;
+      }
+      updateProfileHeightUnitUI();
+    });
+    profileBirthEl.addEventListener('input', updateProfileAgeHint);
+
+    function openProfileModal() {
+      const p = state.profile || {};
+      document.getElementById('profile-prenom').value = p.prenom || '';
+      document.getElementById('profile-sexe').value = p.sexe || '';
+      profileBirthEl.value = p.anneeNaissance || '';
+      profileUnitEl.value = p.tailleUnit === 'cm' ? 'cm' : 'ftin';
+      const cm = Number(p.tailleCm) || 0;
+      profileCmEl.value = cm || '';
+      if (cm) {
+        const totalIn = Math.round(cm / 2.54);
+        profileFtEl.value = Math.floor(totalIn / 12);
+        profileInEl.value = totalIn % 12;
+      } else {
+        profileFtEl.value = '';
+        profileInEl.value = '';
+      }
+      document.getElementById('profile-diabete').value = p.diabete || 'non';
+      document.getElementById('profile-hypertension').value = p.hypertension || 'non';
+      document.getElementById('profile-activite').value = p.activite || '';
+      document.getElementById('profile-objectif').value = p.objectif || '';
+      document.getElementById('profile-autres').value = p.autres || '';
+      updateProfileHeightUnitUI();
+      updateProfileAgeHint();
+
+      const w = getLatestWeight();
+      const infoEl = document.getElementById('profile-weight-info');
+      if (w) {
+        const bmi = getBMI({ tailleCm: cm });
+        infoEl.innerHTML = `⚖️ Poids actuel : <strong>${w.lbs.toFixed(1)} lbs</strong> (${w.kg.toFixed(1)} kg) · dernière pesée : ${escapeHTML(formatDateFR(w.date))}${bmi ? ` · IMC ${bmi.toFixed(1)}` : ''}`;
+      } else {
+        infoEl.textContent = '⚖️ Aucune pesée : ajoutez-en une dans l\'onglet Poids pour que le conseiller connaisse votre poids.';
+      }
+
+      profileModalEl.classList.remove('hidden');
+      profileModalEl.classList.add('flex');
+    }
+
+    function closeProfileModal() {
+      profileModalEl.classList.add('hidden');
+      profileModalEl.classList.remove('flex');
+    }
+
+    document.getElementById('btn-open-profile').addEventListener('click', openProfileModal);
+    document.getElementById('btn-edit-profile-inline').addEventListener('click', openProfileModal);
+    document.getElementById('btn-close-profile').addEventListener('click', closeProfileModal);
+    document.getElementById('btn-cancel-profile').addEventListener('click', closeProfileModal);
+    profileModalEl.addEventListener('click', (e) => {
+      if (e.target.id === 'modal-profile') closeProfileModal();
+    });
+
+    document.getElementById('form-profile').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const year = Math.round(Number(profileBirthEl.value) || 0);
+      const currentYear = new Date().getFullYear();
+      state.profile = {
+        prenom: document.getElementById('profile-prenom').value.trim(),
+        sexe: document.getElementById('profile-sexe').value,
+        anneeNaissance: year >= 1900 && year <= currentYear ? year : '',
+        tailleCm: readProfileHeightCm() || '',
+        tailleUnit: profileUnitEl.value === 'cm' ? 'cm' : 'ftin',
+        diabete: document.getElementById('profile-diabete').value,
+        hypertension: document.getElementById('profile-hypertension').value,
+        activite: document.getElementById('profile-activite').value,
+        objectif: document.getElementById('profile-objectif').value,
+        autres: document.getElementById('profile-autres').value.trim()
+      };
+      localStorage.setItem(STORAGE_PROFILE_KEY, JSON.stringify(state.profile));
+      syncParamToSheets('profile', state.profile);
+      renderProfileSummary();
+      closeProfileModal();
+      showToast('Profil enregistré !');
+    });
+
+    // --- Contexte de santé envoyé au conseiller ---
+    function avgOf(nums) {
+      return nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null;
+    }
+
+    function sortByDateTime(a, b) {
+      return a.date.localeCompare(b.date) || (a.heure || '').localeCompare(b.heure || '');
+    }
+
+    function buildHealthContext() {
+      const today = getTodayISO();
+      const c30 = shiftDateISO(today, -29);
+      const c7 = shiftDateISO(today, -6);
+      const L = [];
+
+      L.push(`PROFIL : ${describeProfileForAI() || 'non renseigné'}`);
+
+      // Poids
+      const weights = [...state.poids].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+      if (weights.length) {
+        const fmt = (x) => `${convertWeight(x.valeur, x.unite, 'lbs').toFixed(1)} lbs`;
+        const last = weights[weights.length - 1];
+        const ref30 = weights.find(x => x.date >= c30);
+        L.push(`POIDS : premier relevé ${fmt(weights[0])} le ${weights[0].date} ; dernier ${fmt(last)} le ${last.date}` +
+          (ref30 && ref30.id !== last.id ? ` ; il y a ~30 jours : ${fmt(ref30)} le ${ref30.date}` : ''));
+        if (state.weightGoal) {
+          L.push(`Objectif de poids : ${convertWeight(state.weightGoal.target, state.weightGoal.unite, 'lbs').toFixed(1)} lbs pour le ${state.projectionDate}`);
+        }
+        L.push('10 dernières pesées : ' + weights.slice(-10).map(x => `${x.date} ${fmt(x)}`).join(' | '));
+      } else {
+        L.push('POIDS : aucune pesée enregistrée.');
+      }
+
+      // Pression artérielle
+      const bp = state.constantes
+        .filter(c => c.date >= c30 && Number(c.systolique) > 0 && Number(c.diastolique) > 0)
+        .sort(sortByDateTime);
+      if (bp.length) {
+        const bp7 = bp.filter(c => c.date >= c7);
+        const fmtAvg = (arr) => arr.length
+          ? `${Math.round(avgOf(arr.map(c => Number(c.systolique))))}/${Math.round(avgOf(arr.map(c => Number(c.diastolique))))} mm Hg (${arr.length} mesure${arr.length > 1 ? 's' : ''})`
+          : 'aucune mesure';
+        L.push(`PRESSION ARTÉRIELLE : moyenne 7 jours ${fmtAvg(bp7)} ; moyenne 30 jours ${fmtAvg(bp)}.`);
+        L.push('Mesures des 30 derniers jours (date heure : sys/dia, pouls, note) :\n' + bp.slice(-40).map(c =>
+          `- ${c.date} ${normalizeTime(c.heure) || ''} : ${c.systolique}/${c.diastolique}${Number(c.pouls) > 0 ? `, pouls ${c.pouls}` : ''}${c.note ? ` (${c.note})` : ''}`
+        ).join('\n'));
+      } else {
+        L.push('PRESSION ARTÉRIELLE : aucune mesure dans les 30 derniers jours.');
+      }
+
+      // Glucose
+      const gl = state.constantes.filter(c => c.date >= c30 && Number(c.glucose) > 0).sort(sortByDateTime);
+      if (gl.length) {
+        const byCtx = new Map();
+        gl.forEach(c => {
+          const k = c.contexte || 'Non précisé';
+          if (!byCtx.has(k)) byCtx.set(k, []);
+          byCtx.get(k).push(Number(c.glucose));
+        });
+        L.push('GLUCOSE (mmol/L, 30 jours) — moyennes par contexte : ' + Array.from(byCtx.entries())
+          .map(([k, v]) => `${k} ${avgOf(v).toFixed(1)} (${v.length})`).join(' ; '));
+        L.push('Mesures :\n' + gl.slice(-40).map(c =>
+          `- ${c.date} ${normalizeTime(c.heure) || ''} : ${Number(c.glucose).toFixed(1)} (${c.contexte || 'contexte non précisé'})${c.note ? ` (${c.note})` : ''}`
+        ).join('\n'));
+      } else {
+        L.push('GLUCOSE : aucune mesure dans les 30 derniers jours.');
+      }
+
+      // Nutrition 7 jours
+      const days = [];
+      for (let i = 6; i >= 0; i--) days.push(shiftDateISO(today, -i));
+      const foodLines = days.map(d => {
+        const items = state.nourriture.filter(f => f.date === d && f.statut !== 'prevu');
+        if (!items.length) return null;
+        if (items.some(f => f.jeune)) return `- ${d} : journée de jeûne`;
+        const g = items.reduce((s, f) => s + (Number(f.glucides) || 0), 0);
+        const pr = items.reduce((s, f) => s + (Number(f.proteines) || 0), 0);
+        const k = items.reduce((s, f) => s + (Number(f.calories) || 0), 0);
+        return `- ${d} : ${g} g glucides, ${pr} g protéines, ${k} kcal (${items.map(f => f.aliment).join(', ').slice(0, 160)})`;
+      }).filter(Boolean);
+      const t = state.macroTargets;
+      L.push(`NUTRITION (7 derniers jours)${t.carbs || t.protein || t.cals ? ` — cibles : glucides max ${t.carbs || '-'} g, protéines min ${t.protein || '-'} g, ${t.cals || '-'} kcal` : ''} :\n` +
+        (foodLines.length ? foodLines.join('\n') : '- aucun repas saisi'));
+      const planned = state.nourriture.filter(f => f.statut === 'prevu' && f.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 12);
+      if (planned.length) {
+        L.push('Menus prévus : ' + planned.map(f => `${f.date} ${f.moment || ''} ${f.aliment}`.trim()).join(' | '));
+      }
+
+      // Entraînement 7 jours
+      const wk = state.entrainement.filter(w => w.date >= c7).sort(sortByDateTime);
+      if (wk.length) {
+        L.push(`ENTRAÎNEMENT (7 jours) : ${countWorkoutSessions(wk)} séance(s), ${wk.reduce((s, w) => s + (Number(w.series) || 0), 0)} séries, ${wk.reduce((s, w) => s + (Number(w.duree) || 0), 0)} min, ${wk.reduce((s, w) => s + (Number(w.pas) || 0), 0)} pas saisis.`);
+        L.push(wk.slice(-25).map(w => {
+          const what = w.machine || w.type;
+          const det = [w.poids ? `${w.poids} (unité de l'app : ${state.unit})` : '', w.series ? `${w.series}x${w.reps || '?'}` : '', w.duree ? `${w.duree} min` : '', w.pas ? `${w.pas} pas` : ''].filter(Boolean).join(', ');
+          return `- ${w.date} : ${what}${det ? ` (${det})` : ''}`;
+        }).join('\n'));
+      } else {
+        L.push('ENTRAÎNEMENT : rien saisi dans les 7 derniers jours.');
+      }
+
+      // Médicaments & suppléments
+      if (state.santeRoutine.length) {
+        L.push('MÉDICAMENTS ET SUPPLÉMENTS HABITUELS : ' + state.santeRoutine.map(r =>
+          `${r.categorie === 'medicament' ? 'médicament' : 'supplément'} ${r.nom}${r.dose ? ` ${r.dose}` : ''} (${r.moment || 'Matin'})`
+        ).join(' ; '));
+      }
+      const prises7 = state.santePrises.filter(p => p.date >= c7);
+      if (prises7.length) {
+        const counts = new Map();
+        prises7.forEach(p => counts.set(p.nom, (counts.get(p.nom) || 0) + 1));
+        L.push('Prises enregistrées (7 jours) : ' + Array.from(counts.entries()).map(([n, c]) => `${n} ×${c}`).join(', '));
+      }
+
+      return L.join('\n');
+    }
+
+    const CHAT_SYSTEM_PROMPT = `Tu es le conseiller santé intégré à l'application personnelle « Mon Suivi » d'un utilisateur au Québec.
+Réponds en français du Québec, en vouvoyant l'utilisateur, de façon chaleureuse, franche et concise (en général 4 à 10 phrases ou une courte liste).
+Appuie-toi sur SES DONNÉES fournies plus bas : cite les chiffres précis (dates, moyennes, tendances). Dis clairement quand il manque des données ou qu'il y a trop peu de mesures pour conclure, et propose quoi mesurer.
+
+Repères canadiens à utiliser :
+- Pression artérielle : Hypertension Canada (lignes directrices 2025) définit l'hypertension à 130/80 mm Hg ou plus, mesurée avec un appareil automatisé validé (5 minutes de repos assis, plusieurs mesures). Une mesure isolée ne permet pas de conclure : raisonne sur les moyennes et la tendance. Si le profil indique une cible donnée par le médecin, elle a priorité.
+- Glycémie (Diabète Canada) : pour la plupart des adultes diabétiques, cible de 4,0 à 7,0 mmol/L à jeun ou avant un repas et de 5,0 à 10,0 mmol/L deux heures après un repas. Sous 4,0 mmol/L = hypoglycémie. Chez une personne non diabétique, une glycémie à jeun de 6,1 à 6,9 mmol/L correspond à la zone de prédiabète et 7,0 ou plus doit être évaluée par un médecin.
+
+Sécurité (prioritaire sur tout le reste) :
+- Pression de 180 systolique ou plus, ou de 110 diastolique ou plus : conseiller de se reposer 5 minutes et de remesurer. Si elle reste aussi élevée, ou si elle s'accompagne de douleur à la poitrine, d'essoufflement, de mal de tête intense, de troubles de la vision ou de la parole, de faiblesse ou de confusion : appeler le 911 immédiatement.
+- Glycémie sous 4,0 mmol/L : rappeler de prendre 15 g de glucides rapides et de remesurer après 15 minutes. Glycémie très élevée (plus de 20 mmol/L) ou accompagnée de symptômes : consulter rapidement (Info-Santé 811, ou 911 en cas de confusion ou de malaise).
+- Ne recommande jamais de commencer, d'arrêter ou de modifier la dose d'un médicament : renvoie au médecin ou au pharmacien.
+- Tu ne poses pas de diagnostic. Quand une tendance mérite d'être vue par un professionnel, dis-le simplement et précise ce qu'il serait utile de lui montrer.
+
+Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni de titre.`;
+
+    // --- Discussion ---
+    const chatMessagesEl = document.getElementById('chat-messages');
+    const chatInputEl = document.getElementById('input-chat');
+    const chatSendBtn = document.getElementById('btn-chat-send');
+    const CHAT_SUGGESTIONS = [
+      'Comment trouves-tu ma pression cette semaine ?',
+      'Ma glycémie est-elle bien contrôlée ?',
+      'Est-ce que je perds du poids au bon rythme ?',
+      'Que pourrais-je manger ce soir selon mes macros ?',
+      'Mes entraînements de la semaine sont-ils suffisants ?'
+    ];
+
+    function saveChat() {
+      try {
+        state.chat = state.chat.slice(-CHAT_MAX_STORED);
+        localStorage.setItem(STORAGE_CHAT_KEY, JSON.stringify(state.chat));
+      } catch (e) {
+        console.error('Erreur sauvegarde discussion:', e);
+      }
+    }
+
+    function renderInlineMd(s) {
+      return s
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/(^|[^*])\*(?!\s)([^*]+?)\*/g, '$1<em>$2</em>');
+    }
+
+    // Mise en forme minimale et sûre : le texte est échappé avant toute balise
+    function renderChatMarkdown(text) {
+      const lines = escapeHTML(text).split('\n');
+      let html = '';
+      let inList = false;
+      lines.forEach(raw => {
+        const line = raw.trimEnd();
+        const bullet = line.match(/^\s*[-*•]\s+(.*)$/);
+        if (bullet) {
+          if (!inList) { html += '<ul class="list-disc pl-5 space-y-1">'; inList = true; }
+          html += `<li>${renderInlineMd(bullet[1])}</li>`;
+          return;
+        }
+        if (inList) { html += '</ul>'; inList = false; }
+        if (!line.trim()) return;
+        const heading = line.match(/^#{1,6}\s+(.*)$/);
+        html += heading
+          ? `<p class="font-bold">${renderInlineMd(heading[1])}</p>`
+          : `<p>${renderInlineMd(line)}</p>`;
+      });
+      if (inList) html += '</ul>';
+      return html;
+    }
+
+    function renderChatSuggestions() {
+      const box = document.getElementById('chat-suggestions');
+      if (!box) return;
+      if (state.chatBusy) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = CHAT_SUGGESTIONS.map((s, i) => `
+        <button type="button" data-chat-suggest="${i}" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-violet-50 hover:bg-violet-100 dark:bg-violet-950/50 dark:hover:bg-violet-900/60 text-violet-700 dark:text-violet-300 border border-violet-200/70 dark:border-violet-800 active:scale-95 transition-all">${escapeHTML(s)}</button>
+      `).join('');
+      box.querySelectorAll('[data-chat-suggest]').forEach(btn => {
+        btn.addEventListener('click', () => sendChatMessage(CHAT_SUGGESTIONS[Number(btn.dataset.chatSuggest)]));
+      });
+    }
+
+    function renderChat() {
+      if (!chatMessagesEl) return;
+      let html = '';
+      if (!state.chat.length) {
+        const name = state.profile && state.profile.prenom ? ` ${escapeHTML(state.profile.prenom)}` : '';
+        html = `
+          <div class="flex justify-start">
+            <div class="max-w-[90%] px-3 py-2 rounded-2xl rounded-bl-md bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-sm text-slate-700 dark:text-slate-200 space-y-1.5">
+              <p>Bonjour${name} ! Posez-moi une question sur votre pression, votre glycémie, votre poids, vos repas ou vos entraînements. Je lis les données de l'application pour vous répondre.</p>
+              ${state.profile ? '' : '<p class="text-xs text-slate-500 dark:text-slate-400">Astuce : remplissez votre profil (bouton « Modifier » ci-dessus) pour des conseils mieux adaptés.</p>'}
+            </div>
+          </div>`;
+      }
+      html += state.chat.map(m => {
+        if (m.role === 'user') {
+          return `<div class="flex justify-end"><div class="max-w-[85%] px-3 py-2 rounded-2xl rounded-br-md bg-violet-600 text-white text-sm whitespace-pre-wrap break-words">${escapeHTML(m.text)}</div></div>`;
+        }
+        if (m.role === 'error') {
+          return `<div class="flex justify-start"><div class="max-w-[90%] px-3 py-2 rounded-2xl rounded-bl-md bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900 text-xs font-medium text-red-700 dark:text-red-300">${escapeHTML(m.text)}</div></div>`;
+        }
+        return `<div class="flex justify-start"><div class="max-w-[90%] px-3 py-2 rounded-2xl rounded-bl-md bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 space-y-1.5 break-words">${renderChatMarkdown(m.text)}</div></div>`;
+      }).join('');
+      if (state.chatBusy) {
+        html += `<div class="flex justify-start"><div class="px-3 py-2 rounded-2xl rounded-bl-md bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-sm text-slate-400 animate-pulse">Analyse de vos données…</div></div>`;
+      }
+      chatMessagesEl.innerHTML = html;
+      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+      chatSendBtn.disabled = state.chatBusy;
+      renderChatSuggestions();
+    }
+
+    async function sendChatMessage(rawText) {
+      const text = String(rawText || '').trim();
+      if (!text || state.chatBusy) return;
+
+      state.chat.push({ role: 'user', text, ts: Date.now() });
+      saveChat();
+      chatInputEl.value = '';
+      autosizeChatInput();
+      state.chatBusy = true;
+      renderChat();
+
+      try {
+        // Gemini attend des tours alternés : on fusionne deux messages consécutifs du même rôle
+        // (ex. une question restée sans réponse après une erreur réseau)
+        const history = [];
+        state.chat
+          .filter(m => m.role === 'user' || m.role === 'model')
+          .slice(-16)
+          .forEach(m => {
+            const prev = history[history.length - 1];
+            if (prev && prev.role === m.role) prev.parts[0].text += `\n\n${m.text}`;
+            else history.push({ role: m.role, parts: [{ text: m.text }] });
+          });
+        while (history.length && history[0].role !== 'user') history.shift();
+
+        const payload = {
+          systemInstruction: {
+            parts: [{ text: `${CHAT_SYSTEM_PROMPT}\n\nDate du jour : ${getTodayISO()}.\n\nDONNÉES DE L'UTILISATEUR :\n${buildHealthContext()}` }]
+          },
+          contents: history
+        };
+
+        const result = await fetchGeminiWithBackoff(payload, 30000);
+        const cand = result?.candidates?.[0];
+        const answer = (cand?.content?.parts || [])
+          .filter(p => p.text && !p.thought)
+          .map(p => p.text)
+          .join('')
+          .trim();
+        if (!answer) {
+          throw new Error(cand?.finishReason === 'SAFETY'
+            ? 'Réponse bloquée par le filtre de sécurité de Gemini. Reformulez la question.'
+            : 'Réponse vide du serveur IA');
+        }
+        state.chat.push({ role: 'model', text: answer, ts: Date.now() });
+      } catch (err) {
+        console.error('Erreur discussion IA:', err);
+        const detail = err?.apiMessage || err?.message || 'Erreur inconnue';
+        state.chat.push({ role: 'error', text: `Impossible d'obtenir une réponse (${detail}).`, ts: Date.now() });
+      } finally {
+        state.chatBusy = false;
+        saveChat();
+        renderChat();
+      }
+    }
+
+    function autosizeChatInput() {
+      chatInputEl.style.height = 'auto';
+      chatInputEl.style.height = `${Math.min(chatInputEl.scrollHeight, 128)}px`;
+    }
+
+    chatInputEl.addEventListener('input', autosizeChatInput);
+    chatInputEl.addEventListener('keydown', (e) => {
+      // Entrée envoie, Maj+Entrée ajoute une ligne
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        sendChatMessage(chatInputEl.value);
+      }
+    });
+    document.getElementById('form-chat').addEventListener('submit', (e) => {
+      e.preventDefault();
+      sendChatMessage(chatInputEl.value);
+    });
+    document.getElementById('btn-chat-clear').addEventListener('click', () => {
+      if (!state.chat.length) return;
+      state.chat = [];
+      saveChat();
+      renderChat();
+      showToast('Discussion effacée');
+    });
+
+    // Dictée vocale pour la discussion
+    (() => {
+      const micBtn = document.getElementById('btn-chat-mic');
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        micBtn.classList.add('hidden');
+        return;
+      }
+      const rec = new SR();
+      rec.lang = 'fr-CA';
+      rec.interimResults = false;
+      let listening = false;
+      const stopUI = () => {
+        listening = false;
+        micBtn.classList.remove('text-red-600', 'bg-red-50', 'dark:bg-red-950/60', 'animate-pulse');
+      };
+      micBtn.addEventListener('click', () => {
+        if (listening) rec.stop();
+        else { try { rec.start(); } catch (_) {} }
+      });
+      rec.onstart = () => {
+        listening = true;
+        micBtn.classList.add('text-red-600', 'bg-red-50', 'dark:bg-red-950/60', 'animate-pulse');
+      };
+      rec.onend = stopUI;
+      rec.onerror = stopUI;
+      rec.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        chatInputEl.value = chatInputEl.value ? `${chatInputEl.value} ${transcript}` : transcript;
+        autosizeChatInput();
+        chatInputEl.focus();
+      };
+    })();
+
+    // ==========================================
     // 9. SUPPRESSION & EXPORT CSV
     // ==========================================
     function deleteRow(sheetName, stateKey, id) {
@@ -5657,6 +6407,7 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
       renderGymMachineGrid();
       renderSante();
       renderTodos();
+      renderProfileSummary();
     }
 
     function init() {
