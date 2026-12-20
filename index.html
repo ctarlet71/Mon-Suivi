@@ -540,6 +540,20 @@
         </div>
       </div>
 
+      <!-- Volume de musculation du jour par groupe -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">🏋️ Volume du jour</h3>
+          <div class="flex items-center gap-1">
+            <button id="vol-prev-day" type="button" aria-label="Jour précédent" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg></button>
+            <span id="vol-date-label" class="text-xs font-semibold text-slate-700 dark:text-slate-200 min-w-[96px] text-center">Aujourd'hui</span>
+            <button id="vol-next-day" type="button" aria-label="Jour suivant" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+        </div>
+        <div id="vol-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        <p id="vol-note" class="text-xs text-slate-400"></p>
+      </div>
+
       <form id="form-workout" class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-3">
         <!-- Choix du type d'activité -->
         <div class="flex flex-wrap gap-1.5">
@@ -912,10 +926,6 @@
           <button id="btn-chat-clear" type="button" class="text-xs font-semibold text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition-colors">Effacer</button>
         </div>
 
-        <div id="chat-messages" class="h-[52vh] min-h-[280px] overflow-y-auto p-3 space-y-3 bg-slate-50/60 dark:bg-slate-950/40"></div>
-
-        <div id="chat-suggestions" class="px-3 pt-2.5 flex flex-wrap gap-1.5"></div>
-
         <form id="form-chat" class="p-3 flex items-end gap-2">
           <div class="relative flex-1 min-w-0">
             <textarea id="input-chat" rows="4" placeholder="Ex : Comment trouves-tu ma pression cette semaine ?" class="w-full resize-none pl-3.5 pr-11 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 max-h-56"></textarea>
@@ -929,8 +939,13 @@
             Envoyer
           </button>
         </form>
-        <p id="chat-send-hint" class="px-4 -mt-1 pb-1 text-xs text-slate-400"></p>
-        <p class="px-4 pb-3 text-xs text-slate-400 leading-snug">
+        <p id="chat-send-hint" class="px-4 -mt-1 pb-2 text-xs text-slate-400"></p>
+
+        <div id="chat-suggestions" class="px-3 pb-3 flex flex-wrap gap-1.5"></div>
+
+        <div id="chat-messages" class="p-3 space-y-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40"></div>
+
+        <p class="px-4 py-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-400 leading-snug">
           Le conseiller lit vos données de l'app (profil, pression, glucose, poids, repas, entraînements, médicaments). Il ne remplace pas votre médecin ou votre pharmacien. En cas d'urgence, composez le 911 ; pour un conseil santé, Info-Santé 811.
         </p>
       </div>
@@ -1041,7 +1056,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres &amp; Synchronisation</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.9</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.10</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1302,6 +1317,10 @@
     }
 
     const I18N_ES = {
+      "🏋️ Volume du jour": "🏋️ Volumen del día",
+      "Aucune musculation ce jour-là.": "Sin musculación ese día.",
+      "Le poids du corps compte dans les reps, pas dans le volume.": "El peso corporal cuenta en las reps, no en el volumen.",
+      "Volume = charge × séries × répétitions.": "Volumen = carga × series × repeticiones.",
       "📌 Dernière fois sur": "📌 Última vez en",
       "Liste classique vide": "Lista habitual vacía",
       "Accueil": "Inicio",
@@ -1774,6 +1793,7 @@
     // Règles pour les phrases construites avec des valeurs (ordre : du plus précis au plus général)
     // g(i) = groupe i tel quel ; t(i) = groupe i traduit ; pl(n, sing, plur) = accord
     const I18N_ES_RULES = [
+      [/^([+-]?\d+) % vs (.+)$/, (m) => `${m[1]} % vs ${tr(m[2])}`],
       [/^(\d+) entrées?$/, (m) => `${m[1]} ${pl(m[1], 'entrada', 'entradas')}`],
       [/^(\d+) mesures? \(mmol\/L\)$/, (m) => `${m[1]} ${pl(m[1], 'medición', 'mediciones')} (mmol/L)`],
       [/^(\d+) mesures? depuis (.+)$/, (m) => `${m[1]} ${pl(m[1], 'medición', 'mediciones')} desde ${tr(m[2])}`],
@@ -2108,6 +2128,7 @@
       foodPlannerOpen: false,
       foodPlannerDays: 3,
       workoutType: 'Musculation',
+      volDate: getTodayISO(),
       workoutFilter: 'Tous',
       gymSplit: 'Push',
       gymMachine: 'Développé assis',
@@ -5092,7 +5113,104 @@ ${listStr}`
       return `${mon.getFullYear()}-${String(mon.getMonth() + 1).padStart(2, '0')}-${String(mon.getDate()).padStart(2, '0')}`;
     }
 
+    // --- Volume de musculation par groupe (charge × séries × répétitions) ---
+    const VOL_GROUPS = [
+      { key: 'Push', icon: '🔴', text: 'text-red-600 dark:text-red-400' },
+      { key: 'Pull', icon: '🔵', text: 'text-blue-600 dark:text-blue-400' },
+      { key: 'Leg', icon: '🟢', text: 'text-emerald-600 dark:text-emerald-400' }
+    ];
+
+    function getWorkoutCategory(w) {
+      if (['Push', 'Pull', 'Leg'].includes(w.categorie)) return w.categorie;
+      for (const [k, list] of Object.entries(GYM_MACHINES)) {
+        if (list.some(m => m.name === w.machine)) return k;
+      }
+      return null;
+    }
+
+    function getDayVolume(dateISO) {
+      const res = { total: { vol: 0, sets: 0, reps: 0, bw: false } };
+      VOL_GROUPS.forEach(g => { res[g.key] = { vol: 0, sets: 0, reps: 0, bw: false }; });
+      state.entrainement.forEach(w => {
+        if (w.date !== dateISO || w.type !== 'Musculation') return;
+        const cat = getWorkoutCategory(w);
+        const sets = Number(w.series) || 0;
+        const reps = Number(w.reps) || 0;
+        const load = workoutWeight(w);
+        [cat && res[cat], res.total].filter(Boolean).forEach(r => {
+          r.vol += load * sets * reps;
+          r.sets += sets;
+          r.reps += sets * reps;
+          if (!load && reps) r.bw = true;
+        });
+      });
+      return res;
+    }
+
+    function fmtVol(v) {
+      return Math.round(v).toLocaleString(APP_LOCALE);
+    }
+
+    function renderDayVolume() {
+      const box = document.getElementById('vol-cards');
+      if (!box) return;
+      const today = getTodayISO();
+      if (state.volDate > today) state.volDate = today;
+      document.getElementById('vol-date-label').textContent = formatDateFR(state.volDate);
+      document.getElementById('vol-next-day').disabled = state.volDate >= today;
+
+      const day = getDayVolume(state.volDate);
+      // Comparaison avec le dernier jour précédent où ce groupe a été travaillé
+      const pastDates = [...new Set(state.entrainement
+        .filter(w => w.date < state.volDate && w.type === 'Musculation')
+        .map(w => w.date))].sort().reverse();
+      const prevFor = (key) => {
+        for (const d of pastDates) {
+          const v = getDayVolume(d)[key];
+          if (v.vol > 0) return { date: d, vol: v.vol };
+        }
+        return null;
+      };
+
+      const card = (label, icon, cls, r, key) => {
+        let delta = '';
+        if (r.vol > 0) {
+          const prev = prevFor(key);
+          if (prev) {
+            const pct = Math.round(((r.vol - prev.vol) / prev.vol) * 100);
+            const color = pct >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400';
+            delta = `<div class="text-xs font-semibold ${color} truncate" title="${escapeHTML(formatDateFR(prev.date))} : ${fmtVol(prev.vol)} ${state.unit}">${pct > 0 ? '+' : ''}${pct} % vs ${escapeHTML(formatDateFR(prev.date))}</div>`;
+          }
+        }
+        return `
+          <div class="rounded-xl p-2.5 bg-slate-50 dark:bg-slate-800/60 min-w-0">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">${icon} ${label}</div>
+            <div class="mt-0.5 text-lg font-bold truncate ${r.sets ? cls : 'text-slate-300 dark:text-slate-600'}">${fmtVol(r.vol)} <span class="text-xs font-semibold text-slate-400">${state.unit}</span></div>
+            <div class="text-xs text-slate-400 truncate">${r.sets} ${r.sets > 1 ? 'séries' : 'série'} · ${r.reps} reps</div>
+            ${delta}
+          </div>`;
+      };
+
+      box.innerHTML = VOL_GROUPS.map(g => card(g.key, g.icon, g.text, day[g.key], g.key)).join('') +
+        card('Total', '∑', 'text-slate-900 dark:text-white', day.total, 'total');
+
+      const note = document.getElementById('vol-note');
+      if (!day.total.sets) note.textContent = 'Aucune musculation ce jour-là.';
+      else if (day.total.bw) note.textContent = 'Le poids du corps compte dans les reps, pas dans le volume.';
+      else note.textContent = 'Volume = charge × séries × répétitions.';
+    }
+
+    document.getElementById('vol-prev-day').addEventListener('click', () => {
+      state.volDate = shiftDateISO(state.volDate, -1);
+      renderDayVolume();
+    });
+    document.getElementById('vol-next-day').addEventListener('click', () => {
+      state.volDate = shiftDateISO(state.volDate, 1);
+      renderDayVolume();
+    });
+
     function renderWorkouts() {
+      renderDayVolume();
       const startWeek = getStartOfWeekISO();
       const todayISO = getTodayISO();
       const thisWeek = state.entrainement.filter(w => w.date >= startWeek);
@@ -7101,7 +7219,7 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
             </div>
           </div>`;
       }
-      html += state.chat.map(m => {
+      const bubble = (m) => {
         if (m.role === 'user') {
           return `<div class="flex justify-end"><div data-noi18n class="max-w-[85%] px-3 py-2 rounded-2xl rounded-br-md bg-violet-600 text-white text-sm whitespace-pre-wrap break-words">${escapeHTML(m.text)}</div></div>`;
         }
@@ -7109,12 +7227,22 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
           return `<div class="flex justify-start"><div class="max-w-[90%] px-3 py-2 rounded-2xl rounded-bl-md bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900 text-xs font-medium text-red-700 dark:text-red-300">${escapeHTML(m.text)}</div></div>`;
         }
         return `<div class="flex justify-start"><div data-noi18n class="max-w-[90%] px-3 py-2 rounded-2xl rounded-bl-md bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 space-y-1.5 break-words">${renderChatMarkdown(m.text)}</div></div>`;
-      }).join('');
-      if (state.chatBusy) {
-        html += `<div class="flex justify-start"><div class="px-3 py-2 rounded-2xl rounded-bl-md bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-sm text-slate-400 animate-pulse">Analyse de vos données…</div></div>`;
-      }
+      };
+      // Regroupe chaque question avec sa réponse, puis affiche le dernier échange en premier
+      const exchanges = [];
+      state.chat.forEach(m => {
+        if (m.role === 'user' || !exchanges.length) exchanges.push([]);
+        exchanges[exchanges.length - 1].push(m);
+      });
+      const busyHtml = `<div class="flex justify-start"><div class="px-3 py-2 rounded-2xl rounded-bl-md bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-sm text-slate-400 animate-pulse">Analyse de vos données…</div></div>`;
+      html = exchanges.map((ex, i) => {
+        const isLatest = i === exchanges.length - 1;
+        return `<div class="space-y-2 ${isLatest ? '' : 'pt-4 border-t border-dashed border-slate-200 dark:border-slate-700'}">
+          ${ex.map(bubble).join('')}
+          ${isLatest && state.chatBusy ? busyHtml : ''}
+        </div>`;
+      }).reverse().join('') + html;
       chatMessagesEl.innerHTML = html;
-      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
       chatSendBtn.disabled = state.chatBusy;
       renderChatSuggestions();
     }
