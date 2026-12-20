@@ -4321,3 +4321,1336 @@ ${listStr}`
         btn.addEventListener('click', () => deleteRow('Entrainement', 'entrainement', btn.dataset.delWorkout));
       });
     }
+// ==========================================
+    // 8A. ONGLET SANTÉ (MÉD., SUPP. & CONSTANTES)
+    // ==========================================
+    function updateSanteDateUI() {
+      document.getElementById('sante-today-btn').textContent = formatDateFR(state.santeDate);
+    }
+
+    function refreshConstantesDateTimeDefault() {
+      const dEl = document.getElementById('input-const-date');
+      const hEl = document.getElementById('input-const-heure');
+      if (dEl) dEl.value = getTodayISO();
+      if (hEl) hEl.value = getCurrentTimeInputValue();
+    }
+
+    function updateSanteCatUI() {
+      const isMed = state.santeCat === 'medicament';
+      const isSupp = state.santeCat === 'supplement';
+      const isConst = state.santeCat === 'constantes';
+
+      document.querySelectorAll('.sante-cat-btn').forEach(btn => {
+        if (btn.dataset.santeCat === state.santeCat) {
+          if (isMed) {
+            btn.className = 'sante-cat-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm';
+          } else if (isSupp) {
+            btn.className = 'sante-cat-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm';
+          } else {
+            btn.className = 'sante-cat-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 shadow-sm';
+          }
+        } else {
+          btn.className = 'sante-cat-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200';
+        }
+      });
+
+      const dateNav = document.getElementById('sante-date-nav');
+      const medSuppBox = document.getElementById('sante-medsupp-container');
+      const constBox = document.getElementById('sante-constantes-container');
+
+      if (dateNav) dateNav.classList.toggle('hidden', isConst);
+      if (medSuppBox) medSuppBox.classList.toggle('hidden', isConst);
+      if (constBox) constBox.classList.toggle('hidden', !isConst);
+
+      if (isConst) {
+        refreshConstantesDateTimeDefault();
+        return;
+      }
+
+      document.getElementById('sante-routine-heading').textContent = isMed
+        ? '💊 Mes médicaments classiques'
+        : '🌿 Mes suppléments classiques';
+      document.getElementById('sante-live-heading').textContent = isMed
+        ? 'Prise rapide : Médicament (live)'
+        : 'Prise rapide : Supplément (live)';
+      document.getElementById('sante-log-heading').textContent = isMed
+        ? 'Médicaments pris ce jour'
+        : 'Suppléments pris ce jour';
+
+      document.getElementById('input-routine-name').placeholder = isMed
+        ? 'Nom (ex: Traitement quotidien...)'
+        : 'Nom (ex: Magnésium, Vitamine D, Oméga-3...)';
+      document.getElementById('input-sante-live-name').placeholder = isMed
+        ? 'Médicament (ex: Prise ponctuelle...)'
+        : 'Supplément (ex: Magnésium, Créatine...)';
+
+      const submitBtn = document.getElementById('btn-sante-live-submit');
+      submitBtn.className = isMed
+        ? 'px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-semibold text-sm shadow-sm transition-all shrink-0'
+        : 'px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-semibold text-sm shadow-sm transition-all shrink-0';
+    }
+
+    document.querySelectorAll('.sante-cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.santeCat = btn.dataset.santeCat;
+        updateSanteCatUI();
+        renderSante();
+      });
+    });
+
+    document.getElementById('sante-prev-day').addEventListener('click', () => {
+      state.santeDate = shiftDateISO(state.santeDate, -1);
+      updateSanteDateUI();
+      renderSante();
+    });
+
+    document.getElementById('sante-next-day').addEventListener('click', () => {
+      state.santeDate = shiftDateISO(state.santeDate, 1);
+      updateSanteDateUI();
+      renderSante();
+    });
+
+    document.getElementById('sante-today-btn').addEventListener('click', () => {
+      state.santeDate = getTodayISO();
+      updateSanteDateUI();
+      renderSante();
+    });
+
+    const routineFormEl = document.getElementById('form-sante-routine');
+    const toggleRoutineBtn = document.getElementById('btn-toggle-routine-form');
+
+    toggleRoutineBtn.addEventListener('click', () => {
+      const hidden = routineFormEl.classList.toggle('hidden');
+      toggleRoutineBtn.textContent = hidden ? '+ Ajouter à la liste' : 'Fermer';
+      if (!hidden) document.getElementById('input-routine-name').focus();
+    });
+
+    routineFormEl.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameEl = document.getElementById('input-routine-name');
+      const doseEl = document.getElementById('input-routine-dose');
+      const momentEl = document.getElementById('input-routine-moment');
+      const nom = nameEl.value.trim();
+      if (!nom) return;
+
+      const row = {
+        id: generateId(),
+        categorie: state.santeCat === 'supplement' ? 'supplement' : 'medicament',
+        nom,
+        dose: doseEl.value.trim(),
+        moment: momentEl.value || 'Matin'
+      };
+
+      state.santeRoutine.push(row);
+      saveLocalData();
+      renderSante();
+
+      nameEl.value = '';
+      doseEl.value = '';
+      routineFormEl.classList.add('hidden');
+      toggleRoutineBtn.textContent = '+ Ajouter à la liste';
+      showToast('Ajouté à votre liste classique !');
+      pushToSheets({ action: 'add', sheet: 'SanteRoutine', row });
+    });
+
+    document.getElementById('form-sante-live').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameEl = document.getElementById('input-sante-live-name');
+      const doseEl = document.getElementById('input-sante-live-dose');
+      const noteEl = document.getElementById('input-sante-live-note');
+      const saveRoutineEl = document.getElementById('input-sante-live-save-routine');
+
+      const nom = nameEl.value.trim();
+      if (!nom) return;
+
+      const cat = state.santeCat === 'supplement' ? 'supplement' : 'medicament';
+      const row = {
+        id: generateId(),
+        date: state.santeDate,
+        heure: getCurrentTimeHHMM(),
+        categorie: cat,
+        nom,
+        dose: doseEl.value.trim(),
+        note: noteEl.value.trim()
+      };
+
+      state.santePrises.push(row);
+      pushToSheets({ action: 'add', sheet: 'SantePrises', row });
+
+      if (saveRoutineEl.checked) {
+        const exists = state.santeRoutine.some(r => r.categorie === cat && r.nom.toLowerCase() === nom.toLowerCase());
+        if (!exists) {
+          const routineRow = {
+            id: generateId(),
+            categorie: cat,
+            nom,
+            dose: row.dose,
+            moment: 'Matin'
+          };
+          state.santeRoutine.push(routineRow);
+          pushToSheets({ action: 'add', sheet: 'SanteRoutine', row: routineRow });
+        }
+        saveRoutineEl.checked = false;
+      }
+
+      saveLocalData();
+      renderSante();
+
+      nameEl.value = '';
+      doseEl.value = '';
+      noteEl.value = '';
+      nameEl.focus();
+      showToast(cat === 'medicament' ? 'Médicament enregistré !' : 'Supplément enregistré !');
+    });
+
+    function toggleRoutineItemTaken(routineId) {
+      const routineItem = state.santeRoutine.find(r => r.id === routineId);
+      if (!routineItem) return;
+
+      const existing = state.santePrises.find(p =>
+        p.date === state.santeDate &&
+        p.categorie === routineItem.categorie &&
+        p.nom.toLowerCase() === routineItem.nom.toLowerCase()
+      );
+
+      if (existing) {
+        deleteRow('SantePrises', 'santePrises', existing.id);
+      } else {
+        const row = {
+          id: generateId(),
+          date: state.santeDate,
+          heure: getCurrentTimeHHMM(),
+          categorie: routineItem.categorie,
+          nom: routineItem.nom,
+          dose: routineItem.dose || '',
+          note: routineItem.moment ? `Classique · ${routineItem.moment}` : 'Classique'
+        };
+        state.santePrises.push(row);
+        saveLocalData();
+        renderSante();
+        showToast(`${routineItem.nom} marqué pris !`);
+        pushToSheets({ action: 'add', sheet: 'SantePrises', row });
+      }
+    }
+
+    document.getElementById('btn-sante-take-all').addEventListener('click', () => {
+      const cat = state.santeCat === 'supplement' ? 'supplement' : 'medicament';
+      const catRoutine = state.santeRoutine.filter(r => r.categorie === cat && r.moment !== 'Au besoin');
+      let addedCount = 0;
+
+      catRoutine.forEach(r => {
+        const already = state.santePrises.some(p =>
+          p.date === state.santeDate &&
+          p.categorie === r.categorie &&
+          p.nom.toLowerCase() === r.nom.toLowerCase()
+        );
+        if (!already) {
+          const row = {
+            id: generateId(),
+            date: state.santeDate,
+            heure: getCurrentTimeHHMM(),
+            categorie: r.categorie,
+            nom: r.nom,
+            dose: r.dose || '',
+            note: r.moment ? `Classique · ${r.moment}` : 'Classique'
+          };
+          state.santePrises.push(row);
+          pushToSheets({ action: 'add', sheet: 'SantePrises', row });
+          addedCount++;
+        }
+      });
+
+      if (addedCount > 0) {
+        saveLocalData();
+        renderSante();
+        showToast(`${addedCount} prise${addedCount > 1 ? 's' : ''} enregistrée${addedCount > 1 ? 's' : ''} !`);
+      } else {
+        showToast('Tout est déjà pris pour cette journée !');
+      }
+    });
+
+    // --- Formulaire & Rendu Constantes (Pression & Glucose) ---
+    document.getElementById('form-constantes').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const dateEl = document.getElementById('input-const-date');
+      const heureEl = document.getElementById('input-const-heure');
+      const sysEl = document.getElementById('input-const-sys');
+      const diaEl = document.getElementById('input-const-dia');
+      const poulsEl = document.getElementById('input-const-pouls');
+      const glucEl = document.getElementById('input-const-glucose');
+      const ctxEl = document.getElementById('input-const-contexte');
+      const noteEl = document.getElementById('input-const-note');
+
+      const systolique = Math.round(Number(sysEl.value) || 0);
+      const diastolique = Math.round(Number(diaEl.value) || 0);
+      const pouls = Math.round(Number(poulsEl.value) || 0);
+      const glucose = Number(parseFloat(glucEl.value) || 0);
+
+      if (!systolique && !diastolique && !pouls && !glucose) {
+        showToast('Entrez au moins une valeur (pression ou glucose).');
+        return;
+      }
+
+      const row = {
+        id: generateId(),
+        date: normalizeDate(dateEl.value || getTodayISO()),
+        heure: heureEl.value ? normalizeTime(heureEl.value) : getCurrentTimeHHMM(),
+        systolique,
+        diastolique,
+        pouls,
+        glucose: glucose ? Number(glucose.toFixed(1)) : 0,
+        contexte: glucose ? (ctxEl.value || 'À jeun') : '',
+        note: noteEl.value.trim()
+      };
+
+      state.constantes.push(row);
+      saveLocalData();
+      renderConstantes();
+
+      sysEl.value = '';
+      diaEl.value = '';
+      poulsEl.value = '';
+      glucEl.value = '';
+      noteEl.value = '';
+      refreshConstantesDateTimeDefault();
+      showToast('Constante enregistrée !');
+      pushToSheets({ action: 'add', sheet: 'Constantes', row });
+    });
+
+    function renderConstantes() {
+      const sorted = [...state.constantes].sort((a, b) =>
+        b.date.localeCompare(a.date) ||
+        (b.heure || '').localeCompare(a.heure || '') ||
+        b.id.localeCompare(a.id)
+      );
+
+      const todayCount = state.constantes.filter(c => c.date === getTodayISO()).length;
+      const badgeEl = document.getElementById('badge-sante-const');
+      if (badgeEl) badgeEl.textContent = todayCount;
+
+      const latestBP = sorted.find(c => Number(c.systolique) > 0 && Number(c.diastolique) > 0);
+      const bpEl = document.getElementById('stat-const-bp');
+      const bpSubEl = document.getElementById('stat-const-bp-sub');
+      if (latestBP) {
+        bpEl.textContent = `${latestBP.systolique}/${latestBP.diastolique}`;
+        bpSubEl.textContent = `${latestBP.pouls ? `${latestBP.pouls} bpm · ` : ''}${formatDateFR(latestBP.date)}`;
+      } else {
+        bpEl.textContent = '--';
+        bpSubEl.textContent = '--';
+      }
+
+      const latestGluc = sorted.find(c => Number(c.glucose) > 0);
+      const glucEl = document.getElementById('stat-const-glucose');
+      const glucSubEl = document.getElementById('stat-const-glucose-sub');
+      if (latestGluc) {
+        glucEl.textContent = `${Number(latestGluc.glucose).toFixed(1)}`;
+        glucSubEl.textContent = `${latestGluc.contexte || 'mmol/L'} · ${formatDateFR(latestGluc.date)}`;
+      } else {
+        glucEl.textContent = '--';
+        glucSubEl.textContent = '--';
+      }
+
+      const cutoff7 = shiftDateISO(getTodayISO(), -6);
+      const gluc7 = sorted.filter(c => c.date >= cutoff7 && Number(c.glucose) > 0);
+      const avgEl = document.getElementById('stat-const-glucose-avg');
+      const avgSubEl = document.getElementById('stat-const-glucose-avg-sub');
+      if (gluc7.length) {
+        const avg = gluc7.reduce((s, c) => s + Number(c.glucose), 0) / gluc7.length;
+        avgEl.textContent = `${avg.toFixed(1)}`;
+        avgSubEl.textContent = `${gluc7.length} mesure${gluc7.length > 1 ? 's' : ''} (mmol/L)`;
+      } else {
+        avgEl.textContent = '--';
+        avgSubEl.textContent = '0 mesure';
+      }
+
+      const countEl = document.getElementById('constantes-count');
+      if (countEl) countEl.textContent = `${sorted.length} mesure${sorted.length > 1 ? 's' : ''}`;
+
+      const listEl = document.getElementById('constantes-list');
+      if (!listEl) return;
+      if (!sorted.length) {
+        listEl.innerHTML = `<li class="p-6 text-center text-sm text-slate-400">Aucune constante enregistrée.</li>`;
+        return;
+      }
+
+      listEl.innerHTML = sorted.map(item => {
+        const cleanTime = normalizeTime(item.heure);
+        const hasBP = Number(item.systolique) > 0 || Number(item.diastolique) > 0;
+        const hasGluc = Number(item.glucose) > 0;
+        return `
+          <li class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${hasBP ? `<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300">❤️ ${item.systolique || '--'}/${item.diastolique || '--'} mmHg</span>` : ''}
+                ${Number(item.pouls) > 0 ? `<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">💓 ${item.pouls} bpm</span>` : ''}
+                ${hasGluc ? `<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300">🩸 ${Number(item.glucose).toFixed(1)} mmol/L</span>` : ''}
+                ${hasGluc && item.contexte ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">${escapeHTML(item.contexte)}</span>` : ''}
+              </div>
+              <div class="flex items-center gap-2 mt-1 text-xs text-slate-400">
+                <span>${formatDateFR(item.date)}</span>
+                ${cleanTime ? `<span>🕒 ${escapeHTML(cleanTime)}</span>` : ''}
+              </div>
+              ${item.note ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 break-words">${escapeHTML(item.note)}</p>` : ''}
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button data-edit-const="${item.id}" type="button" class="p-2 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors" aria-label="Modifier" title="Modifier">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                </svg>
+              </button>
+              <button data-del-const="${item.id}" type="button" class="p-2 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors" aria-label="Supprimer" title="Supprimer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+            </div>
+          </li>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-edit-const]').forEach(btn => {
+        btn.addEventListener('click', () => openEditModal('constantes', btn.dataset.editConst));
+      });
+      listEl.querySelectorAll('[data-del-const]').forEach(btn => {
+        btn.addEventListener('click', () => deleteRow('Constantes', 'constantes', btn.dataset.delConst));
+      });
+    }
+
+    function renderSante() {
+      const dayAllPrises = state.santePrises.filter(p => p.date === state.santeDate);
+      const medCount = dayAllPrises.filter(p => p.categorie === 'medicament').length;
+      const suppCount = dayAllPrises.filter(p => p.categorie === 'supplement').length;
+
+      document.getElementById('badge-sante-med').textContent = medCount;
+      document.getElementById('badge-sante-supp').textContent = suppCount;
+
+      renderConstantes();
+
+      if (state.santeCat === 'constantes') return;
+
+      const momentOrder = { Matin: 1, Midi: 2, Souper: 3, Soir: 4, 'Au besoin': 5 };
+      const catRoutine = state.santeRoutine
+        .filter(r => r.categorie === state.santeCat)
+        .sort((a, b) => (momentOrder[a.moment] || 9) - (momentOrder[b.moment] || 9));
+
+      const catPrises = dayAllPrises.filter(p => p.categorie === state.santeCat);
+
+      const hasUntakenRegular = catRoutine.some(r =>
+        r.moment !== 'Au besoin' &&
+        !catPrises.some(p => p.nom.toLowerCase() === r.nom.toLowerCase())
+      );
+      document.getElementById('btn-sante-take-all').classList.toggle('hidden', !hasUntakenRegular);
+
+      const routineListEl = document.getElementById('sante-routine-list');
+      if (catRoutine.length === 0) {
+        routineListEl.innerHTML = `<li class="p-5 text-center text-xs text-slate-400">Aucun élément dans votre liste classique. Cliquez sur <strong>+ Ajouter à la liste</strong> pour préparer vos prises habituelles.</li>`;
+      } else {
+        routineListEl.innerHTML = catRoutine.map(item => {
+          const takenObj = catPrises.find(p => p.nom.toLowerCase() === item.nom.toLowerCase());
+          const isTaken = Boolean(takenObj);
+          const takenTime = isTaken ? normalizeTime(takenObj.heure) : '';
+          return `
+            <li class="px-4 py-3 flex items-center justify-between gap-2 ${isTaken ? 'bg-emerald-50/50 dark:bg-emerald-950/20' : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'} transition-colors">
+              <button type="button" data-toggle-routine="${item.id}" class="flex items-center gap-3 flex-1 min-w-0 text-left">
+                <span class="w-6 h-6 rounded-lg flex items-center justify-center border-2 transition-all shrink-0 ${isTaken ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 dark:border-slate-600 text-transparent'}">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                  </svg>
+                </span>
+                <div class="min-w-0">
+                  <div class="text-sm font-semibold ${isTaken ? 'text-emerald-800 dark:text-emerald-300' : 'text-slate-900 dark:text-white'} flex items-center gap-1.5 flex-wrap">
+                    <span class="truncate">${escapeHTML(item.nom)}</span>
+                    ${item.dose ? `<span class="text-xs font-medium text-slate-500 dark:text-slate-400">(${escapeHTML(item.dose)})</span>` : ''}
+                  </div>
+                  <div class="flex items-center gap-2 mt-0.5 text-[11px] text-slate-400">
+                    <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">${escapeHTML(item.moment || 'Matin')}</span>
+                    ${takenTime ? `<span class="text-emerald-600 dark:text-emerald-400 font-semibold">✓ Pris à ${escapeHTML(takenTime)}</span>` : ''}
+                  </div>
+                </div>
+              </button>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-edit-routine="${item.id}" class="p-2 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors" aria-label="Modifier" title="Modifier">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                  </svg>
+                </button>
+                <button type="button" data-del-routine="${item.id}" class="p-2 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors" aria-label="Retirer de la liste classique" title="Retirer de la liste classique">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  </svg>
+                </button>
+              </div>
+            </li>
+          `;
+        }).join('');
+
+        routineListEl.querySelectorAll('[data-toggle-routine]').forEach(btn => {
+          btn.addEventListener('click', () => toggleRoutineItemTaken(btn.dataset.toggleRoutine));
+        });
+        routineListEl.querySelectorAll('[data-edit-routine]').forEach(btn => {
+          btn.addEventListener('click', () => openEditModal('santeRoutine', btn.dataset.editRoutine));
+        });
+        routineListEl.querySelectorAll('[data-del-routine]').forEach(btn => {
+          btn.addEventListener('click', () => deleteRow('SanteRoutine', 'santeRoutine', btn.dataset.delRoutine));
+        });
+      }
+
+      document.getElementById('sante-log-count').textContent = `${catPrises.length} prise${catPrises.length > 1 ? 's' : ''}`;
+      const logListEl = document.getElementById('sante-log-list');
+      if (catPrises.length === 0) {
+        logListEl.innerHTML = `<li class="p-6 text-center text-sm text-slate-400">Aucune prise enregistrée pour cette journée.</li>`;
+        return;
+      }
+
+      logListEl.innerHTML = [...catPrises].reverse().map(item => {
+        const cleanTime = normalizeTime(item.heure);
+        return `
+          <li class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-bold text-slate-900 dark:text-white">${item.categorie === 'medicament' ? '💊' : '🌿'} ${escapeHTML(item.nom)}</span>
+                ${item.dose ? `<span class="px-2 py-0.5 rounded-md text-xs font-semibold ${item.categorie === 'medicament' ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300' : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'}">${escapeHTML(item.dose)}</span>` : ''}
+                ${cleanTime ? `<span class="text-xs font-medium text-slate-400">🕒 ${escapeHTML(cleanTime)}</span>` : ''}
+              </div>
+              ${item.note ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 break-words">${escapeHTML(item.note)}</p>` : ''}
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button data-edit-prise="${item.id}" type="button" class="p-2 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors" aria-label="Modifier" title="Modifier">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                </svg>
+              </button>
+              <button data-del-prise="${item.id}" type="button" class="p-2 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors" aria-label="Supprimer" title="Supprimer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+            </div>
+          </li>
+        `;
+      }).join('');
+
+      logListEl.querySelectorAll('[data-edit-prise]').forEach(btn => {
+        btn.addEventListener('click', () => openEditModal('santePrises', btn.dataset.editPrise));
+      });
+      logListEl.querySelectorAll('[data-del-prise]').forEach(btn => {
+        btn.addEventListener('click', () => deleteRow('SantePrises', 'santePrises', btn.dataset.delPrise));
+      });
+    }
+
+    // ==========================================
+    // 8B. ONGLET TO-DO + RACCOURCIS RÉCRÉATION (#13)
+    // ==========================================
+    function updateTodoPrioUI() {
+      document.querySelectorAll('.todo-prio-btn').forEach(btn => {
+        if (btn.dataset.prio === state.todoPrio) {
+          btn.className = 'todo-prio-btn px-3 py-1.5 rounded-lg transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm';
+        } else {
+          btn.className = 'todo-prio-btn px-3 py-1.5 rounded-lg transition-all text-slate-500 dark:text-slate-400';
+        }
+      });
+    }
+
+    document.querySelectorAll('.todo-prio-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.todoPrio = btn.dataset.prio;
+        updateTodoPrioUI();
+      });
+    });
+
+    function updateTodoFilterUI() {
+      document.querySelectorAll('.todo-filter-btn').forEach(btn => {
+        if (btn.dataset.todoFilter === state.todoFilter) {
+          btn.className = 'todo-filter-btn px-2.5 py-1 rounded-md transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm';
+        } else {
+          btn.className = 'todo-filter-btn px-2.5 py-1 rounded-md transition-all text-slate-500 dark:text-slate-400';
+        }
+      });
+    }
+
+    document.querySelectorAll('.todo-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.todoFilter = btn.dataset.todoFilter;
+        updateTodoFilterUI();
+        renderTodos();
+      });
+    });
+
+    document.getElementById('form-todo').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const titleInput = document.getElementById('input-todo-title');
+      const dueInput = document.getElementById('input-todo-due');
+      const titre = titleInput.value.trim();
+      if (!titre) return;
+
+      const row = {
+        id: generateId(),
+        titre,
+        priorite: state.todoPrio,
+        echeance: dueInput.value || '',
+        fait: false
+      };
+
+      state.todo.unshift(row);
+      saveLocalData();
+      renderTodos();
+
+      titleInput.value = '';
+      dueInput.value = '';
+      titleInput.focus();
+      showToast('Tâche ajoutée !');
+      pushToSheets({ action: 'add', sheet: 'Todo', row });
+    });
+
+    function toggleTodo(id) {
+      const item = state.todo.find(t => t.id === id);
+      if (!item) return;
+      item.fait = !item.fait;
+      saveLocalData();
+      renderTodos();
+      pushToSheets({ action: 'update', sheet: 'Todo', row: item });
+    }
+
+    function renderTodoRecentDoneChips() {
+      const bar = document.getElementById('todo-recent-done-bar');
+      const chips = document.getElementById('todo-recent-done-chips');
+      if (!bar || !chips) return;
+
+      const activeTitles = new Set(state.todo.filter(t => !t.fait).map(t => t.titre.trim().toLowerCase()));
+      const seen = new Set();
+      const doneUnique = [];
+
+      state.todo.filter(t => t.fait && t.titre).forEach(t => {
+        const key = t.titre.trim().toLowerCase();
+        if (!activeTitles.has(key) && !seen.has(key)) {
+          seen.add(key);
+          doneUnique.push(t);
+        }
+      });
+
+      const list = doneUnique.slice(0, 6);
+      if (!list.length) {
+        bar.classList.add('hidden');
+        chips.innerHTML = '';
+        return;
+      }
+
+      bar.classList.remove('hidden');
+      chips.innerHTML = list.map((t, idx) => `
+        <button type="button" data-recreate-todo="${idx}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-blue-50 dark:bg-slate-800 dark:hover:bg-blue-950/50 text-slate-700 dark:text-slate-200 hover:text-blue-700 dark:hover:text-blue-300 active:scale-95 transition-all">
+          <span>+</span>
+          <span class="max-w-[160px] truncate">${escapeHTML(t.titre)}</span>
+        </button>
+      `).join('');
+
+      chips.querySelectorAll('[data-recreate-todo]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const picked = list[Number(btn.dataset.recreateTodo)];
+          if (!picked) return;
+          const row = {
+            id: generateId(),
+            titre: picked.titre,
+            priorite: picked.priorite || 'normale',
+            echeance: '',
+            fait: false
+          };
+          state.todo.unshift(row);
+          saveLocalData();
+          renderTodos();
+          showToast(`Tâche recréée : ${picked.titre}`);
+          pushToSheets({ action: 'add', sheet: 'Todo', row });
+        });
+      });
+    }
+
+    function renderTodos() {
+      const remaining = state.todo.filter(t => !t.fait).length;
+      document.getElementById('todo-remaining-count').textContent = `${remaining} restante${remaining > 1 ? 's' : ''}`;
+      document.getElementById('todo-total-count').textContent = `${state.todo.length} tâche${state.todo.length > 1 ? 's' : ''}`;
+
+      ['badge-todo-desktop', 'badge-todo-mobile'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (remaining > 0) {
+          el.textContent = remaining;
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+
+      renderTodoRecentDoneChips();
+
+      let filtered = [...state.todo];
+      if (state.todoFilter === 'todo') filtered = filtered.filter(t => !t.fait);
+      else if (state.todoFilter === 'done') filtered = filtered.filter(t => t.fait);
+
+      filtered.sort((a, b) => {
+        if (a.fait !== b.fait) return a.fait ? 1 : -1;
+        if (a.priorite !== b.priorite) return a.priorite === 'haute' ? -1 : 1;
+        return 0;
+      });
+
+      const list = document.getElementById('todo-list');
+      if (filtered.length === 0) {
+        list.innerHTML = `<li class="p-6 text-center text-sm text-slate-400">Aucune tâche dans cette vue.</li>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(item => `
+        <li class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+          <label class="flex items-start gap-3 flex-1 min-w-0 cursor-pointer">
+            <input type="checkbox" data-toggle-todo="${item.id}" ${item.fait ? 'checked' : ''} class="mt-0.5 w-5 h-5 rounded-md border-slate-300 dark:border-slate-600 text-blue-600 focus:ring-blue-500 cursor-pointer shrink-0" />
+            <div class="min-w-0">
+              <div class="text-sm font-semibold ${item.fait ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'} break-words">
+                ${escapeHTML(item.titre)}
+              </div>
+              <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+                ${item.priorite === 'haute' ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 dark:bg-red-950/70 text-red-700 dark:text-red-300">🔥 Haute</span>` : ''}
+                ${item.echeance ? `<span class="text-xs text-slate-400">📅 ${formatDateFR(item.echeance)}</span>` : ''}
+              </div>
+            </div>
+          </label>
+          <div class="flex items-center gap-1 shrink-0">
+            <button data-edit-todo="${item.id}" type="button" class="p-2 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors" aria-label="Modifier" title="Modifier">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+              </svg>
+            </button>
+            <button data-del-todo="${item.id}" type="button" class="p-2 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors" aria-label="Supprimer" title="Supprimer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+              </svg>
+            </button>
+          </div>
+        </li>
+      `).join('');
+
+      list.querySelectorAll('[data-toggle-todo]').forEach(cb => {
+        cb.addEventListener('change', () => toggleTodo(cb.dataset.toggleTodo));
+      });
+      list.querySelectorAll('[data-edit-todo]').forEach(btn => {
+        btn.addEventListener('click', () => openEditModal('todo', btn.dataset.editTodo));
+      });
+      list.querySelectorAll('[data-del-todo]').forEach(btn => {
+        btn.addEventListener('click', () => deleteRow('Todo', 'todo', btn.dataset.delTodo));
+      });
+    }
+
+    // ==========================================
+    // 8C. MODULE SAISIE INTELLIGENTE ENRICHIE (#12)
+    // ==========================================
+    const aiInputEl = document.getElementById('input-ai-text');
+    const aiMicBtn = document.getElementById('btn-ai-mic');
+    const aiAnalyzeBtn = document.getElementById('btn-ai-analyze');
+    const aiErrorBox = document.getElementById('ai-error-box');
+    const aiPreviewBox = document.getElementById('ai-preview-box');
+    const aiPreviewList = document.getElementById('ai-preview-list');
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'fr-CA';
+      recognition.interimResults = false;
+      let isListening = false;
+
+      aiMicBtn.addEventListener('click', () => {
+        if (isListening) {
+          recognition.stop();
+        } else {
+          try { recognition.start(); } catch (e) {}
+        }
+      });
+
+      recognition.onstart = () => {
+        isListening = true;
+        aiMicBtn.classList.add('text-red-600', 'bg-red-50', 'dark:bg-red-950/60', 'animate-pulse');
+        showToast('Écoute en cours (fr-CA)...');
+      };
+      recognition.onend = () => {
+        isListening = false;
+        aiMicBtn.classList.remove('text-red-600', 'bg-red-50', 'dark:bg-red-950/60', 'animate-pulse');
+      };
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        aiInputEl.value = aiInputEl.value ? `${aiInputEl.value} ${transcript}` : transcript;
+        aiInputEl.focus();
+      };
+      recognition.onerror = () => {
+        isListening = false;
+        aiMicBtn.classList.remove('text-red-600', 'bg-red-50', 'dark:bg-red-950/60', 'animate-pulse');
+      };
+    } else {
+      aiMicBtn.classList.add('hidden');
+    }
+
+    function setAiLoading(loading) {
+      aiAnalyzeBtn.disabled = loading;
+      document.getElementById('ai-btn-label').textContent = loading ? 'Analyse...' : 'Analyser';
+      document.getElementById('ai-btn-spinner').classList.toggle('hidden', !loading);
+    }
+
+    function showAiError(msg) {
+      aiErrorBox.textContent = msg;
+      aiErrorBox.classList.remove('hidden');
+    }
+
+    async function fetchGeminiWithBackoff(payload, timeoutMs = 20000) {
+      const apiKey = getGeminiKey();
+      if (!apiKey) {
+        const err = new Error('Clé API Gemini manquante');
+        err.apiMessage = 'Ajoutez votre clé API Gemini dans Paramètres (⚙️)';
+        throw err;
+      }
+
+      const models = [
+        'gemini-3.5-flash-lite',
+        'gemini-3.6-flash',
+        'gemini-3.8-flash',
+        'gemini-3.1-flash-lite'
+      ];
+
+      let lastErr = null;
+      for (const modelName of models) {
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+
+        const delays = [800];
+        for (let attempt = 0; attempt <= delays.length; attempt++) {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+          try {
+            const res = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload),
+              signal: controller.signal
+            });
+            clearTimeout(timeoutId);
+
+            if (res.ok) return await res.json();
+
+            let errMsg = `HTTP ${res.status}`;
+            try {
+              const errBody = await res.json();
+              if (errBody?.error?.message) errMsg = `${res.status}: ${errBody.error.message}`;
+            } catch (_) {}
+
+            const err = new Error(errMsg);
+            err.status = res.status;
+            err.apiMessage = errMsg;
+            lastErr = err;
+
+            if (res.status === 404 || res.status === 400) break;
+            if (res.status === 401 || res.status === 403) throw err;
+
+            if (attempt < delays.length) await new Promise(r => setTimeout(r, delays[attempt]));
+          } catch (err) {
+            clearTimeout(timeoutId);
+            if (err.status === 401 || err.status === 403) throw err;
+            lastErr = err.name === 'AbortError'
+              ? Object.assign(new Error('Délai dépassé'), { apiMessage: 'Délai dépassé (serveur lent)' })
+              : err;
+            if (attempt < delays.length) await new Promise(r => setTimeout(r, delays[attempt]));
+          }
+        }
+      }
+
+      throw lastErr || new Error('Impossible de contacter Gemini');
+    }
+
+    function renderAiPreview() {
+      if (!state.aiPendingItems.length) {
+        aiPreviewBox.classList.add('hidden');
+        aiPreviewList.innerHTML = '';
+        return;
+      }
+
+      aiPreviewBox.classList.remove('hidden');
+      aiPreviewList.innerHTML = state.aiPendingItems.map((item, idx) => {
+        let badge = '';
+        let summary = '';
+        if (item.kind === 'poids') {
+          badge = '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">⚖️ Poids</span>';
+          summary = `<strong>${item.valeur} ${escapeHTML(item.unite)}</strong>${item.note ? ` · ${escapeHTML(item.note)}` : ''}`;
+        } else if (item.kind === 'nourriture') {
+          badge = item.statut === 'prevu'
+            ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">📋 Prévu</span>'
+            : '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">🍽️ Repas</span>';
+          summary = `<strong>${escapeHTML(item.aliment)}</strong> (${item.glucides}g G · ${item.proteines}g P · ${item.calories} kcal)`;
+        } else if (item.kind === 'entrainement') {
+          badge = '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300">⚡ Gym</span>';
+          const parts = [item.machine ? `${item.categorie ? item.categorie + ' · ' : ''}${escapeHTML(item.machine)}` : escapeHTML(item.type)];
+          if (item.poids) parts.push(`${item.poids} ${state.unit}`);
+          if (item.series || item.reps) parts.push(`${item.series || 1} × ${item.reps || '?'} reps`);
+          if (item.duree) parts.push(`${item.duree} min`);
+          if (item.pas) parts.push(`${item.pas} pas`);
+          if (item.note) parts.push(escapeHTML(item.note));
+          summary = `<strong>${parts.join(' · ')}</strong>`;
+        } else if (item.kind === 'sante') {
+          const isMed = item.categorie === 'medicament';
+          badge = isMed
+            ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">💊 Méd.</span>'
+            : '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">🌿 Supp.</span>';
+          summary = `<strong>${escapeHTML(item.nom)}</strong>${item.dose ? ` (${escapeHTML(item.dose)})` : ''}`;
+        } else if (item.kind === 'constantes') {
+          badge = '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300">🩺 Const.</span>';
+          const parts = [];
+          if (item.systolique || item.diastolique) parts.push(`${item.systolique || '--'}/${item.diastolique || '--'} mmHg`);
+          if (item.pouls) parts.push(`${item.pouls} bpm`);
+          if (item.glucose) parts.push(`${item.glucose} mmol/L (${escapeHTML(item.contexte || 'À jeun')})`);
+          if (item.note) parts.push(escapeHTML(item.note));
+          summary = `<strong>${parts.join(' · ')}</strong>`;
+        } else if (item.kind === 'todo') {
+          badge = '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300">✅ To-Do</span>';
+          summary = `<strong>${escapeHTML(item.titre)}</strong>${item.priorite === 'haute' ? ' 🔥' : ''}`;
+        }
+
+        return `
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 cursor-pointer">
+            <input type="checkbox" data-ai-idx="${idx}" ${item.checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0" />
+            <div class="min-w-0 text-xs text-slate-700 dark:text-slate-200 flex items-center gap-1.5 flex-wrap">
+              ${badge}
+              <span>${summary}</span>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      aiPreviewList.querySelectorAll('[data-ai-idx]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const i = Number(cb.dataset.aiIdx);
+          if (state.aiPendingItems[i]) state.aiPendingItems[i].checked = cb.checked;
+        });
+      });
+    }
+
+    document.getElementById('btn-ai-cancel').addEventListener('click', () => {
+      state.aiPendingItems = [];
+      renderAiPreview();
+      aiErrorBox.classList.add('hidden');
+    });
+
+    document.getElementById('form-ai-input').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = aiInputEl.value.trim();
+      if (!text) return;
+
+      aiErrorBox.classList.add('hidden');
+      state.aiPendingItems = [];
+      renderAiPreview();
+      setAiLoading(true);
+
+      const today = getTodayISO();
+      const machineCatalog = Object.entries(GYM_MACHINES)
+        .map(([split, arr]) => `${split}: ${arr.map(m => m.name).join(', ')}`)
+        .join(' | ');
+
+      const systemInstruction = `Tu es l'assistant nutrition et suivi personnel d'un utilisateur au Québec (fr-CA).
+Date du jour : ${today}. Unité de poids par défaut : ${state.unit}.
+Machines Gym connues : ${machineCatalog}.
+Analyse le texte libre et extrais TOUS les éléments pertinents dans les tableaux JSON correspondants :
+- poids : pesées mentionnées (valeur numérique, unite "lbs" ou "kg", note).
+- nourriture : aliments, collations, boissons ou repas (même un simple nom de produit québécois/français sans verbe : suppose 1 portion standard et estime glucides en g, proteines en g, calories en kcal). Indique statut "prevu" seulement si prévu/à venir, sinon "mange".
+- entrainement : activités physiques (type parmi Musculation, Marche, Cardio, Mobilité, Autre). Si l'utilisateur cite une machine de musculation, renseigne categorie ("Push", "Pull" ou "Leg"), machine (nom exact de la liste si possible), poids, series (1 par défaut si non précisé), reps; sinon duree en minutes, pas, note.
+- sante : médicaments ou suppléments pris (categorie "medicament" ou "supplement", nom, dose, note).
+- constantes : mesures de pression artérielle (systolique, diastolique, pouls en bpm) et/ou glucose sanguin en mmol/L (glucose, contexte parmi "À jeun", "Avant repas", "Après repas (2h)", "Au coucher", "Autre", note).
+- todo : tâches à faire / rappels (titre, priorite "haute" ou "normale", echeance YYYY-MM-DD ou "").`;
+
+      const payload = {
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        contents: [{ role: 'user', parts: [{ text }] }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              poids: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    valeur: { type: 'NUMBER' },
+                    unite: { type: 'STRING' },
+                    note: { type: 'STRING' }
+                  },
+                  required: ['valeur']
+                }
+              },
+              nourriture: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    aliment: { type: 'STRING' },
+                    glucides: { type: 'NUMBER' },
+                    proteines: { type: 'NUMBER' },
+                    calories: { type: 'NUMBER' },
+                    statut: { type: 'STRING' },
+                    moment: { type: 'STRING' }
+                  },
+                  required: ['aliment', 'glucides', 'proteines', 'calories']
+                }
+              },
+              entrainement: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    type: { type: 'STRING' },
+                    categorie: { type: 'STRING' },
+                    machine: { type: 'STRING' },
+                    poids: { type: 'NUMBER' },
+                    series: { type: 'NUMBER' },
+                    reps: { type: 'NUMBER' },
+                    duree: { type: 'NUMBER' },
+                    pas: { type: 'NUMBER' },
+                    note: { type: 'STRING' }
+                  },
+                  required: ['type']
+                }
+              },
+              sante: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    categorie: { type: 'STRING' },
+                    nom: { type: 'STRING' },
+                    dose: { type: 'STRING' },
+                    note: { type: 'STRING' }
+                  },
+                  required: ['categorie', 'nom']
+                }
+              },
+              constantes: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    systolique: { type: 'NUMBER' },
+                    diastolique: { type: 'NUMBER' },
+                    pouls: { type: 'NUMBER' },
+                    glucose: { type: 'NUMBER' },
+                    contexte: { type: 'STRING' },
+                    note: { type: 'STRING' }
+                  }
+                }
+              },
+              todo: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    titre: { type: 'STRING' },
+                    priorite: { type: 'STRING' },
+                    echeance: { type: 'STRING' }
+                  },
+                  required: ['titre']
+                }
+              }
+            }
+          }
+        }
+      };
+
+      try {
+        const result = await fetchGeminiWithBackoff(payload, 20000);
+        const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawJson) throw new Error('Réponse vide du serveur IA');
+        const parsed = parseGeminiJson(rawJson);
+
+        const items = [];
+        (parsed.poids || []).forEach(p => {
+          if (Number(p.valeur) > 0) {
+            items.push({
+              kind: 'poids',
+              checked: true,
+              valeur: Number(Number(p.valeur).toFixed(1)),
+              unite: p.unite === 'kg' ? 'kg' : (p.unite === 'lbs' ? 'lbs' : state.unit),
+              note: String(p.note || '')
+            });
+          }
+        });
+        (parsed.nourriture || []).forEach(f => {
+          if (f.aliment) {
+            items.push({
+              kind: 'nourriture',
+              checked: true,
+              aliment: String(f.aliment).trim(),
+              glucides: Math.round(Number(f.glucides) || 0),
+              proteines: Math.round(Number(f.proteines) || 0),
+              calories: Math.round(Number(f.calories) || 0),
+              statut: f.statut === 'prevu' ? 'prevu' : 'mange',
+              moment: String(f.moment || '')
+            });
+          }
+        });
+        (parsed.entrainement || []).forEach(w => {
+          if (w.type || w.machine) {
+            const isMuscu = Boolean(w.machine) || w.type === 'Musculation';
+            items.push({
+              kind: 'entrainement',
+              checked: true,
+              type: isMuscu ? 'Musculation' : String(w.type || 'Autre'),
+              categorie: String(w.categorie || ''),
+              machine: String(w.machine || ''),
+              poids: Number(w.poids) || 0,
+              series: isMuscu ? Math.max(1, Math.round(Number(w.series) || 1)) : 0,
+              reps: Math.round(Number(w.reps) || 0),
+              duree: Math.round(Number(w.duree) || 0),
+              pas: Math.round(Number(w.pas) || 0),
+              note: String(w.note || '')
+            });
+          }
+        });
+        (parsed.sante || []).forEach(s => {
+          if (s.nom) {
+            items.push({
+              kind: 'sante',
+              checked: true,
+              categorie: s.categorie === 'supplement' ? 'supplement' : 'medicament',
+              nom: String(s.nom).trim(),
+              dose: String(s.dose || ''),
+              note: String(s.note || '')
+            });
+          }
+        });
+        (parsed.constantes || []).forEach(c => {
+          const sys = Math.round(Number(c.systolique) || 0);
+          const dia = Math.round(Number(c.diastolique) || 0);
+          const pouls = Math.round(Number(c.pouls) || 0);
+          const gluc = Number(c.glucose) || 0;
+          if (sys || dia || pouls || gluc) {
+            items.push({
+              kind: 'constantes',
+              checked: true,
+              systolique: sys,
+              diastolique: dia,
+              pouls,
+              glucose: gluc ? Number(gluc.toFixed(1)) : 0,
+              contexte: String(c.contexte || (gluc ? 'À jeun' : '')),
+              note: String(c.note || '')
+            });
+          }
+        });
+        (parsed.todo || []).forEach(t => {
+          if (t.titre) {
+            items.push({
+              kind: 'todo',
+              checked: true,
+              titre: String(t.titre).trim(),
+              priorite: t.priorite === 'haute' ? 'haute' : 'normale',
+              echeance: t.echeance ? normalizeDate(t.echeance) : ''
+            });
+          }
+        });
+
+        if (!items.length) {
+          showAiError("Aucun élément reconnu dans cette phrase. Essayez de préciser (ex: « Développé assis 120 lbs 10 reps » ou « Pression 122/78 »).");
+        } else {
+          state.aiPendingItems = items;
+          renderAiPreview();
+        }
+      } catch (err) {
+        console.error('Erreur analyse IA:', err);
+        const detail = err?.apiMessage || err?.message || 'Erreur inconnue';
+        showAiError(`Impossible d'analyser le texte (${detail}). Vérifiez votre connexion ou votre clé API dans Paramètres (⚙️).`);
+      } finally {
+        setAiLoading(false);
+      }
+    });
+
+    document.getElementById('btn-ai-save-all').addEventListener('click', () => {
+      const selected = state.aiPendingItems.filter(i => i.checked);
+      if (!selected.length) return;
+
+      const today = getTodayISO();
+      const nowTime = getCurrentTimeHHMM();
+
+      selected.forEach(item => {
+        if (item.kind === 'poids') {
+          const row = { id: generateId(), date: today, valeur: item.valeur, unite: item.unite, note: item.note };
+          state.poids.push(row);
+          pushToSheets({ action: 'add', sheet: 'Poids', row });
+        } else if (item.kind === 'nourriture') {
+          const row = {
+            id: generateId(),
+            date: state.foodDate || today,
+            aliment: item.aliment,
+            glucides: item.glucides,
+            proteines: item.proteines,
+            calories: item.calories,
+            jeune: false,
+            statut: item.statut,
+            moment: item.moment,
+            heure: item.statut === 'prevu' ? '' : nowTime
+          };
+          state.nourriture.push(row);
+          pushToSheets({ action: 'add', sheet: 'Nourriture', row });
+        } else if (item.kind === 'entrainement') {
+          const row = {
+            id: generateId(),
+            date: today,
+            heure: nowTime,
+            type: item.type,
+            categorie: item.categorie || '',
+            machine: item.machine || '',
+            poids: item.poids || 0,
+            series: item.series || 0,
+            reps: item.reps || 0,
+            duree: item.duree || 0,
+            pas: item.pas || 0,
+            note: item.note || ''
+          };
+          state.entrainement.push(row);
+          pushToSheets({ action: 'add', sheet: 'Entrainement', row });
+        } else if (item.kind === 'sante') {
+          const row = {
+            id: generateId(),
+            date: state.santeDate || today,
+            heure: nowTime,
+            categorie: item.categorie,
+            nom: item.nom,
+            dose: item.dose,
+            note: item.note
+          };
+          state.santePrises.push(row);
+          pushToSheets({ action: 'add', sheet: 'SantePrises', row });
+        } else if (item.kind === 'constantes') {
+          const row = {
+            id: generateId(),
+            date: today,
+            heure: nowTime,
+            systolique: item.systolique,
+            diastolique: item.diastolique,
+            pouls: item.pouls,
+            glucose: item.glucose,
+            contexte: item.contexte,
+            note: item.note
+          };
+          state.constantes.push(row);
+          pushToSheets({ action: 'add', sheet: 'Constantes', row });
+        } else if (item.kind === 'todo') {
+          const row = {
+            id: generateId(),
+            titre: item.titre,
+            priorite: item.priorite,
+            echeance: item.echeance,
+            fait: false
+          };
+          state.todo.unshift(row);
+          pushToSheets({ action: 'add', sheet: 'Todo', row });
+        }
+      });
+
+      saveLocalData();
+      renderAll();
+      state.aiPendingItems = [];
+      renderAiPreview();
+      aiInputEl.value = '';
+      showToast(`${selected.length} élément${selected.length > 1 ? 's' : ''} enregistré${selected.length > 1 ? 's' : ''} !`);
+    });
+
+    // ==========================================
+    // 9. SUPPRESSION & EXPORT CSV
+    // ==========================================
+    function deleteRow(sheetName, stateKey, id) {
+      if (!Array.isArray(state[stateKey])) return;
+      state[stateKey] = state[stateKey].filter(item => item.id !== id);
+      saveLocalData();
+      renderAll();
+      showToast('Élément supprimé');
+      pushToSheets({ action: 'delete', sheet: sheetName, id });
+    }
+
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      const lines = [];
+      lines.push(['Categorie', 'Date', 'Heure', 'Element', 'Valeur1', 'Valeur2', 'Valeur3', 'Note_Statut'].join(';'));
+
+      state.poids.forEach(p => {
+        lines.push(['Poids', p.date, '', p.valeur, p.unite, '', '', p.note].map(csvCell).join(';'));
+      });
+      state.nourriture.forEach(f => {
+        lines.push(['Nourriture', f.date, f.heure || '', f.aliment, `${f.glucides}g G`, `${f.proteines}g P`, `${f.calories} kcal`, `${f.statut || 'mange'} ${f.moment || ''}`.trim()].map(csvCell).join(';'));
+      });
+      state.entrainement.forEach(w => {
+        const label = w.machine ? `${w.categorie ? w.categorie + ' - ' : ''}${w.machine}` : w.type;
+        const val1 = w.poids ? `${w.poids} ${state.unit}` : (w.duree ? `${w.duree} min` : '');
+        const val2 = w.series ? `${w.series} séries${w.reps ? ' x ' + w.reps : ''}` : (w.pas ? `${w.pas} pas` : '');
+        lines.push(['Entrainement', w.date, w.heure || '', label, val1, val2, '', w.note].map(csvCell).join(';'));
+      });
+      state.santePrises.forEach(s => {
+        lines.push(['Sante', s.date, s.heure || '', s.nom, s.categorie, s.dose, '', s.note].map(csvCell).join(';'));
+      });
+      state.constantes.forEach(c => {
+        const bp = (c.systolique || c.diastolique) ? `${c.systolique || ''}/${c.diastolique || ''} mmHg` : '';
+        const pouls = c.pouls ? `${c.pouls} bpm` : '';
+        const gluc = c.glucose ? `${c.glucose} mmol/L` : '';
+        lines.push(['Constantes', c.date, c.heure || '', c.contexte || 'Mesure', bp, pouls, gluc, c.note].map(csvCell).join(';'));
+      });
+      state.todo.forEach(t => {
+        lines.push(['Todo', t.echeance || '', '', t.titre, t.priorite, t.fait ? 'Fait' : 'A faire', '', ''].map(csvCell).join(';'));
+      });
+
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mon_suivi_${getTodayISO()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Fichier CSV téléchargé !');
+    });
+
+    // ==========================================
+    // 10. RENDU GLOBAL & INITIALISATION
+    // ==========================================
+    function renderAll() {
+      renderWeights();
+      renderFoods();
+      renderWorkouts();
+      renderGymMachineGrid();
+      renderSante();
+      renderTodos();
+    }
+
+    function init() {
+      try {
+        initTheme();
+        loadLocalData();
+        updateUnitUI();
+        updateWeightRangeUI();
+        updateFoodDateUI();
+        updateFoodStatusUI();
+        updatePlannerUI();
+        updateWorkoutTypeUI();
+        updateGymSplitUI();
+        updateGymPrModeUI();
+        refreshWorkoutTimeDefault();
+        prefillFromLastMachine(state.gymMachine);
+        updateSanteDateUI();
+        updateSanteCatUI();
+        refreshConstantesDateTimeDefault();
+        updateTodoPrioUI();
+        updateTodoFilterUI();
+        switchTab('poids');
+        renderAll();
+
+        setInterval(renderFastingTimer, 60000);
+
+        if (getSyncUrl()) {
+          syncFromSheets(false);
+        } else {
+          setSyncStatus('local');
+        }
+      } catch (e) {
+        console.error('Erreur initialisation Mon Suivi:', e);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
