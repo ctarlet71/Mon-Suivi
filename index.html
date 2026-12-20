@@ -1094,3 +1094,1101 @@
       <span id="toast-message">Enregistré</span>
     </div>
   </div>
+<!-- ========================================== -->
+  <!-- LOGIQUE APPLICATIVE & SYNCHRO SHEETS (v3.4)-->
+  <!-- ========================================== -->
+  <script>
+    const DEFAULT_SYNC_URL = ""; // <-- Laisser vide sur GitHub pour garder votre URL privée (collez-la dans Paramètres ⚙️)
+
+    const STORAGE_DATA_KEY = 'mon_suivi_data_v1';
+    const STORAGE_URL_KEY = 'mon_suivi_sync_url';
+    const STORAGE_UNIT_KEY = 'mon_suivi_unit';
+    const STORAGE_THEME_KEY = 'mon_suivi_theme';
+    const STORAGE_GEMINI_KEY = 'mon_suivi_gemini_key';
+    const STORAGE_WEIGHT_GOAL_KEY = 'mon_suivi_weight_goal';
+    const STORAGE_PROJ_DATE_KEY = 'mon_suivi_proj_date';
+    const STORAGE_MACRO_TARGETS_KEY = 'mon_suivi_macro_targets';
+    const STORAGE_FOOD_FAVORITES_KEY = 'mon_suivi_food_favorites';
+    const STORAGE_QUEUE_KEY = 'mon_suivi_offline_queue';
+
+    // ==========================================
+    // 1. UTILITAIRES
+    // ==========================================
+    function getTodayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getCurrentTimeHHMM() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}h${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function getCurrentTimeInputValue() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function normalizeTime(val) {
+      if (!val) return '';
+      const str = String(val).trim();
+      const matchFR = str.match(/^(\d{1,2})h(\d{2})/i);
+      if (matchFR) return `${matchFR[1].padStart(2, '0')}h${matchFR[2]}`;
+      const matchColon = str.match(/^(\d{1,2}):(\d{2})/);
+      if (matchColon) return `${matchColon[1].padStart(2, '0')}h${matchColon[2]}`;
+      if (str.includes('T') && str.includes(':')) {
+        const d = new Date(str);
+        if (!isNaN(d.getTime())) {
+          return `${String(d.getHours()).padStart(2, '0')}h${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+      }
+      if (str.startsWith('1899-')) return '';
+      return str;
+    }
+
+    function timeToInputValue(val) {
+      const clean = normalizeTime(val);
+      const m = clean.match(/^(\d{2})h(\d{2})$/);
+      return m ? `${m[1]}:${m[2]}` : '';
+    }
+
+    function shiftDateISO(isoDate, deltaDays) {
+      const [y, m, d] = isoDate.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + deltaDays);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function getNextMarchFirstISO() {
+      const now = new Date();
+      const year = (now.getMonth() > 2 || (now.getMonth() === 2 && now.getDate() >= 1))
+        ? now.getFullYear() + 1
+        : now.getFullYear();
+      return `${year}-03-01`;
+    }
+
+    function isoToDayNumber(isoDate) {
+      const [y, m, d] = isoDate.split('-').map(Number);
+      return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+    }
+
+    function normalizeDate(val) {
+      if (!val) return getTodayISO();
+      const str = String(val).trim();
+      const match = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (match) return `${match[1]}-${match[2]}-${match[3]}`;
+      const d = new Date(str);
+      if (!isNaN(d.getTime())) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+      return getTodayISO();
+    }
+
+    function formatDateFR(isoDate) {
+      if (!isoDate) return '';
+      const today = getTodayISO();
+      if (isoDate === today) return "Aujourd'hui";
+      if (isoDate === shiftDateISO(today, -1)) return 'Hier';
+      if (isoDate === shiftDateISO(today, 1)) return 'Demain';
+      const [y, m, d] = isoDate.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('fr-CA', { day: 'numeric', month: 'short', year: y !== new Date().getFullYear() ? 'numeric' : undefined });
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function generateId() {
+      return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      if (!toast || !toastMsg) return;
+      toastMsg.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2800);
+    }
+
+    function csvCell(val) {
+      const s = String(val ?? '');
+      if (s.includes(';') || s.includes('"') || s.includes('\n')) {
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+      return s;
+    }
+
+    function convertWeight(val, fromUnit, toUnit) {
+      const num = Number(val);
+      if (isNaN(num)) return 0;
+      if (fromUnit === toUnit) return num;
+      if (fromUnit === 'kg' && toUnit === 'lbs') return num * 2.20462262;
+      if (fromUnit === 'lbs' && toUnit === 'kg') return num / 2.20462262;
+      return num;
+    }
+
+    // ==========================================
+    // 2. ÉTAT & STOCKAGE LOCAL
+    // ==========================================
+    const state = {
+      activeTab: 'poids',
+      unit: localStorage.getItem(STORAGE_UNIT_KEY) || 'lbs',
+      weightRange: 'objectif',
+      weightGoal: null,
+      projectionDate: localStorage.getItem(STORAGE_PROJ_DATE_KEY) || getNextMarchFirstISO(),
+      macroTargets: { carbs: 0, protein: 0, cals: 0 },
+      foodFavorites: [],
+      foodDate: getTodayISO(),
+      foodStatus: 'mange',
+      foodPlannerOpen: false,
+      foodPlannerDays: 3,
+      workoutType: 'Musculation',
+      workoutFilter: 'Tous',
+      gymSplit: 'Push',
+      gymMachine: 'Développé assis',
+      gymPrMode: 'weight',
+      santeDate: getTodayISO(),
+      santeCat: 'medicament',
+      todoPrio: 'normale',
+      todoFilter: 'todo',
+      poids: [],
+      nourriture: [],
+      entrainement: [],
+      santeRoutine: [],
+      santePrises: [],
+      constantes: [],
+      todo: [],
+      offlineQueue: [],
+      syncedParamIds: new Set(),
+      aiPendingItems: [],
+      editingContext: null
+    };
+
+    function getSyncUrl() {
+      return (localStorage.getItem(STORAGE_URL_KEY) || DEFAULT_SYNC_URL || '').trim();
+    }
+
+    function getGeminiKey() {
+      return (localStorage.getItem(STORAGE_GEMINI_KEY) || '').trim();
+    }
+
+    function loadOfflineQueue() {
+      try {
+        const raw = localStorage.getItem(STORAGE_QUEUE_KEY);
+        state.offlineQueue = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(state.offlineQueue)) state.offlineQueue = [];
+      } catch (_) {
+        state.offlineQueue = [];
+      }
+    }
+
+    function saveOfflineQueue() {
+      try {
+        localStorage.setItem(STORAGE_QUEUE_KEY, JSON.stringify(state.offlineQueue));
+      } catch (e) {
+        console.error('Erreur sauvegarde file hors-ligne:', e);
+      }
+    }
+
+    function loadLocalData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_DATA_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.poids = Array.isArray(parsed.poids) ? parsed.poids : [];
+          state.nourriture = Array.isArray(parsed.nourriture)
+            ? parsed.nourriture.map(r => ({ ...r, heure: normalizeTime(r.heure) }))
+            : [];
+          state.entrainement = Array.isArray(parsed.entrainement)
+            ? parsed.entrainement.map(r => ({ ...r, heure: normalizeTime(r.heure) }))
+            : [];
+          state.santeRoutine = Array.isArray(parsed.santeRoutine) ? parsed.santeRoutine : [];
+          state.santePrises = Array.isArray(parsed.santePrises)
+            ? parsed.santePrises.map(r => ({ ...r, heure: normalizeTime(r.heure) }))
+            : [];
+          state.constantes = Array.isArray(parsed.constantes)
+            ? parsed.constantes.map(r => ({ ...r, heure: normalizeTime(r.heure) }))
+            : [];
+          state.todo = Array.isArray(parsed.todo) ? parsed.todo : [];
+        }
+        const rawGoal = localStorage.getItem(STORAGE_WEIGHT_GOAL_KEY);
+        if (rawGoal) {
+          const parsedGoal = JSON.parse(rawGoal);
+          if (parsedGoal && Number(parsedGoal.target) > 0) {
+            state.weightGoal = {
+              target: Number(parsedGoal.target),
+              unite: parsedGoal.unite === 'kg' ? 'kg' : 'lbs'
+            };
+          }
+        }
+        const rawTargets = localStorage.getItem(STORAGE_MACRO_TARGETS_KEY);
+        if (rawTargets) {
+          const t = JSON.parse(rawTargets);
+          state.macroTargets = {
+            carbs: Math.max(0, Number(t.carbs) || 0),
+            protein: Math.max(0, Number(t.protein) || 0),
+            cals: Math.max(0, Number(t.cals) || 0)
+          };
+        }
+        const rawFavs = localStorage.getItem(STORAGE_FOOD_FAVORITES_KEY);
+        if (rawFavs) {
+          const favs = JSON.parse(rawFavs);
+          if (Array.isArray(favs)) state.foodFavorites = favs;
+        }
+        loadOfflineQueue();
+      } catch (e) {
+        console.error('Erreur lecture localStorage:', e);
+      }
+    }
+
+    function saveLocalData() {
+      try {
+        localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify({
+          poids: state.poids,
+          nourriture: state.nourriture,
+          entrainement: state.entrainement,
+          santeRoutine: state.santeRoutine,
+          santePrises: state.santePrises,
+          constantes: state.constantes,
+          todo: state.todo
+        }));
+      } catch (e) {
+        console.error('Erreur sauvegarde localStorage:', e);
+      }
+    }
+
+    // ==========================================
+    // 3. SYNCHRO SHEETS, PARAMETRES & FILE HORS-LIGNE
+    // ==========================================
+    function setSyncStatus(status) {
+      const dot = document.getElementById('sync-dot');
+      const text = document.getElementById('sync-text');
+      const icon = document.getElementById('icon-sync');
+      const indicator = document.getElementById('sync-indicator');
+      if (!dot || !text || !icon) return;
+
+      icon.classList.remove('animate-spin');
+      if (indicator) {
+        indicator.classList.remove('text-amber-600', 'dark:text-amber-400', 'bg-amber-50', 'dark:bg-amber-950/50');
+      }
+
+      if (status === 'syncing') {
+        dot.className = 'w-2 h-2 rounded-full bg-blue-500 animate-pulse';
+        text.textContent = 'Synchro...';
+        icon.classList.add('animate-spin');
+      } else if (state.offlineQueue.length > 0 && status !== 'local') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
+        text.textContent = `En attente (${state.offlineQueue.length})`;
+        text.classList.remove('hidden');
+        if (indicator) {
+          indicator.classList.add('text-amber-600', 'dark:text-amber-400', 'bg-amber-50', 'dark:bg-amber-950/50');
+        }
+      } else if (status === 'synced') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        text.textContent = 'Synchronisé';
+      } else if (status === 'error') {
+        dot.className = 'w-2 h-2 rounded-full bg-red-500';
+        text.textContent = 'Erreur';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        text.textContent = 'Local';
+      }
+    }
+
+    async function sendPostRequest(url, payload) {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return true;
+    }
+
+    let isFlushingQueue = false;
+    async function flushOfflineQueue(silent = false) {
+      const url = getSyncUrl();
+      if (!url || !state.offlineQueue.length || isFlushingQueue || navigator.onLine === false) {
+        if (state.offlineQueue.length > 0 && url) setSyncStatus('pending');
+        return false;
+      }
+      isFlushingQueue = true;
+      setSyncStatus('syncing');
+      let sentCount = 0;
+
+      try {
+        while (state.offlineQueue.length > 0) {
+          const nextPayload = state.offlineQueue[0];
+          try {
+            await sendPostRequest(url, nextPayload);
+            state.offlineQueue.shift();
+            saveOfflineQueue();
+            sentCount++;
+          } catch (err) {
+            console.error('Échec renvoi file hors-ligne:', err);
+            break;
+          }
+        }
+      } finally {
+        isFlushingQueue = false;
+      }
+
+      if (state.offlineQueue.length === 0) {
+        setSyncStatus('synced');
+        if (!silent && sentCount > 0) {
+          showToast(`${sentCount} envoi${sentCount > 1 ? 's' : ''} en attente synchronisé${sentCount > 1 ? 's' : ''} !`);
+        }
+        return true;
+      } else {
+        setSyncStatus('pending');
+        return false;
+      }
+    }
+
+    async function pushToSheets(payload) {
+      const url = getSyncUrl();
+      if (!url) return;
+
+      if (navigator.onLine === false) {
+        state.offlineQueue.push(payload);
+        saveOfflineQueue();
+        setSyncStatus('pending');
+        return;
+      }
+
+      setSyncStatus('syncing');
+      try {
+        if (state.offlineQueue.length > 0) {
+          await flushOfflineQueue(true);
+        }
+        await sendPostRequest(url, payload);
+        setSyncStatus(state.offlineQueue.length > 0 ? 'pending' : 'synced');
+      } catch (e) {
+        console.error('Erreur synchronisation POST (mis en file):', e);
+        state.offlineQueue.push(payload);
+        saveOfflineQueue();
+        setSyncStatus('pending');
+      }
+    }
+
+    function syncParamToSheets(id, valueObj) {
+      const row = { id, valeur: JSON.stringify(valueObj) };
+      const action = state.syncedParamIds.has(id) ? 'update' : 'add';
+      state.syncedParamIds.add(id);
+      pushToSheets({ action, sheet: 'Parametres', row });
+    }
+
+    function applyRemoteParametres(paramRows) {
+      if (!Array.isArray(paramRows)) return;
+      paramRows.forEach(p => {
+        const id = String(p.id || '').trim();
+        if (!id) return;
+        state.syncedParamIds.add(id);
+        let parsed = p.valeur;
+        if (typeof parsed === 'string') {
+          try { parsed = JSON.parse(parsed); } catch (_) {}
+        }
+        if (id === 'weightGoal') {
+          if (parsed && Number(parsed.target) > 0) {
+            state.weightGoal = {
+              target: Number(parsed.target),
+              unite: parsed.unite === 'kg' ? 'kg' : 'lbs'
+            };
+            localStorage.setItem(STORAGE_WEIGHT_GOAL_KEY, JSON.stringify(state.weightGoal));
+          } else if (parsed === null) {
+            state.weightGoal = null;
+            localStorage.removeItem(STORAGE_WEIGHT_GOAL_KEY);
+          }
+        } else if (id === 'projectionDate' && typeof parsed === 'string' && parsed) {
+          state.projectionDate = normalizeDate(parsed);
+          localStorage.setItem(STORAGE_PROJ_DATE_KEY, state.projectionDate);
+          const projInput = document.getElementById('input-projection-date');
+          if (projInput) projInput.value = state.projectionDate;
+        } else if (id === 'macroTargets' && parsed && typeof parsed === 'object') {
+          state.macroTargets = {
+            carbs: Math.max(0, Number(parsed.carbs) || 0),
+            protein: Math.max(0, Number(parsed.protein) || 0),
+            cals: Math.max(0, Number(parsed.cals) || 0)
+          };
+          localStorage.setItem(STORAGE_MACRO_TARGETS_KEY, JSON.stringify(state.macroTargets));
+        } else if (id === 'foodFavorites' && Array.isArray(parsed)) {
+          state.foodFavorites = parsed;
+          localStorage.setItem(STORAGE_FOOD_FAVORITES_KEY, JSON.stringify(state.foodFavorites));
+        }
+      });
+    }
+
+    async function syncFromSheets(showNotify = true) {
+      const url = getSyncUrl();
+      if (!url) {
+        setSyncStatus('local');
+        return false;
+      }
+
+      if (state.offlineQueue.length > 0) {
+        await flushOfflineQueue(true);
+      }
+
+      setSyncStatus('syncing');
+      try {
+        const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        if (Array.isArray(data.poids)) {
+          state.poids = data.poids.map(r => ({
+            id: String(r.id || generateId()),
+            date: normalizeDate(r.date),
+            valeur: Number(r.valeur) || 0,
+            unite: r.unite === 'kg' ? 'kg' : 'lbs',
+            note: String(r.note || '')
+          }));
+        }
+        if (Array.isArray(data.nourriture)) {
+          state.nourriture = data.nourriture.map(r => ({
+            id: String(r.id || generateId()),
+            date: normalizeDate(r.date),
+            aliment: String(r.aliment || ''),
+            glucides: Number(r.glucides) || 0,
+            proteines: Number(r.proteines) || 0,
+            calories: Number(r.calories) || 0,
+            jeune: r.jeune === true || String(r.jeune).toLowerCase() === 'true',
+            statut: r.statut === 'prevu' ? 'prevu' : 'mange',
+            moment: String(r.moment || ''),
+            heure: normalizeTime(r.heure)
+          }));
+        }
+        if (Array.isArray(data.entrainement)) {
+          state.entrainement = data.entrainement.map(r => ({
+            id: String(r.id || generateId()),
+            date: normalizeDate(r.date),
+            heure: normalizeTime(r.heure),
+            type: String(r.type || 'Autre'),
+            categorie: String(r.categorie || ''),
+            machine: String(r.machine || ''),
+            poids: Number(r.poids) || 0,
+            series: Number(r.series) || 0,
+            reps: Number(r.reps) || 0,
+            duree: Number(r.duree) || 0,
+            pas: Number(r.pas) || 0,
+            note: String(r.note || '')
+          }));
+        }
+        if (Array.isArray(data.santeRoutine)) {
+          state.santeRoutine = data.santeRoutine.map(r => ({
+            id: String(r.id || generateId()),
+            categorie: r.categorie === 'supplement' ? 'supplement' : 'medicament',
+            nom: String(r.nom || ''),
+            dose: String(r.dose || ''),
+            moment: String(r.moment || 'Matin')
+          }));
+        }
+        if (Array.isArray(data.santePrises)) {
+          state.santePrises = data.santePrises.map(r => ({
+            id: String(r.id || generateId()),
+            date: normalizeDate(r.date),
+            heure: normalizeTime(r.heure),
+            categorie: r.categorie === 'supplement' ? 'supplement' : 'medicament',
+            nom: String(r.nom || ''),
+            dose: String(r.dose || ''),
+            note: String(r.note || '')
+          }));
+        }
+        if (Array.isArray(data.constantes)) {
+          state.constantes = data.constantes.map(r => ({
+            id: String(r.id || generateId()),
+            date: normalizeDate(r.date),
+            heure: normalizeTime(r.heure),
+            systolique: Number(r.systolique) || 0,
+            diastolique: Number(r.diastolique) || 0,
+            pouls: Number(r.pouls) || 0,
+            glucose: Number(r.glucose) || 0,
+            contexte: String(r.contexte || 'À jeun'),
+            note: String(r.note || '')
+          }));
+        }
+        if (Array.isArray(data.todo)) {
+          state.todo = data.todo.map(r => ({
+            id: String(r.id || generateId()),
+            titre: String(r.titre || ''),
+            priorite: r.priorite === 'haute' ? 'haute' : 'normale',
+            echeance: r.echeance ? normalizeDate(r.echeance) : '',
+            fait: r.fait === true || String(r.fait).toLowerCase() === 'true'
+          }));
+        }
+        if (Array.isArray(data.parametres)) {
+          applyRemoteParametres(data.parametres);
+        }
+
+        saveLocalData();
+        renderAll();
+        const wWeightEl = document.getElementById('input-workout-weight');
+        const wRepsEl = document.getElementById('input-workout-reps');
+        if (wWeightEl && wRepsEl && !wWeightEl.value && !wRepsEl.value && typeof prefillFromLastMachine === 'function') {
+          prefillFromLastMachine(state.gymMachine);
+        }
+        setSyncStatus(state.offlineQueue.length > 0 ? 'pending' : 'synced');
+        if (showNotify) showToast('Données synchronisées !');
+        return true;
+      } catch (e) {
+        console.error('Erreur synchronisation GET:', e);
+        setSyncStatus(state.offlineQueue.length > 0 ? 'pending' : 'error');
+        if (showNotify) showToast('Erreur de synchro Google Sheets');
+        return false;
+      }
+    }
+
+    window.addEventListener('online', () => {
+      if (state.offlineQueue.length > 0) {
+        flushOfflineQueue(false);
+      }
+    });
+
+    // ==========================================
+    // 4. THÈME & MODALE PARAMÈTRES
+    // ==========================================
+    function initTheme() {
+      const saved = localStorage.getItem(STORAGE_THEME_KEY);
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (saved === 'dark' || (!saved && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(STORAGE_THEME_KEY, isDark ? 'dark' : 'light');
+    });
+
+    function showModalFeedback(msg, isSuccess) {
+      const el = document.getElementById('modal-sync-feedback');
+      el.textContent = msg;
+      el.className = isSuccess
+        ? 'text-xs font-medium px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900'
+        : 'text-xs font-medium px-3 py-2 rounded-xl bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-900';
+      el.classList.remove('hidden');
+    }
+
+    function openSettingsModal() {
+      const modal = document.getElementById('modal-settings');
+      document.getElementById('input-sync-url').value = getSyncUrl();
+      document.getElementById('input-gemini-key').value = getGeminiKey();
+      document.getElementById('modal-sync-feedback').classList.add('hidden');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('modal-settings');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);
+    document.getElementById('sync-indicator').addEventListener('click', () => {
+      if (state.offlineQueue.length > 0 && getSyncUrl()) {
+        flushOfflineQueue(false);
+      } else {
+        openSettingsModal();
+      }
+    });
+    document.getElementById('btn-close-settings').addEventListener('click', closeSettingsModal);
+    document.getElementById('modal-settings').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-settings') closeSettingsModal();
+    });
+
+    document.getElementById('btn-sync-now').addEventListener('click', () => {
+      if (!getSyncUrl()) {
+        openSettingsModal();
+        showModalFeedback('Ajoutez votre URL Google Apps Script pour activer la synchronisation.', false);
+      } else {
+        syncFromSheets(true);
+      }
+    });
+
+    document.getElementById('btn-force-sync').addEventListener('click', async () => {
+      const url = document.getElementById('input-sync-url').value.trim();
+      if (url) localStorage.setItem(STORAGE_URL_KEY, url);
+      if (!getSyncUrl()) {
+        showModalFeedback("Veuillez d'abord entrer une URL /exec.", false);
+        return;
+      }
+      showModalFeedback('Synchronisation en cours...', true);
+      const ok = await syncFromSheets(false);
+      if (ok) showModalFeedback('Synchronisation réussie !', true);
+      else showModalFeedback("Impossible de contacter l'URL /exec.", false);
+    });
+
+    document.getElementById('btn-save-test-url').addEventListener('click', async () => {
+      const url = document.getElementById('input-sync-url').value.trim();
+      const geminiKey = document.getElementById('input-gemini-key').value.trim();
+      localStorage.setItem(STORAGE_URL_KEY, url);
+      localStorage.setItem(STORAGE_GEMINI_KEY, geminiKey);
+
+      if (!url) {
+        setSyncStatus('local');
+        showModalFeedback('Paramètres enregistrés (mode local).', true);
+        return;
+      }
+      showModalFeedback('Test de connexion au Sheet en cours...', true);
+      const ok = await syncFromSheets(false);
+      if (ok) {
+        showModalFeedback('Paramètres enregistrés et Sheet synchronisé !', true);
+      } else {
+        showModalFeedback("Clé sauvegardée, mais impossible de joindre l'URL du Sheet (/exec).", false);
+      }
+    });
+
+    // ==========================================
+    // 4B. MODALE D'ÉDITION DE L'HISTORIQUE
+    // ==========================================
+    const editModalEl = document.getElementById('modal-edit');
+    const editTitleEl = document.getElementById('modal-edit-title');
+    const editFieldsEl = document.getElementById('modal-edit-fields');
+    const editInputCls = 'w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500';
+    const editLabelCls = 'block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1';
+
+    function closeEditModal() {
+      editModalEl.classList.add('hidden');
+      editModalEl.classList.remove('flex');
+      state.editingContext = null;
+    }
+
+    document.getElementById('btn-close-edit').addEventListener('click', closeEditModal);
+    document.getElementById('btn-cancel-edit').addEventListener('click', closeEditModal);
+    editModalEl.addEventListener('click', (e) => {
+      if (e.target.id === 'modal-edit') closeEditModal();
+    });
+
+    function openEditModal(category, id) {
+      const item = (state[category] || []).find(x => x.id === id);
+      if (!item) return;
+      state.editingContext = { category, id };
+
+      if (category === 'poids') {
+        editTitleEl.textContent = 'Modifier la pesée';
+        editFieldsEl.innerHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="${editLabelCls}">Date</label>
+              <input id="edit-date" type="date" required value="${escapeHTML(item.date)}" class="${editInputCls}" />
+            </div>
+            <div>
+              <label class="${editLabelCls}">Unité</label>
+              <select id="edit-unite" class="${editInputCls}">
+                <option value="lbs" ${item.unite === 'lbs' ? 'selected' : ''}>lbs</option>
+                <option value="kg" ${item.unite === 'kg' ? 'selected' : ''}>kg</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="${editLabelCls}">Poids</label>
+            <input id="edit-valeur" type="number" step="0.1" min="20" max="999" required value="${item.valeur}" class="${editInputCls}" />
+          </div>
+          <div>
+            <label class="${editLabelCls}">Note</label>
+            <input id="edit-note" type="text" value="${escapeHTML(item.note)}" placeholder="Note optionnelle" class="${editInputCls}" />
+          </div>
+        `;
+      } else if (category === 'nourriture') {
+        editTitleEl.textContent = 'Modifier le repas';
+        editFieldsEl.innerHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="${editLabelCls}">Date</label>
+              <input id="edit-date" type="date" required value="${escapeHTML(item.date)}" class="${editInputCls}" />
+            </div>
+            <div>
+              <label class="${editLabelCls}">Heure</label>
+              <input id="edit-heure" type="time" value="${escapeHTML(timeToInputValue(item.heure))}" class="${editInputCls}" />
+            </div>
+          </div>
+          <div>
+            <label class="${editLabelCls}">Aliment / Repas</label>
+            <input id="edit-aliment" type="text" required value="${escapeHTML(item.aliment)}" class="${editInputCls}" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="${editLabelCls}">Statut</label>
+              <select id="edit-statut" class="${editInputCls}">
+                <option value="mange" ${item.statut !== 'prevu' ? 'selected' : ''}>🍽️ Mangé</option>
+                <option value="prevu" ${item.statut === 'prevu' ? 'selected' : ''}>📋 Menu prévu</option>
+              </select>
+            </div>
+            <div>
+              <label class="${editLabelCls}">Moment</label>
+              <select id="edit-moment" class="${editInputCls}">
+                <option value="" ${!item.moment ? 'selected' : ''}>Aucun</option>
+                <option value="Déjeuner" ${item.moment === 'Déjeuner' ? 'selected' : ''}>☀️ Déjeuner</option>
+                <option value="Dîner" ${item.moment === 'Dîner' ? 'selected' : ''}>🌤️ Dîner</option>
+                <option value="Souper" ${item.moment === 'Souper' ? 'selected' : ''}>🌙 Souper</option>
+                <option value="Collation" ${item.moment === 'Collation' ? 'selected' : ''}>🍎 Collation</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="${editLabelCls}">Glucides (g)</label>
+              <input id="edit-glucides" type="number" min="0" step="1" value="${item.glucides || 0}" class="${editInputCls}" />
+            </div>
+            <div>
+              <label class="${editLabelCls}">Protéines (g)</label>
+              <input id="edit-proteines" type="number" min="0" step="1" value="${item.proteines || 0}" class="${editInputCls}" />
+            </div>
+            <div>
+              <label class="${editLabelCls}">Calories</label>
+              <input id="edit-calories" type="number" min="0" step="1" value="${item.calories || 0}" class="${editInputCls}" />
+            </div>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer pt-1">
+            <input id="edit-jeune" type="checkbox" ${item.jeune ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+            <span>Journée de jeûne</span>
+          </label>
+        `;
+      } else if (category === 'entrainement') {
+        editTitleEl.textContent = "Modifier l'entraînement";
+        const types = ['Musculation', 'Marche', 'Cardio', 'Mobilité', 'Autre'];
+        const splits = ['', 'Push', 'Pull', 'Leg'];
+        const allMachines = typeof GYM_MACHINES !== 'undefined'
+          ? Object.values(GYM_MACHINES).flat().map(m => m.name)
+          : [];
+        if (item.machine && !allMachines.includes(item.machine)) allMachines.unshift(item.machine);
+        editFieldsEl.innerHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="${editLabelCls}">Date</label>
+              <input id="edit-date" type="date" required value="${escapeHTML(item.date)}" class="${editInputCls}" />
+            </div>
+            <div>
+              <label class="${editLabelCls}">Heure</label>
+              <input id="edit-heure" type="time" value="${escapeHTML(timeToInputValue(item.heure))}" class="${editInputCls}" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="${editLabelCls}">Type</label>
+              <select id="edit-type" class="${editInputCls}">
+                ${types.map(t => `<option value="${t}" ${item.type === t ? 'selected' : ''}>${t}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="${editLabelCls}">Groupe (Push/Pull/Leg)</label>
+              <select id="edit-categorie" class="${editInputCls}">
+                ${splits.map(s => `<option value="${s}" ${(item.categorie || '') === s ? 'selected' : ''}>${s || 'Aucun'}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="${editLabelCls}">Machine / Exercice</label>
+            <select id="edit-machine" class="${editInputCls}">
+              <option value="">Aucune</option>
+              ${allMachines.map(m => `<option value="${escapeHTML(m)}" ${item.machine === m ? 'selected' : ''}>${escapeHTML(m)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="${editLabelCls}">Poids (${state.unit})</label>
+              <input id="edit-poids" type="number" step="0.5" min="0" max="2000" value="${item.poids || 0}" class="${editInputCls}" />
+            </div>
+            <div>
+              <label class="${editLabelCls}">Séries</label>
+              <input id="edit-series" type="number" min="0" max="50" value="${item.series || 0}" class="${editInputCls}" />
+            </div>
+            <div>
+              <label class="${editLabelCls}">Reps</label>
+              <input id="edit-reps" type="number" min="0" max="200" value="${item.reps || 0}" class="${editInputCls}" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="${editLabelCls}">Durée (min)</label>
+              <input id="edit-duree" type="number" min="0" max="600" value="${item.duree || 0}" class="${editInputCls}" />
+            </div>
+            <div>
+              <label class="${editLabelCls}">Pas</label>
+              <input id="edit-pas" type="number" min="0" max="200000" value="${item.pas || 0}" class="${editInputCls}" />
+            </div>
+          </div>
+          <div>
+            <label class="${editLabelCls}">Note</label>
+            <input id="edit-note" type="text" value="${escapeHTML(item.note)}" class="${editInputCls}" />
+          </div>
+        `;
+      } else if (category === 'santeRoutine') {
+        editTitleEl.textContent = 'Modifier la liste classique';
+        const moments = ['Matin', 'Midi', 'Souper', 'Soir', 'Au besoin'];
+        editFieldsEl.innerHTML = `
+          <div>
+            <label class="${editLabelCls}">Catégorie</label>
+            <select id="edit-categorie" class="${editInputCls}">
+              <option value="medicament" ${item.categorie === 'medicament' ? 'selected' : ''}>💊 Médicament</option>
+              <option value="supplement" ${item.categorie === 'supplement' ? 'selected' : ''}>🌿 Supplément</option>
+            </select>
+          </div>
+          <div>
+            <label class="${editLabelCls}">Nom</label>
+            <input id="edit-nom" type="text" required value="${escapeHTML(item.nom)}" class="${editInputCls}" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="${editLabelCls}">Dose</label>
+              <input id="edit-dose" type="text" value="${escapeHTML(item.dose)}" class="${editInputCls}" />
+            </div>
+            <div>
+              <label class="${editLabelCls}">Moment</label>
+              <select id="edit-moment" class="${editInputCls}">
+                ${moments.map(m => `<option value="${m}" ${item.moment === m ? 'selected' : ''}>${m}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        `;
+      } else if (category === 'santePrises') {
+        editTitleEl.textContent = 'Modifier la prise';
+        editFieldsEl.innerHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="${editLabelCls}">Date</label>
+              <input id="edit-date" type="date" required value="${escapeHTML(item.date)}" class="${editInputCls}" />
+            </div>
+            <div>
+              <label class="${editLabelCls}">Heure</label>
+              <input id="edit-heure" type="time" value="${escapeHTML(timeToInputValue(item.heure))}" class="${editInputCls}" />
+            </div>
+          </div>
+          <div>
+            <label class="${editLabelCls}">Catégorie</label>
+            <select id="edit-categorie" class="${editInputCls}">
+              <option value="medicament" ${item.categorie === 'medicament' ? 'selected' : ''}>💊 Médicament</option>
+              <option value="supplement" ${item.categorie === 'supplement' ? 'selected' : ''}>🌿 Supplément</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="${editLabelCls}">Nom</label>
+              <input id="edit-nom" type="text" required value="${escapeHTML(item.nom)}" class="${editInputCls}" />
+            </div>
+            <div>
+              <label class="${editLabelCls}">Dose</label>
+              <input id="edit-dose" type="text" value="${escapeHTML(item.dose)}" class="${editInputCls}" />
+            </div>
+          </div>
+          <div>
+            <label class="${editLabelCls}">Note</label>
+            <input id="edit-note" type="text" value="${escapeHTML(item.note)}" class="${editInputCls}" />
+          </div>
+        `;
+      } else if (category === 'constantes') {
+        editTitleEl.textContent = 'Modifier la constante';
+        const contextes = ['À jeun', 'Avant repas', 'Après repas (2h)', 'Au coucher', 'Autre'];
+        editFieldsEl.innerHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="${editLabelCls}">Date</label>
+              <input id="edit-date" type="date" required value="${escapeHTML(item.date)}" class="${editInputCls}" />
+            </div>
+            <div>
+              <label class="${editLabelCls}">Heure</label>
+              <input id="edit-heure" type="time" value="${escapeHTML(timeToInputValue(item.heure))}" class="${editInputCls}" />
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="${editLabelCls}">Systolique</label>
+              <input id="edit-sys" type="number" min="0" max="260" value="${item.systolique || ''}" class="${editInputCls}" />
+            </div>
+            <div>
+              <label class="${editLabelCls}">Diastolique</label>
+              <input id="edit-dia" type="number" min="0" max="160" value="${item.diastolique || ''}" class="${editInputCls}" />
+            </div>
+            <div>
+              <label class="${editLabelCls}">Pouls (bpm)</label>
+              <input id="edit-pouls" type="number" min="0" max="220" value="${item.pouls || ''}" class="${editInputCls}" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="${editLabelCls}">Glucose (mmol/L)</label>
+              <input id="edit-glucose" type="number" step="0.1" min="0" max="35" value="${item.glucose || ''}" class="${editInputCls}" />
+            </div>
+            <div>
+              <label class="${editLabelCls}">Contexte</label>
+              <select id="edit-contexte" class="${editInputCls}">
+                ${contextes.map(c => `<option value="${c}" ${item.contexte === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="${editLabelCls}">Note</label>
+            <input id="edit-note" type="text" value="${escapeHTML(item.note)}" class="${editInputCls}" />
+          </div>
+        `;
+      } else if (category === 'todo') {
+        editTitleEl.textContent = 'Modifier la tâche';
+        editFieldsEl.innerHTML = `
+          <div>
+            <label class="${editLabelCls}">Tâche</label>
+            <input id="edit-titre" type="text" required value="${escapeHTML(item.titre)}" class="${editInputCls}" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="${editLabelCls}">Priorité</label>
+              <select id="edit-priorite" class="${editInputCls}">
+                <option value="normale" ${item.priorite !== 'haute' ? 'selected' : ''}>Normale</option>
+                <option value="haute" ${item.priorite === 'haute' ? 'selected' : ''}>🔥 Haute</option>
+              </select>
+            </div>
+            <div>
+              <label class="${editLabelCls}">Échéance</label>
+              <input id="edit-echeance" type="date" value="${escapeHTML(item.echeance || '')}" class="${editInputCls}" />
+            </div>
+          </div>
+        `;
+      }
+
+      editModalEl.classList.remove('hidden');
+      editModalEl.classList.add('flex');
+    }
+
+    document.getElementById('form-edit').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!state.editingContext) return;
+      const { category, id } = state.editingContext;
+      const item = (state[category] || []).find(x => x.id === id);
+      if (!item) return;
+
+      const sheetMap = {
+        poids: 'Poids',
+        nourriture: 'Nourriture',
+        entrainement: 'Entrainement',
+        santeRoutine: 'SanteRoutine',
+        santePrises: 'SantePrises',
+        constantes: 'Constantes',
+        todo: 'Todo'
+      };
+
+      if (category === 'poids') {
+        const val = parseFloat(document.getElementById('edit-valeur').value);
+        if (isNaN(val) || val <= 0) return;
+        item.date = normalizeDate(document.getElementById('edit-date').value);
+        item.unite = document.getElementById('edit-unite').value === 'kg' ? 'kg' : 'lbs';
+        item.valeur = Number(val.toFixed(1));
+        item.note = document.getElementById('edit-note').value.trim();
+      } else if (category === 'nourriture') {
+        item.date = normalizeDate(document.getElementById('edit-date').value);
+        item.heure = normalizeTime(document.getElementById('edit-heure').value);
+        item.aliment = document.getElementById('edit-aliment').value.trim() || item.aliment;
+        item.statut = document.getElementById('edit-statut').value === 'prevu' ? 'prevu' : 'mange';
+        item.moment = document.getElementById('edit-moment').value || '';
+        item.glucides = Math.round(Number(document.getElementById('edit-glucides').value) || 0);
+        item.proteines = Math.round(Number(document.getElementById('edit-proteines').value) || 0);
+        item.calories = Math.round(Number(document.getElementById('edit-calories').value) || 0);
+        item.jeune = document.getElementById('edit-jeune').checked;
+      } else if (category === 'entrainement') {
+        item.date = normalizeDate(document.getElementById('edit-date').value);
+        item.heure = normalizeTime(document.getElementById('edit-heure').value);
+        item.type = document.getElementById('edit-type').value || 'Autre';
+        item.categorie = document.getElementById('edit-categorie').value || '';
+        item.machine = document.getElementById('edit-machine').value || '';
+        item.poids = Number(document.getElementById('edit-poids').value) || 0;
+        item.series = Math.round(Number(document.getElementById('edit-series').value) || 0);
+        item.reps = Math.round(Number(document.getElementById('edit-reps').value) || 0);
+        item.duree = Math.round(Number(document.getElementById('edit-duree').value) || 0);
+        item.pas = Math.round(Number(document.getElementById('edit-pas').value) || 0);
+        item.note = document.getElementById('edit-note').value.trim();
+      } else if (category === 'santeRoutine') {
+        item.categorie = document.getElementById('edit-categorie').value === 'supplement' ? 'supplement' : 'medicament';
+        item.nom = document.getElementById('edit-nom').value.trim() || item.nom;
+        item.dose = document.getElementById('edit-dose').value.trim();
+        item.moment = document.getElementById('edit-moment').value || 'Matin';
+      } else if (category === 'santePrises') {
+        item.date = normalizeDate(document.getElementById('edit-date').value);
+        item.heure = normalizeTime(document.getElementById('edit-heure').value);
+        item.categorie = document.getElementById('edit-categorie').value === 'supplement' ? 'supplement' : 'medicament';
+        item.nom = document.getElementById('edit-nom').value.trim() || item.nom;
+        item.dose = document.getElementById('edit-dose').value.trim();
+        item.note = document.getElementById('edit-note').value.trim();
+      } else if (category === 'constantes') {
+        item.date = normalizeDate(document.getElementById('edit-date').value);
+        item.heure = normalizeTime(document.getElementById('edit-heure').value);
+        item.systolique = Math.round(Number(document.getElementById('edit-sys').value) || 0);
+        item.diastolique = Math.round(Number(document.getElementById('edit-dia').value) || 0);
+        item.pouls = Math.round(Number(document.getElementById('edit-pouls').value) || 0);
+        item.glucose = Number(parseFloat(document.getElementById('edit-glucose').value) || 0);
+        item.contexte = document.getElementById('edit-contexte').value || 'À jeun';
+        item.note = document.getElementById('edit-note').value.trim();
+      } else if (category === 'todo') {
+        item.titre = document.getElementById('edit-titre').value.trim() || item.titre;
+        item.priorite = document.getElementById('edit-priorite').value === 'haute' ? 'haute' : 'normale';
+        item.echeance = document.getElementById('edit-echeance').value ? normalizeDate(document.getElementById('edit-echeance').value) : '';
+      }
+
+      saveLocalData();
+      renderAll();
+      closeEditModal();
+      showToast('Modification enregistrée !');
+      pushToSheets({ action: 'update', sheet: sheetMap[category], row: item });
+    });
+
+    // ==========================================
+    // 5. NAVIGATION ENTRE ONGLETS
+    // ==========================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      ['poids', 'nourriture', 'entrainement', 'sante', 'todo'].forEach(t => {
+        const sec = document.getElementById(`tab-${t}`);
+        if (!sec) return;
+        if (t === tabName) sec.classList.remove('hidden');
+        else sec.classList.add('hidden');
+      });
+
+      document.querySelectorAll('.nav-btn-desktop').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.className = 'nav-btn-desktop flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-sm font-semibold transition-all bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400';
+        } else {
+          btn.className = 'nav-btn-desktop flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-sm font-semibold transition-all text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800';
+        }
+      });
+
+      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.add('text-blue-600', 'dark:text-blue-400');
+          btn.classList.remove('text-slate-400', 'dark:text-slate-500');
+        } else {
+          btn.classList.remove('text-blue-600', 'dark:text-blue-400');
+          btn.classList.add('text-slate-400', 'dark:text-slate-500');
+        }
+      });
+
+      if (tabName === 'entrainement') {
+        if (typeof refreshWorkoutTimeDefault === 'function') refreshWorkoutTimeDefault();
+        const wWeightEl = document.getElementById('input-workout-weight');
+        const wRepsEl = document.getElementById('input-workout-reps');
+        if (wWeightEl && wRepsEl && !wWeightEl.value && !wRepsEl.value && typeof prefillFromLastMachine === 'function') {
+          prefillFromLastMachine(state.gymMachine);
+        }
+      } else if (tabName === 'sante' && state.santeCat === 'constantes') {
+        if (typeof refreshConstantesDateTimeDefault === 'function') refreshConstantesDateTimeDefault();
+      }
+    }
+
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    
