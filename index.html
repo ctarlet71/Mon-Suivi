@@ -543,52 +543,6 @@
         </button>
       </div>
 
-      <!-- Statistiques : cachées à l'ouverture, affichées ensemble sur demande -->
-      <button id="btn-gym-stats" type="button" aria-expanded="false" aria-controls="gym-stats-panel" class="w-full bg-white dark:bg-slate-900 rounded-2xl px-4 py-3 shadow-sm border border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-2 text-left">
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">📊 Mes statistiques</span>
-        <span id="gym-stats-label" class="text-xs font-semibold text-blue-600 dark:text-blue-400">Afficher</span>
-      </button>
-      <div id="gym-stats-panel" class="hidden space-y-4">
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 shadow-sm border border-slate-200/70 dark:border-slate-800 text-center">
-          <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Séances (sem.)</div>
-          <div id="stat-workout-sessions" class="mt-1 text-xl font-bold text-blue-600 dark:text-blue-400">0</div>
-          <div id="stat-workout-sessions-today" class="text-xs font-medium text-slate-400 mt-0.5">Auj. : 0</div>
-        </div>
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 shadow-sm border border-slate-200/70 dark:border-slate-800 text-center">
-          <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Séries (sem.)</div>
-          <div id="stat-workout-sets" class="mt-1 text-xl font-bold text-indigo-600 dark:text-indigo-400">0</div>
-        </div>
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 shadow-sm border border-slate-200/70 dark:border-slate-800 text-center">
-          <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Minutes</div>
-          <div id="stat-workout-minutes" class="mt-1 text-xl font-bold text-emerald-600 dark:text-emerald-400">0</div>
-        </div>
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 shadow-sm border border-slate-200/70 dark:border-slate-800 text-center">
-          <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pas</div>
-          <div id="stat-workout-steps" class="mt-1 text-xl font-bold text-amber-600 dark:text-amber-400">0</div>
-        </div>
-      </div>
-
-      <!-- Pas par jour (montre) -->
-      <div id="steps-card" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">👟 Mes pas</h3>
-          <span id="steps-day" class="text-sm font-bold text-amber-600 dark:text-amber-400"></span>
-        </div>
-        <div id="steps-chart" class="w-full h-32"></div>
-        <div id="steps-stats" class="grid grid-cols-3 gap-2 text-center text-xs text-slate-500 dark:text-slate-400"></div>
-        <p class="text-xs text-slate-400">30 derniers jours. Touchez une barre pour voir cette journée. La moyenne ne compte pas aujourd'hui.</p>
-      </div>
-
-      <!-- Volume de musculation par semaine -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-1.5">
-        <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Volume par semaine, du lundi au dimanche</div>
-        <p id="week-vol-current" class="text-xs font-semibold text-slate-700 dark:text-slate-200"></p>
-        <div id="week-vol-chart" class="w-full h-40 flex items-center justify-center text-xs text-slate-400"></div>
-        <div class="flex items-center justify-center gap-4 text-xs text-slate-400"><span>🔴 Push</span><span>🔵 Pull</span><span>🟢 Leg</span></div>
-      </div>
-      </div>
-
       <!-- Volume de musculation du jour par groupe -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-3">
         <div class="flex items-center justify-between gap-2">
@@ -596,16 +550,6 @@
         </div>
         <div id="vol-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
         <p id="vol-note" class="text-xs text-slate-400"></p>
-      </div>
-
-      <!-- Mes séances types -->
-      <div id="templates-card" class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">📋 Mes séances</h3>
-          <button id="btn-new-template" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors">+ Créer</button>
-        </div>
-        <div id="template-chips" class="flex flex-wrap gap-2"></div>
-        <div id="session-panel" class="hidden space-y-2"></div>
       </div>
 
       <form id="form-workout" class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-3">
@@ -709,6 +653,62 @@
           </button>
         </div>
       </form>
+
+      <!-- Statistiques : cachées à l'ouverture, affichées ensemble sur demande -->
+      <button id="btn-gym-stats" type="button" aria-expanded="false" aria-controls="gym-stats-panel" class="w-full bg-white dark:bg-slate-900 rounded-2xl px-4 py-3 shadow-sm border border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-2 text-left">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">📊 Mes statistiques</span>
+        <span id="gym-stats-label" class="text-xs font-semibold text-blue-600 dark:text-blue-400">Afficher</span>
+      </button>
+      <div id="gym-stats-panel" class="hidden space-y-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 shadow-sm border border-slate-200/70 dark:border-slate-800 text-center">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Séances (sem.)</div>
+          <div id="stat-workout-sessions" class="mt-1 text-xl font-bold text-blue-600 dark:text-blue-400">0</div>
+          <div id="stat-workout-sessions-today" class="text-xs font-medium text-slate-400 mt-0.5">Auj. : 0</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 shadow-sm border border-slate-200/70 dark:border-slate-800 text-center">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Séries (sem.)</div>
+          <div id="stat-workout-sets" class="mt-1 text-xl font-bold text-indigo-600 dark:text-indigo-400">0</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 shadow-sm border border-slate-200/70 dark:border-slate-800 text-center">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Minutes</div>
+          <div id="stat-workout-minutes" class="mt-1 text-xl font-bold text-emerald-600 dark:text-emerald-400">0</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 shadow-sm border border-slate-200/70 dark:border-slate-800 text-center">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pas</div>
+          <div id="stat-workout-steps" class="mt-1 text-xl font-bold text-amber-600 dark:text-amber-400">0</div>
+        </div>
+      </div>
+
+      <!-- Pas par jour (montre) -->
+      <div id="steps-card" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">👟 Mes pas</h3>
+          <span id="steps-day" class="text-sm font-bold text-amber-600 dark:text-amber-400"></span>
+        </div>
+        <div id="steps-chart" class="w-full h-32"></div>
+        <div id="steps-stats" class="grid grid-cols-3 gap-2 text-center text-xs text-slate-500 dark:text-slate-400"></div>
+        <p class="text-xs text-slate-400">30 derniers jours. Touchez une barre pour voir cette journée. La moyenne ne compte pas aujourd'hui.</p>
+      </div>
+
+      <!-- Volume de musculation par semaine -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-1.5">
+        <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Volume par semaine, du lundi au dimanche</div>
+        <p id="week-vol-current" class="text-xs font-semibold text-slate-700 dark:text-slate-200"></p>
+        <div id="week-vol-chart" class="w-full h-40 flex items-center justify-center text-xs text-slate-400"></div>
+        <div class="flex items-center justify-center gap-4 text-xs text-slate-400"><span>🔴 Push</span><span>🔵 Pull</span><span>🟢 Leg</span></div>
+      </div>
+      </div>
+
+      <!-- Mes séances types -->
+      <div id="templates-card" class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">📋 Mes séances</h3>
+          <button id="btn-new-template" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors">+ Créer</button>
+        </div>
+        <div id="template-chips" class="flex flex-wrap gap-2"></div>
+        <div id="session-panel" class="hidden space-y-2"></div>
+      </div>
 
       <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800 overflow-hidden">
         <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
@@ -887,36 +887,6 @@
 
         <button id="btn-open-report" type="button" class="w-full py-2.5 px-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">📄 Rapport pour le médecin</button>
 
-        <!-- Glycémie en continu (Libre) -->
-        <div id="cgm-card" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">📈 Glycémie en continu</h3>
-            <span id="cgm-last" class="text-xs font-semibold text-slate-500 dark:text-slate-400"></span>
-          </div>
-          <div id="cgm-chart" class="w-full h-44 flex items-center justify-center text-sm text-slate-400"></div>
-          <div id="cgm-stats" class="grid grid-cols-3 gap-2 text-center text-xs text-slate-500 dark:text-slate-400"></div>
-          <div id="cgm-meals"></div>
-          <div id="cgm-walks"></div>
-          <details id="cgm-rank" class="text-sm">
-            <summary class="cursor-pointer text-xs font-bold text-blue-600 dark:text-blue-400 py-1">Comparer mes repas · 30 jours</summary>
-            <div id="cgm-rank-body" class="pt-2 space-y-3"></div>
-          </details>
-          <p class="text-xs text-slate-400">Bande verte : 3,9 à 10,0 mmol/L. La marche, le stress et les médicaments jouent aussi sur la courbe. Ne changez pas un traitement à partir de cet écran : fiez-vous à l'app Libre et à votre équipe de soins.</p>
-        </div>
-
-        <!-- Graphique pression 30 jours -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Pression · 30 derniers jours</span>
-            <span class="flex items-center gap-3 text-xs text-slate-400">
-              <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-rose-500 inline-block rounded"></span>Systolique</span>
-              <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-indigo-500 inline-block rounded"></span>Diastolique</span>
-            </span>
-          </div>
-          <div id="bp-chart" class="w-full h-44 flex items-center justify-center text-sm text-slate-400"></div>
-          <p class="text-xs text-slate-400 mt-1">Lignes pointillées : seuil de 130/80 (Hypertension Canada). Couleurs indicatives : vert = sous le seuil, orange = au-dessus, rouge = très élevé ou trop bas.</p>
-        </div>
-
         <!-- Formulaire saisie Constantes -->
         <form id="form-constantes" class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-3">
           <div class="flex items-center justify-between">
@@ -965,6 +935,43 @@
             </button>
           </div>
         </form>
+
+        <!-- Courbes : cachées à l'ouverture, affichées ensemble sur demande -->
+        <button id="btn-const-charts" type="button" aria-expanded="false" aria-controls="const-charts-panel" class="w-full bg-white dark:bg-slate-900 rounded-2xl px-4 py-3 shadow-sm border border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-2 text-left">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">📈 Pression et glycémie</span>
+          <span id="const-charts-label" class="text-xs font-semibold text-blue-600 dark:text-blue-400">Afficher</span>
+        </button>
+        <div id="const-charts-panel" class="hidden space-y-4">
+        <!-- Graphique pression 30 jours -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Pression · 30 derniers jours</span>
+            <span class="flex items-center gap-3 text-xs text-slate-400">
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-rose-500 inline-block rounded"></span>Systolique</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-indigo-500 inline-block rounded"></span>Diastolique</span>
+            </span>
+          </div>
+          <div id="bp-chart" class="w-full h-44 flex items-center justify-center text-sm text-slate-400"></div>
+          <p class="text-xs text-slate-400 mt-1">Lignes pointillées : seuil de 130/80 (Hypertension Canada). Couleurs indicatives : vert = sous le seuil, orange = au-dessus, rouge = très élevé ou trop bas.</p>
+        </div>
+
+        <!-- Glycémie en continu (Libre) -->
+        <div id="cgm-card" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">📈 Glycémie en continu</h3>
+            <span id="cgm-last" class="text-xs font-semibold text-slate-500 dark:text-slate-400"></span>
+          </div>
+          <div id="cgm-chart" class="w-full h-44 flex items-center justify-center text-sm text-slate-400"></div>
+          <div id="cgm-stats" class="grid grid-cols-3 gap-2 text-center text-xs text-slate-500 dark:text-slate-400"></div>
+          <div id="cgm-meals"></div>
+          <div id="cgm-walks"></div>
+          <details id="cgm-rank" class="text-sm">
+            <summary class="cursor-pointer text-xs font-bold text-blue-600 dark:text-blue-400 py-1">Comparer mes repas · 30 jours</summary>
+            <div id="cgm-rank-body" class="pt-2 space-y-3"></div>
+          </details>
+          <p class="text-xs text-slate-400">Bande verte : 3,9 à 10,0 mmol/L. La marche, le stress et les médicaments jouent aussi sur la courbe. Ne changez pas un traitement à partir de cet écran : fiez-vous à l'app Libre et à votre équipe de soins.</p>
+        </div>
+        </div>
 
         <!-- Historique Constantes -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800 overflow-hidden">
@@ -1136,7 +1143,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres &amp; Synchronisation</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.27</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.28</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1611,7 +1618,7 @@
       "⏸️ Palier : votre moyenne a très peu bougé depuis deux semaines. C'est fréquent. Regardez aussi votre tour de taille.": "⏸️ Meseta: su promedio casi no ha cambiado en dos semanas. Es frecuente. Mire también su cintura.",
       "Rythme rapide : plus de 1 % de votre poids par semaine. Gardez assez de protéines. Si vous prenez un médicament pour le diabète ou la pression, parlez-en à votre médecin ou pharmacien : la dose peut devoir être revue.": "Ritmo rápido: más del 1 % de su peso por semana. Mantenga suficientes proteínas. Si toma un medicamento para la diabetes o la presión, hable con su médico o farmacéutico: puede que haya que revisar la dosis.",
       "Les premières semaines comprennent une perte d'eau : la pente ralentit souvent ensuite, et la date peut reculer.": "Las primeras semanas incluyen pérdida de agua: la pendiente suele frenarse después y la fecha puede retrasarse.",
-      "👟 Mes pas": "👟 Mis pasos", "📊 Mes statistiques": "📊 Mis estadísticas", "Afficher": "Mostrar", "Masquer": "Ocultar", "Masquer les anciennes questions": "Ocultar las preguntas anteriores",
+      "👟 Mes pas": "👟 Mis pasos", "📊 Mes statistiques": "📊 Mis estadísticas", "📈 Pression et glycémie": "📈 Presión y glucosa", "Afficher": "Mostrar", "Masquer": "Ocultar", "Masquer les anciennes questions": "Ocultar las preguntas anteriores",
       "30 derniers jours. Touchez une barre pour voir cette journée. La moyenne ne compte pas aujourd'hui.": "Últimos 30 días. Toque una barra para ver ese día. El promedio no cuenta hoy.",
       "Moyenne 7 jours": "Promedio 7 días",
       "Moyenne 30 jours": "Promedio 30 días",
@@ -6170,12 +6177,18 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
         }).join('')}</svg>`;
     }
 
-    document.getElementById('btn-gym-stats').addEventListener('click', () => {
-      const closed = document.getElementById('gym-stats-panel').classList.toggle('hidden');
-      document.getElementById('btn-gym-stats').setAttribute('aria-expanded', String(!closed));
-      document.getElementById('gym-stats-label').textContent = closed ? 'Afficher' : 'Masquer';
-      if (!closed) { renderSteps(); renderWeekVolume(); }
-    });
+    // Panneaux cachés à l'ouverture ; les graphiques sont redessinés à l'affichage, une fois leur largeur connue
+    function bindReveal(btnId, panelId, labelId, onOpen) {
+      const btn = document.getElementById(btnId);
+      btn.addEventListener('click', () => {
+        const closed = document.getElementById(panelId).classList.toggle('hidden');
+        btn.setAttribute('aria-expanded', String(!closed));
+        document.getElementById(labelId).textContent = closed ? 'Afficher' : 'Masquer';
+        if (!closed) onOpen();
+      });
+    }
+    bindReveal('btn-gym-stats', 'gym-stats-panel', 'gym-stats-label', () => { renderSteps(); renderWeekVolume(); });
+    bindReveal('btn-const-charts', 'const-charts-panel', 'const-charts-label', () => { renderBPChart(); renderCgm(); });
 
     function renderSteps() {
       const today = getTodayISO();
