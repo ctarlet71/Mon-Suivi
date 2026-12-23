@@ -1121,7 +1121,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres &amp; Synchronisation</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.33</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.34</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1186,6 +1186,7 @@
         <div class="text-xs font-bold text-slate-700 dark:text-slate-200">4. Glycémie en continu et activité</div>
         <div id="phone-steps" class="hidden space-y-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
           <p id="phone-steps-status" class="text-xs font-semibold text-slate-600 dark:text-slate-300"></p>
+          <p id="phone-walks-status" class="hidden text-xs font-semibold text-slate-600 dark:text-slate-300"></p>
           <button id="btn-phone-steps" type="button" class="w-full py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors"></button>
         </div>
         <p id="libre-status" class="text-xs font-semibold text-slate-500 dark:text-slate-400"></p>
@@ -1540,6 +1541,7 @@
     const STORAGE_FOOD_FAVORITES_KEY = 'mon_suivi_food_favorites';
     const STORAGE_MACHINES_KEY = 'mon_suivi_custom_machines';
     const STORAGE_MOMENTS_KEY = 'mon_suivi_moments';
+    const STORAGE_PHONE_WALKS_KEY = 'mon_suivi_marches_vues';
     const STORAGE_TEMPLATES_KEY = 'mon_suivi_templates';
     const STORAGE_SESSION_KEY = 'mon_suivi_session';
     const STORAGE_WAIST_KEY = 'mon_suivi_waist';
@@ -1631,6 +1633,10 @@
       "👟 Pas automatiques : accès non autorisé": "👟 Pasos automáticos: acceso no autorizado",
       "⚠️ Health Connect ne répond pas. Réessayez plus tard.": "⚠️ Health Connect no responde. Inténtelo más tarde.",
       "👟 Pas automatiques : activés": "👟 Pasos automáticos: activados",
+      "🚶 Marches : accès non autorisé": "🚶 Caminatas: acceso no autorizado",
+      "⚠️ Marches : lecture impossible. Réessayez plus tard.": "⚠️ Caminatas: lectura imposible. Inténtelo más tarde.",
+      "🚶 Aucune marche enregistrée aujourd'hui dans Health Connect": "🚶 Ninguna caminata registrada hoy en Health Connect",
+      "Autoriser l'accès aux marches": "Autorizar el acceso a las caminatas",
       "Autoriser l'accès aux pas": "Autorizar el acceso a los pasos",
       "Actualiser les pas": "Actualizar los pasos",
       "Importer": "Importar",
@@ -2211,6 +2217,7 @@
     // Règles pour les phrases construites avec des valeurs (ordre : du plus précis au plus général)
     // g(i) = groupe i tel quel ; t(i) = groupe i traduit ; pl(n, sing, plur) = accord
     const I18N_ES_RULES = [
+      [/^🚶 Marches et exercices reçus aujourd'hui : (\d+)$/, (m) => `🚶 Caminatas y ejercicios recibidos hoy: ${m[1]}`],
       [/^(\d+) % de votre moyenne sur 30 jours$/, (m) => `${m[1]} % de su promedio de 30 días`],
       [/^👟 Aucun pas reçu aujourd'hui \(lu à (.+)\)$/, (m) => `👟 Ningún paso recibido hoy (leído a las ${m[1]})`],
       [/^👟 Aujourd'hui : (\d+) pas de (Samsung Health|Health Connect) \(lu à (.+)\)$/, (m) => `👟 Hoy: ${m[1]} pasos de ${m[2]} (leído a las ${m[3]})`],
@@ -2696,6 +2703,7 @@
         const rawCgm = JSON.parse(localStorage.getItem(STORAGE_CGM_KEY) || '{}');
         setCgm(rawCgm.cgm);
         setPas(rawCgm.pas);
+        phoneWalksSeen = JSON.parse(localStorage.getItem(STORAGE_PHONE_WALKS_KEY) || '[]');
         setTemplates(JSON.parse(localStorage.getItem(STORAGE_TEMPLATES_KEY) || '[]'));
         setWaist(JSON.parse(localStorage.getItem(STORAGE_WAIST_KEY) || '[]'));
         const rawChat = localStorage.getItem(STORAGE_CHAT_KEY);
@@ -2790,6 +2798,7 @@
     // Toutes les écritures passent par cette file unique, envoyée une par une dans l'ordre.
     // Évite les doublons (update arrivé avant add) et les lignes fantômes (delete avant add).
     const MAX_SERVER_ATTEMPTS = 3;
+    let phoneWalksSeen = [];   // ids Health Connect déjà traités : une marche supprimée ne revient pas
     let isFlushingQueue = false;
     let localMutationSeq = 0;
 
@@ -2909,6 +2918,9 @@
         } else if (id === 'customMachines' && Array.isArray(parsed)) {
           setCustomMachines(parsed);
           localStorage.setItem(STORAGE_MACHINES_KEY, JSON.stringify(state.customMachines));
+        } else if (id === 'marchesVues' && Array.isArray(parsed)) {
+          phoneWalksSeen = parsed;
+          localStorage.setItem(STORAGE_PHONE_WALKS_KEY, JSON.stringify(parsed));
         } else if (id === 'workoutTemplates' && Array.isArray(parsed)) {
           setTemplates(parsed);
           localStorage.setItem(STORAGE_TEMPLATES_KEY, JSON.stringify(state.templates));
@@ -7218,6 +7230,11 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
       const m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);
       return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) : NaN;
     }
+    // Deux activités du même jour qui se chevauchent : la même, venue de deux sources
+    function overlapsActivity(a, b) {
+      const s = heureToMinutes(a.heure), t = heureToMinutes(b.heure);
+      return a.date === b.date && s !== null && t !== null && s < t + (Number(b.duree) || 1) && t < s + (Number(a.duree) || 1);
+    }
     async function parseSamsung(files, sinceISO) {
       const today = getTodayISO();
       const trend = {}, summary = {}, walks = [];
@@ -7267,6 +7284,7 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
       const fresh = walks.filter(w => {
         if (known.has(w.id) || seen.has(w.id)) return false;
         seen.add(w.id);
+        if (state.entrainement.some(x => x.id.startsWith('sh-hc-') && overlapsActivity(x, w))) return false;
         return !state.entrainement.some(x => x.date === w.date && x.type === w.type && !x.id.startsWith('sh-')
           && (heureToMinutes(x.heure) === null || Math.abs(heureToMinutes(x.heure) - heureToMinutes(w.heure)) <= 45));
       });
@@ -7311,9 +7329,42 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
         : !today ? `👟 Aucun pas reçu aujourd'hui (lu à ${phoneStepsAt})`
         : today.s === 'samsung' ? `👟 Aujourd'hui : ${today.n} pas de Samsung Health (lu à ${phoneStepsAt})`
         : `👟 Aujourd'hui : ${today.n} pas de Health Connect (lu à ${phoneStepsAt})`;
+      const n = (phoneSteps?.marches || []).filter(a => a.debut.startsWith(getTodayISO())).length;
+      const walksEl = document.getElementById('phone-walks-status');
+      walksEl.classList.toggle('hidden', etat !== 'ok' || !phoneSteps?.exercices);
+      walksEl.textContent = phoneSteps?.exercices === 'refuse' ? '🚶 Marches : accès non autorisé'
+        : phoneSteps?.exercices === 'erreur' ? '⚠️ Marches : lecture impossible. Réessayez plus tard.'
+        : n ? `🚶 Marches et exercices reçus aujourd'hui : ${n}` : "🚶 Aucune marche enregistrée aujourd'hui dans Health Connect";
       const btn = document.getElementById('btn-phone-steps');
-      btn.textContent = etat === 'refuse' ? "Autoriser l'accès aux pas" : 'Actualiser les pas';
+      btn.textContent = etat === 'refuse' ? "Autoriser l'accès aux pas" : phoneSteps?.exercices === 'refuse' ? "Autoriser l'accès aux marches" : 'Actualiser les pas';
       btn.classList.toggle('hidden', etat === 'indisponible');
+    }
+    // Marches et exercices lus dans Health Connect : [{ id, debut: 'AAAA-MM-JJTHH:MM', min, t: ['Marche', ''], s }]
+    function newPhoneWalks(list) {
+      const seen = new Set(phoneWalksSeen.map(x => x.id));
+      const known = new Set(state.entrainement.map(w => w.id));
+      const today = getTodayISO();
+      const read = list.filter(a => /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(a.debut) && a.debut.slice(0, 10) <= today && a.min >= 5 && a.min <= 1440 && !seen.has(a.id));
+      const fresh = [];
+      // Samsung Health d'abord : une autre app peut avoir enregistré la même marche
+      read.sort((a, b) => (b.s === 'samsung') - (a.s === 'samsung')).forEach(a => {
+        const w = {
+          id: `sh-hc-${a.id}`, date: a.debut.slice(0, 10), heure: a.debut.slice(11).replace(':', 'h'), type: a.t[0], categorie: '', machine: '',
+          poids: 0, unite: '', series: 0, reps: 0, duree: a.min, pas: 0, note: [a.s === 'samsung' ? 'Samsung Health' : 'Health Connect', a.t[1]].filter(Boolean).join(' · ')
+        };
+        if (known.has(w.id) || fresh.some(x => overlapsActivity(x, w))) return;
+        // Musculation mise à part, une activité déjà notée au même moment (à la main ou par fichier) n'est pas doublée
+        if (state.entrainement.some(x => x.type !== 'Musculation' && x.date === w.date && (overlapsActivity(x, w)
+          || (x.type === w.type && !x.id.startsWith('sh-') && (heureToMinutes(x.heure) === null || Math.abs(heureToMinutes(x.heure) - heureToMinutes(w.heure)) <= 45))))) return;
+        fresh.push(w);
+      });
+      if (read.length) {
+        // Au-delà de 40 jours, Health Connect ne les renvoie plus
+        const limit = shiftDateISO(today, -40);
+        phoneWalksSeen = [...phoneWalksSeen.filter(x => x.d >= limit), ...read.map(a => ({ id: a.id, d: a.debut.slice(0, 10) }))];
+        localStorage.setItem(STORAGE_PHONE_WALKS_KEY, JSON.stringify(phoneWalksSeen));
+      }
+      return { fresh, changed: read.length > 0 };
     }
     // Un total déjà enregistré n'est jamais diminué : une lecture partielle ne peut pas le dégrader
     window.recevoirPas = (r) => {
@@ -7324,12 +7375,18 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
       if (getSyncUrl() && !(Number(localStorage.getItem(STORAGE_SCRIPT_V_KEY)) >= 320)) return;
       const higher = Object.fromEntries(Object.entries(r.pas)
         .filter(([d, x]) => ISO_DAY.test(d) && x.n > (state.pas[d] || 0) && x.n < 200000).map(([d, x]) => [d, x.n]));
-      if (!Object.keys(higher).length) return;
-      importSteps(higher);
-      renderAll();
+      const { fresh, changed } = newPhoneWalks(Array.isArray(r.marches) ? r.marches : []);
+      if (Object.keys(higher).length) importSteps(higher);
+      if (fresh.length) {
+        state.entrainement.push(...fresh);
+        pushLot('Entrainement', fresh, 200);
+        saveLocalData();
+      }
+      if (changed) syncParamToSheets('marchesVues', phoneWalksSeen);
+      if (fresh.length || Object.keys(higher).length) renderAll();
     };
     document.getElementById('btn-phone-steps').addEventListener('click', () => {
-      if ((phoneSteps ? phoneSteps.etat : ANDROID.etatPas()) === 'refuse') ANDROID.demanderPas();
+      if ((phoneSteps ? phoneSteps.etat : ANDROID.etatPas()) === 'refuse' || phoneSteps?.exercices === 'refuse') ANDROID.demanderPas();
       else if (getSyncUrl()) syncFromSheets(true);
       else readPhoneSteps();
     });
