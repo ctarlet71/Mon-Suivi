@@ -654,6 +654,9 @@
         </div>
       </form>
 
+      <!-- « Mes pas » vient ici quand le type Marche est choisi (voir renderSteps) -->
+      <div id="steps-walk-slot" class="hidden"></div>
+
       <!-- Statistiques : cachées à l'ouverture, affichées ensemble sur demande -->
       <button id="btn-gym-stats" type="button" aria-expanded="false" aria-controls="gym-stats-panel" class="w-full bg-white dark:bg-slate-900 rounded-2xl px-4 py-3 shadow-sm border border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-2 text-left">
         <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">📊 Mes statistiques</span>
@@ -681,7 +684,8 @@
       </div>
 
       <!-- Pas par jour (montre) -->
-      <div id="steps-card" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-3">
+      <div id="steps-stats-slot">
+      <div id="steps-card" class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">👟 Mes pas</h3>
           <span id="steps-day" class="text-sm font-bold text-amber-600 dark:text-amber-400"></span>
@@ -695,6 +699,7 @@
         <div id="steps-chart" class="w-full h-32"></div>
         <div id="steps-stats" class="grid grid-cols-3 gap-2 text-center text-xs text-slate-500 dark:text-slate-400"></div>
         <p id="steps-note" class="text-xs text-slate-400"></p>
+      </div>
       </div>
 
       <!-- Volume de musculation par semaine -->
@@ -1116,7 +1121,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres &amp; Synchronisation</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.32</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.33</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -5931,6 +5936,7 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
       btn.addEventListener('click', () => {
         state.workoutType = btn.dataset.type;
         updateWorkoutTypeUI();
+        renderSteps();
       });
     });
 
@@ -6181,8 +6187,14 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
       const days = Array.from({ length: 30 }, (_, i) => shiftDateISO(today, i - 29)).map(d => ({ d, n: stepsOn(d) }));
       const selected = stepsOn(state.gymDate);
       const has = days.some(x => x.n) || selected > 0;
-      document.getElementById('steps-card').classList.toggle('hidden', !has);
-      if (!has) return;
+      // Une seule carte : sous le formulaire en mode Marche (toujours visible), sinon dans « Mes statistiques »
+      const walking = state.workoutType === 'Marche';
+      const place = document.getElementById(walking ? 'steps-walk-slot' : 'steps-stats-slot');
+      const card = document.getElementById('steps-card');
+      if (card.parentElement !== place) place.appendChild(card);
+      document.getElementById('steps-walk-slot').classList.toggle('hidden', !walking);
+      document.getElementById('steps-stats-slot').classList.toggle('hidden', walking || !has);
+      if (!has && !walking) return;
       const num = (v) => Math.round(v).toLocaleString(APP_LOCALE);
       document.getElementById('steps-day').textContent = `${formatDateFR(state.gymDate)} : ${selected ? num(selected) : '--'}`;
       const range = state.stepsRange;
