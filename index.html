@@ -628,7 +628,7 @@
           </div>
         </div>
 
-        <!-- Raccourcis Cardio / Marche fréquents + Durée & Pas -->
+        <!-- Raccourcis fréquents (cachés pour Marche) + Durée & Pas -->
         <div id="workout-cardio-fields" class="space-y-2.5">
           <div id="workout-cardio-shortcuts" class="hidden space-y-1.5">
             <div class="text-xs font-bold uppercase tracking-wider text-slate-400">⚡ Ajout rapide (1 clic)</div>
@@ -1127,7 +1127,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres &amp; Synchronisation</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.35</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.36</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -5872,11 +5872,17 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
       });
     });
 
-    // --- Raccourcis Cardio / Marche en 1 clic (#13) ---
+    // --- Raccourcis en 1 clic (#13), sauf pour Marche ---
     function renderCardioShortcuts() {
       const wrap = document.getElementById('workout-cardio-shortcuts');
       const chips = document.getElementById('workout-cardio-chips');
       if (!wrap || !chips) return;
+      // Marche : seulement la saisie à la main, sans ajout rapide
+      if (state.workoutType === 'Marche') {
+        wrap.classList.add('hidden');
+        chips.innerHTML = '';
+        return;
+      }
 
       const freqMap = new Map();
       state.entrainement
