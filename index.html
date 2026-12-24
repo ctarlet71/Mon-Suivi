@@ -1221,7 +1221,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres &amp; Synchronisation</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.53</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.54</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2463,6 +2463,17 @@
       "Élément supprimé": "Elemento eliminado",
       "Réponse non JSON du script (vérifiez le déploiement « Tout le monde »)": "Respuesta no JSON del script (verifique la implementación «Cualquier usuario»)",
       "Erreur inconnue du script": "Error desconocido del script",
+      "7 derniers jours": "Últimos 7 días",
+      "🔄 Pour monter moins": "🔄 Para subir menos",
+      "Repas proches, déjà mesurés": "Comidas parecidas, ya medidas",
+      "Échanges proposés : touchez pour choisir": "Cambios propuestos: toque para elegir",
+      "✨ Proposer des échanges": "✨ Proponer cambios",
+      "⏳ Recherche en cours...": "⏳ Buscando...",
+      "montée inconnue": "subida desconocida",
+      "Aucun échange utile trouvé pour ce repas.": "No se encontró ningún cambio útil para esta comida.",
+      "Échanges non reçus. Réessayez dans un instant.": "Cambios no recibidos. Vuelva a intentarlo en un momento.",
+      "Échange mis dans le formulaire.": "Cambio puesto en el formulario.",
+      "D'après votre repas de départ et vos repas moins riches en glucides.": "Según su comida inicial y sus comidas con menos carbohidratos.",
       "📈 Prévision de la glycémie": "📈 Previsión de la glucosa",
       "peu de données": "pocos datos",
       "(peu de données)": "(pocos datos)",
@@ -2491,6 +2502,7 @@
     // Règles pour les phrases construites avec des valeurs (ordre : du plus précis au plus général)
     // g(i) = groupe i tel quel ; t(i) = groupe i traduit ; pl(n, sing, plur) = accord
     const I18N_ES_RULES = [
+      [/^(\d+) g de glucides au lieu de (\d+)$/, (m) => `${m[1]} g de carbohidratos en vez de ${m[2]}`],
       [/^(\d+) exercices?$/, (m) => `${m[1]} ${pl(m[1], 'ejercicio', 'ejercicios')}`],
       [/^Terminé \((\d+) ajoutés?\)$/, (m) => `Listo (${m[1]} ${pl(m[1], 'añadido', 'añadidos')})`],
       [/^\+ Créer « (.+) »$/, (m) => `+ Crear «${m[1]}»`],
@@ -5327,7 +5339,7 @@ ${listStr}` }] }],
     const isMorning = (t) => t < 630;
     function forecastData() {
       if (!forecastCache) {
-        const all = measuredMeals(90).map(({ p, e }) => ({ key: forecastKey(p.name), carbs: p.carbs, morning: isMorning(p.t), rise: e.rise, peakAt: e.peakAt,
+        const all = measuredMeals(90).map(({ p, e }) => ({ key: forecastKey(p.name), name: p.name, cals: p.cals, carbs: p.carbs, morning: isMorning(p.t), rise: e.rise, peakAt: e.peakAt,
           active: e.walked || activityBetween(p.date, p.t, p.end + 120).length > 0 }));
         forecastCache = { meals: all.filter(x => !x.active), active: all.filter(x => x.active) };
       }
@@ -5371,13 +5383,16 @@ ${listStr}` }] }],
     }
     const riseLevel = (n) => (n < 2 ? 'ok' : (n < 4 ? 'warn' : 'high'));
 
+    let forecastHtml = '';
     function drawForecast() {
       const box = document.getElementById('food-forecast');
+      // Réécrit seulement si le texte change : quitter une case en touchant un bouton d'ici ne doit pas l'effacer sous le doigt
+      const put = (html) => { if (html !== forecastHtml) box.innerHTML = forecastHtml = html; };
       const name = foodNameInput.value.trim();
       const today = getTodayISO(), planned = state.foodStatus === 'prevu';
       const show = name.length >= 3 && state.foodDate >= today && Object.keys(state.cgm).length > 0;
       box.classList.toggle('hidden', !show);
-      if (!show) { box.innerHTML = ''; return; }
+      if (!show) { put(''); return; }
       const now = nowMinutes(), typed = heureToMinutes(document.getElementById('input-food-heure').value);
       const moment = document.getElementById('input-food-moment').value;
       const t = typed ?? (planned || state.foodDate > today ? null : now);
@@ -5385,7 +5400,7 @@ ${listStr}` }] }],
       const nowEating = !planned && state.foodDate === today && Math.abs(t - now) <= 30;
       const current = nowEating ? glucoseBetween(today, now - 20, now).at(-1) : null;
       if (current && current.v < 4) {
-        box.innerHTML = `${head()}<p class="font-semibold text-red-700 dark:text-red-300">Glycémie sous 4,0 : pas de prévision. Traitez d'abord l'hypoglycémie.</p>`;
+        put(`${head()}<p class="font-semibold text-red-700 dark:text-red-300">Glycémie sous 4,0 : pas de prévision. Traitez d'abord l'hypoglycémie.</p>`);
         return;
       }
       // Déjà mangé depuis moins de 90 min : la courbe ne sépare pas les deux, on prévoit l'ensemble
@@ -5396,23 +5411,27 @@ ${listStr}` }] }],
       const carbs = own === null ? null : own + extra;
       const { meals, active } = forecastData();
       const key = forecastKey([...before.map(f => f.aliment), name].join(', '));
-      const p = own === null && before.length ? { kind: 'none', same: 0 } : forecastMeal({ key, carbs, morning: t !== null ? isMorning(t) : moment ? moment === 'Déjeuner' : null }, meals);
+      const morning = t !== null ? isMorning(t) : moment ? moment === 'Déjeuner' : null;
+      let p = own === null && before.length ? { kind: 'none', same: 0 } : forecastMeal({ key, carbs, morning }, meals);
+      if (p.kind !== 'same' && swapPicked?.name === name && swapPicked.carbs === carbs) p = { ...swapPicked.p, swapped: true };
+      swapMeal = { name, own: own ?? p.carbs, extra, beforeNames: before.map(f => f.aliment), key, morning, p };
       if (p.kind === 'none') {
         const skipped = active.filter(x => sameMeal(x, key, carbs) || (carbs !== null && Math.abs(x.carbs - carbs) <= likeGap(carbs))).length;
-        box.innerHTML = head() + (carbs === null
+        put(head() + (carbs === null
           ? `<p>${getGeminiKey() ? 'Touchez « Calculer les nutriments » pour voir la prévision.' : 'Entrez les glucides pour voir la prévision.'}</p>`
           : `<p class="font-semibold text-slate-700 dark:text-slate-200">Pas encore assez de données pour prévoir.</p>
             <p>Il faut un des deux, mesuré par le capteur :</p>
             <ul class="space-y-0.5"><li>le même repas : ${p.same} sur ${FORECAST_SAME}</li><li>des repas de ${p.from} à ${p.to} g de glucides : ${p.like} sur ${FORECAST_LIKE}</li></ul>
-            ${skipped ? `<p>${skipped} repas suivi${skipped > 1 ? 's' : ''} d'une activité, non compté${skipped > 1 ? 's' : ''}.</p>` : ''}`);
+            ${skipped ? `<p>${skipped} repas suivi${skipped > 1 ? 's' : ''} d'une activité, non compté${skipped > 1 ? 's' : ''}.</p>` : ''}`) + (carbs >= 25 ? swapBlock() : ''));
         return;
       }
       const err = forecastError();
       const f1 = (n) => n.toFixed(1);
-      const basis = p.kind === 'same' ? `D'après les ${p.n} fois où vous avez pris ce repas.`
+      const basis = p.swapped ? "D'après votre repas de départ et vos repas moins riches en glucides."
+        : p.kind === 'same' ? `D'après les ${p.n} fois où vous avez pris ce repas.`
         : p.morning === null ? `D'après ${p.n} de vos repas aux glucides semblables.`
         : p.morning ? `D'après ${p.n} de vos repas du matin aux glucides semblables.` : `D'après ${p.n} de vos repas aux glucides semblables, après 10h30.`;
-      box.innerHTML = `${head(p.few ? '<span class="px-2 py-0.5 rounded-md font-bold shrink-0 bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">peu de données</span>' : '')}
+      put(`${head(p.few ? '<span class="px-2 py-0.5 rounded-md font-bold shrink-0 bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">peu de données</span>' : '')}
         <div class="flex flex-wrap items-baseline gap-x-2"><span><strong class="text-xl ${LEVEL_STYLES[riseLevel(p.rise)].text}" data-noi18n>${riseText(p)}</strong> <span>mmol/L environ</span></span><span>entre ${f1(p.lo)} et ${f1(p.hi)}</span></div>
         ${before.length ? `<p>Pour l'ensemble, avec les ${extra} g de glucides déjà notés depuis moins de 90 min.</p>`
           : current ? `<p class="text-slate-700 dark:text-slate-200">Maintenant ${f1(current.v)} : sommet vers ${f1(current.v + p.rise)}${p.rise >= 1 ? `, environ ${p.peakAt} min après` : ''}</p>`
@@ -5420,8 +5439,120 @@ ${listStr}` }] }],
         <p>${basis}</p>
         ${carbs === null && p.carbs ? `<p>Pour votre quantité habituelle, ${p.carbs} g de glucides.</p>` : ''}
         ${err ? `<p>Essayée sur ${err.n} repas déjà mesurés : erreur moyenne de ${f1(err.avg)}.</p>` : ''}
-        <p>Sans activité dans les 2 h. Estimation seulement : ne vous en servez pas pour décider d'un traitement ou d'une dose.</p>`;
+        <p>Sans activité dans les 2 h. Estimation seulement : ne vous en servez pas pour décider d'un traitement ou d'une dose.</p>${p.rise >= 2 ? swapBlock() : ''}`);
     }
+
+    // --- Échanges d'aliments : le même repas avec moins de glucides ---
+    // Gemini propose l'échange et ses nutriments ; la montée vient seulement de ses propres repas mesurés.
+    let swapMeal = null;   // repas décrit par la prévision affichée
+    let swapState = null;  // { id, busy, error, list } : dernière demande
+    let swapPicked = null; // échange mis dans le formulaire : même chiffre que dans la liste
+    const swapId = () => `${swapMeal.name}|${swapMeal.own}`;
+
+    function swapForecast(carbs, name) {
+      const { p, own, extra, beforeNames, morning } = swapMeal;
+      const { meals } = forecastData();
+      const to = forecastMeal({ key: forecastKey([...beforeNames, name].join(', ')), carbs: carbs + extra, morning }, meals);
+      if (to.kind !== 'like' || p.kind !== 'same') return to;
+      // Ce repas le fait monter plus (ou moins) que ses autres repas aux mêmes glucides : l'échange en tient compte
+      const from = forecastMeal({ key: '', carbs: own + extra, morning }, meals);
+      if (from.kind === 'none' || from.rise < 0.5) return { kind: 'none' };
+      const k = Math.min(2, Math.max(0.5, p.rise / from.rise));
+      return { ...to, rise: to.rise * k, lo: to.lo * k, hi: to.hi * k };
+    }
+    // Repas déjà mesurés qui partagent un aliment avec celui-ci et montent d'au moins 1 mmol/L de moins
+    function swapKnown() {
+      const { p, key, beforeNames, morning } = swapMeal;
+      if (p.kind === 'none' || beforeNames.length) return [];
+      const parts = key.split('|').filter(Boolean);
+      const cals = optMacro(document.getElementById(FOOD_MACROS.calories).value);
+      const map = new Map();
+      forecastData().meals.forEach(x => {
+        if (x.key === key || (morning !== null && x.morning !== morning) || x.cals < (cals ? cals / 2 : 200) || !x.key.split('|').some(k => parts.includes(k))) return;
+        map.set(x.key, [...(map.get(x.key) || []), x]);
+      });
+      return [...map.values()].map(l => ({ name: l[0].name, n: l.length, carbs: Math.round(avgOf(l.map(x => x.carbs))), rise: avgOf(l.map(x => x.rise)) }))
+        .filter(x => x.rise <= p.rise - 1).sort((a, b) => a.rise - b.rise).slice(0, 2);
+    }
+    function swapBlock() {
+      const known = swapKnown();
+      const st = swapState?.id === swapId() ? swapState : null;
+      if (!known.length && !getGeminiKey()) return '';
+      const chip = (x) => `<span class="px-1.5 py-0.5 rounded font-bold shrink-0 whitespace-nowrap ${LEVEL_STYLES[riseLevel(x.rise)].chip}" data-noi18n>≈ ${riseText(x)}</span>`;
+      const knownRows = known.map(x => `<li class="flex items-start justify-between gap-2 py-1.5"><span class="min-w-0"><span class="block break-words font-semibold text-slate-800 dark:text-slate-100" data-noi18n>${escapeHTML(x.name)}</span><span>${x.carbs}g G</span> <span data-noi18n>· ×${x.n}</span></span>${chip(x)}</li>`).join('');
+      const rows = (st?.list || []).map((x, i) => {
+        const to = swapForecast(x.values.glucides, x.repas);
+        return `<li><button type="button" data-swap="${i}" class="w-full min-h-[44px] py-1.5 flex items-start justify-between gap-2 text-left"><span class="min-w-0"><span class="block break-words font-semibold text-slate-800 dark:text-slate-100" data-noi18n>${escapeHTML(x.echange)}</span><span>${x.values.glucides} g de glucides au lieu de ${swapMeal.own}</span></span>${to.kind === 'none' ? '<span class="shrink-0">montée inconnue</span>' : chip(to)}</button></li>`;
+      }).join('');
+      const list = (title, html) => (html ? `<div><div class="font-semibold text-slate-600 dark:text-slate-300">${title}</div><ul class="divide-y divide-slate-200 dark:divide-slate-700">${html}</ul></div>` : '');
+      return `<div id="food-swaps" class="pt-2 mt-1 border-t border-slate-200 dark:border-slate-700 space-y-2">
+        <div class="font-bold text-slate-700 dark:text-slate-200">🔄 Pour monter moins</div>
+        ${list('Repas proches, déjà mesurés', knownRows)}
+        ${list('Échanges proposés : touchez pour choisir', rows)}
+        ${st?.error ? `<p class="text-amber-700 dark:text-amber-300">${escapeHTML(st.error)}</p>` : ''}
+        ${getGeminiKey() && !rows ? `<button type="button" data-swap-ask ${st?.busy ? 'disabled' : ''} class="w-full py-2 px-3 rounded-xl bg-violet-50 hover:bg-violet-100 dark:bg-violet-950/60 dark:hover:bg-violet-900/60 disabled:opacity-60 text-violet-700 dark:text-violet-300 border border-violet-200/70 dark:border-violet-800 text-sm font-bold">${st?.busy ? '⏳ Recherche en cours...' : '✨ Proposer des échanges'}</button>` : ''}</div>`;
+    }
+
+    async function askSwaps() {
+      const meal = swapMeal;
+      const mine = swapState = { id: swapId(), busy: true };
+      drawForecast();
+      try {
+        if (navigator.onLine === false) throw new Error('Hors ligne');
+        const cells = Object.entries(FOOD_MACROS).map(([k, id]) => [k, optMacro(document.getElementById(id).value)]).filter(([k, v]) => k !== 'glucides' && v !== null).map(([k, v]) => `${k} ${v}`);
+        const count = new Map();
+        const since = shiftDateISO(getTodayISO(), -60);
+        state.nourriture.filter(f => f.date >= since && !f.jeune).flatMap(f => foodParts(f.aliment)).forEach(x => {
+          const k = foodKey(x);
+          count.set(k, { name: x, n: (count.get(k)?.n || 0) + 1 });
+        });
+        const usual = [...count.values()].sort((a, b) => b.n - a.n).slice(0, 40).map(x => x.name.slice(0, 40)).join(', ');
+        const KEYS = Object.keys(FOOD_MACROS);
+        const result = await fetchGeminiWithBackoff({
+          contents: [{ role: 'user', parts: [{ text: `Tu es un nutritionniste au Québec (fr-CA). Voici un repas : ${meal.name} (glucides ${meal.own}${cells.length ? `, ${cells.join(', ')}` : ''}).
+Propose de 1 à 3 échanges simples pour qu'il contienne nettement moins de glucides (au moins 30 % de moins) : remplace un seul aliment par un autre de même rôle dans l'assiette, en quantité semblable, et garde le reste du repas identique. Le résultat doit rester un vrai repas appétissant. Préfère, quand cela convient, des aliments qu'il mange déjà : ${usual || 'inconnus'}.
+Aucun conseil médical. Retourne UNIQUEMENT un JSON avec un tableau "items" contenant pour chaque échange : echange (court, ex. : « Brocoli à la place du riz »), repas (le repas complet après l'échange, avec les quantités, écrit comme dans un journal, 80 caractères au plus), et les valeurs du repas COMPLET après l'échange, cohérentes avec celles du repas de départ : glucides (totaux, fibres incluses, en g), fibres (g), proteines (g), lipides (g), calories (kcal).${aiLangNote()}` }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: { type: 'OBJECT', required: ['items'], properties: { items: { type: 'ARRAY', items: {
+              type: 'OBJECT', required: ['echange', 'repas', ...KEYS],
+              properties: { echange: { type: 'STRING' }, repas: { type: 'STRING' }, ...Object.fromEntries(KEYS.map(k => [k, { type: 'NUMBER' }])) }
+            } } } }
+          }
+        }, 22000);
+        const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawJson) throw new Error('Réponse vide');
+        const items = parseGeminiJson(rawJson).items;
+        mine.list = (Array.isArray(items) ? items : []).map(x => ({ echange: String(x?.echange || '').trim().slice(0, 100), repas: String(x?.repas || '').trim().slice(0, 120),
+          values: Object.fromEntries(KEYS.map(k => [k, optMacro(x?.[k])])) }))
+          .filter(x => x.echange && x.repas && KEYS.every(k => x.values[k] !== null) && x.values.glucides <= meal.own * 0.8).slice(0, 3)
+          .sort((a, b) => a.values.glucides - b.values.glucides);
+        mine.list.forEach(x => { x.values.fibres = Math.min(x.values.fibres, x.values.glucides); });
+        if (!mine.list.length) mine.error = 'Aucun échange utile trouvé pour ce repas.';
+      } catch (err) {
+        console.error('Erreur échanges:', err);
+        mine.error = err?.apiMessage || 'Échanges non reçus. Réessayez dans un instant.';
+      } finally {
+        mine.busy = false;
+        if (swapState === mine) drawForecast();
+      }
+    }
+    // Le repas échangé remplace celui du formulaire ; rien n'est enregistré avant « Ajouter »
+    function pickSwap(x) {
+      const p = swapForecast(x.values.glucides, x.repas);
+      swapPicked = p.kind === 'none' ? null : { name: x.repas, carbs: x.values.glucides + swapMeal.extra, p };
+      foodNameInput.value = x.repas;
+      syncNoFastBox();
+      fillFoodMacros(x.values);
+      Object.values(FOOD_MACROS).forEach(id => { document.getElementById(id).dataset.calc = '1'; });
+      foodCalcName = x.repas;
+      showToast('Échange mis dans le formulaire.');
+    }
+    document.getElementById('food-forecast').addEventListener('click', (e) => {
+      if (e.target.closest('[data-swap-ask]')) { askSwaps(); return; }
+      const btn = e.target.closest('[data-swap]');
+      if (btn) pickSwap(swapState.list[Number(btn.dataset.swap)]);
+    });
     ['input', 'change'].forEach(type => document.getElementById('form-food').addEventListener(type, drawForecast));
 
     // Menus prévus : montée de chaque repas (même jour, même moment), montrée sur son premier aliment
