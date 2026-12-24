@@ -1065,13 +1065,20 @@
             <label for="input-coach-food" class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Aliment à tester</label>
             <select id="input-coach-food" data-noi18n class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500"></select>
           </div>
+          <div>
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Façon</div>
+            <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800" role="group" aria-label="Façon">
+              <button type="button" data-coach-way="">Sans marche</button>
+              <button type="button" data-coach-way="marche">🚶 Avec marche</button>
+            </div>
+          </div>
           <div class="flex items-center justify-between gap-3">
             <label for="input-coach-wake" class="text-xs font-bold text-slate-500 dark:text-slate-400">Heure de mon réveil</label>
             <input id="input-coach-wake" type="time" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500" />
           </div>
           <div id="coach-checks" role="status" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 space-y-1.5"></div>
           <button id="btn-coach-start" type="button" class="w-full py-3 rounded-xl font-semibold text-sm disabled:opacity-40"></button>
-          <p class="text-xs text-slate-500 dark:text-slate-400 leading-snug">Pesez la portion. Ensuite, seulement de l'eau pendant 3 heures, sans marche ni gym. Si vous prenez un café avant, prenez-le toujours de la même façon.</p>
+          <p id="coach-rule" class="text-xs text-slate-500 dark:text-slate-400 leading-snug"></p>
           <p class="text-xs text-slate-500 dark:text-slate-400 leading-snug">Si vous prenez de l'insuline ou un médicament qui peut causer une hypoglycémie, parlez d'abord de ces tests à votre médecin ou à votre pharmacien. Ne changez pas vos médicaments pour un test.</p>
         </div>
       </div>
@@ -1214,7 +1221,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres &amp; Synchronisation</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.51</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.52</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1708,6 +1715,14 @@
     }
 
     const I18N_ES = {
+      "Façon": "Manera", "Sans marche": "Sin caminata", "🚶 Avec marche": "🚶 Con caminata", "marche non notée": "caminata no anotada", "Marche notée !": "¡Caminata anotada!", "🚶 Je viens de marcher 15 minutes": "🚶 Acabo de caminar 15 minutos",
+      "Marche notée. Seulement de l'eau et pas d'autre activité jusqu'à la fin.": "Caminata anotada. Solo agua y ninguna otra actividad hasta el final.",
+      "Marchez 15 minutes dans la première demi-heure. Ensuite, seulement de l'eau et pas d'autre activité.": "Camine 15 minutos en la primera media hora. Después, solo agua y ninguna otra actividad.",
+      "Pesez la portion. Marchez 15 minutes, au même rythme chaque fois, dans la première demi-heure. Ensuite, seulement de l'eau et pas d'autre activité jusqu'à 3 heures après le repas.": "Pese la porción. Camine 15 minutos, siempre al mismo ritmo, en la primera media hora. Después, solo agua y ninguna otra actividad hasta 3 horas después de comer.",
+      "Classer sans marche": "Clasificar sin caminata", "Classer avec marche": "Clasificar con caminata", "Comparer deux façons": "Comparar dos maneras", "Première façon": "Primera manera", "Deuxième façon": "Segunda manera",
+      "Testez le même aliment avec et sans marche, ou deux recettes (riz seul, riz au beurre). La comparaison apparaîtra ici.": "Pruebe el mismo alimento con y sin caminata, o dos recetas (arroz solo, arroz con mantequilla). La comparación aparecerá aquí.",
+      "Montées semblables : moins de 0,5 mmol/L d'écart.": "Subidas similares: menos de 0,5 mmol/L de diferencia.", "À confirmer : il faut au moins 2 tests valables de chaque façon.": "Por confirmar: se necesitan al menos 2 pruebas válidas de cada manera.",
+      "Les glucides diffèrent : une partie de l'écart peut venir de là.": "Los carbohidratos son distintos: parte de la diferencia puede venir de ahí.", "Variation moyenne depuis le départ, en mmol/L": "Variación media desde el inicio, en mmol/L",
       "Libellé": "Nombre", "Quantité": "Cantidad", "Ex. : Banane": "Ej.: Plátano", "Modifier cet aliment": "Modificar este alimento", "Aliment modifié": "Alimento modificado", "Aliment modifié, tests passés compris": "Alimento modificado, incluidas las pruebas anteriores", "Nouvelle quantité : les anciens tests restent dans le rapport": "Nueva cantidad: las pruebas anteriores siguen en el informe",
       "Corriger le libellé renomme aussi ses tests passés, dans Repas. Changer la quantité commence un nouveau suivi : les anciens tests gardent l'ancienne quantité dans le rapport.": "Corregir el nombre también cambia sus pruebas anteriores, en Comidas. Cambiar la cantidad inicia un nuevo seguimiento: las pruebas anteriores conservan la cantidad antigua en el informe.",
       "Touchez un aliment pour préparer son test, ou ✎ pour le modifier. Le retirer de la liste garde ses tests passés.": "Toque un alimento para preparar su prueba, o ✎ para modificarlo. Quitarlo de la lista conserva sus pruebas anteriores.",
@@ -2418,6 +2433,7 @@
       [/^Sommet environ (\d+) min après\.$/, (m) => `Pico unos ${m[1]} min después.`],
       [/^Pour votre quantité habituelle, (\d+) g de glucides\.$/, (m) => `Para su cantidad habitual, ${m[1]} g de carbohidratos.`],
       [/^Essayée sur (\d+) repas déjà mesurés : erreur moyenne de ([\d.]+)\.$/, (m) => `Probada con ${m[1]} comidas ya medidas: error medio de ${m[2]}.`],
+      [/^: montée plus basse de ([\d.]+) mmol\/L$/, (m) => `: subida menor en ${m[1]} mmol/L`],
       [/^Ma liste \((\d+)\)$/, (m) => `Mi lista (${m[1]})`],
       [/^testé (\d+) fois$/, (m) => `probado ${m[1]} veces`],
       [/^(\d+) valables?$/, (m) => `${m[1]} ${m[1] === '1' ? 'válida' : 'válidas'}`],
@@ -2820,7 +2836,7 @@
       macroTargets: { carbs: 0, protein: 0, cals: 0 },
       foodFavorites: [],
       noFastFoods: [], // aliments qui ne coupent pas le jeûne : [{ aliment }]
-      foodTests: { foods: null, tests: [], wake: '' }, // coach : aliments à tester (null = liste de départ), repas testés, réveil
+      foodTests: { foods: null, tests: [], walks: [], wake: '' }, // coach : aliments à tester (null = liste de départ), repas testés, réveil
       foodDate: getTodayISO(),
       foodStatus: 'mange',
       workoutType: 'Musculation',
@@ -7912,6 +7928,24 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
         + hint(NOTE_HELP) + hint('×1 = mesuré une seule fois, à confirmer.') + hint('🚶 = repas suivi d\'une marche ou de cardio, classé à part du même repas sans activité.');
     }
 
+    // Deux courbes superposées, alignées sur leur début : lines = [[{ t: minutes, v: variation }], ...]
+    const PAIR_COLORS = [['stroke-blue-600 dark:stroke-blue-500', 'bg-blue-600 dark:bg-blue-500'], ['stroke-amber-600', 'bg-amber-600']];
+    function drawPairChart(box, lines) {
+      const { width: W, height: H } = chartSize(box, 160);
+      const vals = lines.flat().map(q => q.v);
+      const top = Math.max(2, Math.ceil(Math.max(...vals))), low = Math.min(0, Math.floor(Math.min(...vals)));
+      const end = Math.max(180, ...lines.flat().map(q => q.t));
+      const pL = 24, pR = 8, pT = 8, pB = 18;
+      const X = (t) => pL + (t / end) * (W - pL - pR), Y = (v) => pT + ((top - v) / (top - low)) * (H - pT - pB);
+      const stepV = Math.max(1, Math.ceil((top - low) / 4)), marks = [];
+      for (let v = Math.ceil(low / stepV) * stepV; v <= top; v += stepV) marks.push(v);
+      const hours = Array.from({ length: Math.floor(end / 60) + 1 }, (_, i) => i);
+      box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-full" data-noi18n>
+        ${marks.map(v => `<line x1="${pL}" x2="${W - pR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="${v ? 'stroke-slate-100 dark:stroke-slate-800' : 'stroke-slate-300 dark:stroke-slate-600'}"/><text x="${pL - 5}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end" class="fill-slate-400 text-[11px]">${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}</text>`).join('')}
+        ${hours.map(h => `<text x="${X(h * 60).toFixed(1)}" y="${H - 4}" text-anchor="${h ? (X(h * 60) > W - 20 ? 'end' : 'middle') : 'start'}" class="fill-slate-400 text-[11px]">${h ? `${h} h` : '0'}</text>`).join('')}
+        ${lines.map((l, i) => `<polyline data-pair-line fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"${i ? ' stroke-dasharray="6 4"' : ''} class="${PAIR_COLORS[i][0]}" points="${l.map(q => `${X(q.t).toFixed(1)},${Y(q.v).toFixed(1)}`).join(' ')}"/>`).join('')}</svg>`;
+    }
+
     // Deux repas superposés, alignés sur leur début
     function defaultPair(all) {
       for (const a of all) {
@@ -7933,7 +7967,7 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
       }
       const auto = defaultPair(all);
       const pair = mealPair.map((id, i) => all.find(x => mealId(x) === id) || auto[i]);
-      const COLORS = [['stroke-blue-600 dark:stroke-blue-500', 'bg-blue-600 dark:bg-blue-500'], ['stroke-amber-600', 'bg-amber-600']];
+      const COLORS = PAIR_COLORS;
       const select = (i) => `<label class="flex items-center gap-2"><span class="w-3 h-3 rounded-full shrink-0 ${COLORS[i][1]}"></span>
         <select data-meal-pick="${i}" data-noi18n aria-label="${tr(i ? 'Deuxième repas' : 'Premier repas')}" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">${all.map(x =>
           `<option value="${mealId(x)}"${x === pair[i] ? ' selected' : ''}>${tr(formatDateFR(x.p.date))} ${hhmm(x.p.t)} · ${x.e.walked ? '🚶 ' : ''}${escapeHTML(x.p.name)}</option>`).join('')}</select></label>`;
@@ -7945,21 +7979,7 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
           ${row('Note', x => (x.e.note === null ? '--' : `${x.e.note}/10`))}${row('Montée', x => riseText(x.e))}${row('Pic après', x => `${x.e.peakAt} min`)}${row('Glycémie au départ', x => x.e.base.toFixed(1))}${row('Glucides', x => `${x.p.carbs} g`)}${row('Marche ou cardio', x => (x.e.walkMin >= 5 ? `${x.e.walkMin} min` : x.e.walked ? '🚶' : '--'))}
         </tbody></table>
         ${hint('Un seul essai de chaque repas ne suffit pas pour conclure : le sommeil, le stress et la glycémie de départ comptent aussi.')}`;
-      const box = document.getElementById('meal-pair-chart');
-      const { width: W, height: H } = chartSize(box, 160);
-      const lines = pair.map(x => x.e.pts.map(q => ({ t: Math.max(0, q.t), v: q.v - x.e.base })));
-      const vals = lines.flat().map(q => q.v);
-      const top = Math.max(2, Math.ceil(Math.max(...vals))), low = Math.min(0, Math.floor(Math.min(...vals)));
-      const end = Math.max(180, ...lines.flat().map(q => q.t));
-      const pL = 24, pR = 8, pT = 8, pB = 18;
-      const X = (t) => pL + (t / end) * (W - pL - pR), Y = (v) => pT + ((top - v) / (top - low)) * (H - pT - pB);
-      const stepV = Math.max(1, Math.ceil((top - low) / 4)), marks = [];
-      for (let v = Math.ceil(low / stepV) * stepV; v <= top; v += stepV) marks.push(v);
-      const hours = Array.from({ length: Math.floor(end / 60) + 1 }, (_, i) => i);
-      box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-full" data-noi18n>
-        ${marks.map(v => `<line x1="${pL}" x2="${W - pR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="${v ? 'stroke-slate-100 dark:stroke-slate-800' : 'stroke-slate-300 dark:stroke-slate-600'}"/><text x="${pL - 5}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end" class="fill-slate-400 text-[11px]">${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}</text>`).join('')}
-        ${hours.map(h => `<text x="${X(h * 60).toFixed(1)}" y="${H - 4}" text-anchor="${h ? (X(h * 60) > W - 20 ? 'end' : 'middle') : 'start'}" class="fill-slate-400 text-[11px]">${h ? `${h} h` : '0'}</text>`).join('')}
-        ${lines.map((l, i) => `<polyline data-pair-line fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"${i ? ' stroke-dasharray="6 4"' : ''} class="${COLORS[i][0]}" points="${l.map(q => `${X(q.t).toFixed(1)},${Y(q.v).toFixed(1)}`).join(' ')}"/>`).join('')}</svg>`;
+      drawPairChart(document.getElementById('meal-pair-chart'), pair.map(x => x.e.pts.map(q => ({ t: Math.max(0, q.t), v: q.v - x.e.base }))));
       body.querySelectorAll('[data-meal-pick]').forEach(sel => sel.addEventListener('change', () => {
         mealPair = pair.map(mealId);
         mealPair[Number(sel.dataset.mealPick)] = sel.value;
@@ -8226,9 +8246,12 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
       const o = obj && typeof obj === 'object' ? obj : {};
       const foods = new Map();
       (Array.isArray(o.foods) ? o.foods : []).forEach(x => { const n = typeof x === 'string' ? x.trim().slice(0, 80) : ''; if (n && !foods.has(testKey(n))) foods.set(testKey(n), n); });
+      const ids = (list) => [...new Set((Array.isArray(list) ? list : []).filter(x => typeof x === 'string' && /^[\w-]+$/.test(x)))].slice(-500);
+      const tests = ids(o.tests);
       return {
         foods: Array.isArray(o.foods) ? [...foods.values()].slice(0, 60) : null,
-        tests: [...new Set((Array.isArray(o.tests) ? o.tests : []).filter(x => typeof x === 'string' && /^[\w-]+$/.test(x)))].slice(-500),
+        tests,
+        walks: ids(o.walks).filter(x => tests.includes(x)), // parmi ces tests, ceux suivis d'une marche voulue
         wake: /^([01]\d|2[0-3]):[0-5]\d$/.test(o.wake) ? o.wake : ''
       };
     }
@@ -8272,8 +8295,8 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
     }
     // Activités qui touchent une plage : [{ t, end }]. Une marche de moins de 10 min ne compte pas.
     function activityBetween(date, from, to) {
-      return state.entrainement.map(w => ({ t: minutesFrom(date, w), min: Number(w.duree) || 0 })).filter(a => a.t !== null && (!a.min || a.min >= 10))
-        .map(a => ({ t: a.t, end: a.t + a.min })).filter(a => a.end > from && a.t < to).sort((a, b) => a.t - b.t);
+      return state.entrainement.map(w => ({ t: minutesFrom(date, w), min: Number(w.duree) || 0, walk: w.type === 'Marche' || w.type === 'Cardio' })).filter(a => a.t !== null && (!a.min || a.min >= 10))
+        .map(a => ({ t: a.t, end: a.t + a.min, walk: a.walk })).filter(a => a.end > from && a.t < to).sort((a, b) => a.t - b.t);
     }
     // Courbe stable : capteur seulement, écart d'au plus 0,7 mmol/L pendant l'heure qui précède. null = trop peu de lectures.
     function stableBefore(date, t) {
@@ -8297,7 +8320,11 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
         if (x >= t && x < until) issues.push(`autre aliment à ${hhmm(x % 1440)}`);
         else if (x < t && x > t - TEST_FAST_MIN) issues.push('moins de 6 h de jeûne avant');
       });
-      activityBetween(row.date, t - 60, until).forEach(a => issues.push(`activité à ${hhmm(((a.t % 1440) + 1440) % 1440)}`));
+      // Test « avec marche » : la marche des 2 h qui suivent fait partie du test, et doit durer au moins 10 min
+      const walk = state.foodTests.walks.includes(id);
+      const walkMin = activeMinutesAfter(row.date, t);
+      if (walk && done && walkMin < 10) issues.push('marche non notée');
+      activityBetween(row.date, t - 60, until).filter(a => !(walk && a.walk && a.t >= t && a.t < t + 120)).forEach(a => issues.push(`activité à ${hhmm(((a.t % 1440) + 1440) % 1440)}`));
       const stable = stableBefore(row.date, t);
       if (stable && !stable.ok) issues.push('départ instable');
       else if (!stable && done) issues.push('départ non vérifié');
@@ -8307,15 +8334,16 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
       const e = mealEffect({ date: row.date, t, end: t });
       const enough = Boolean(e) && e.pts.at(-1).t >= TEST_MIN - 30;
       if (done && !enough && !issues.length) issues.push('pas assez de lectures');
-      return { id, row, date: row.date, t, elapsed, done, e, enough, low, issues: [...new Set(issues)], base: glucoseBetween(row.date, t - 30, t + 5).at(-1) || null, last: pts.at(-1) || null, usable: done && enough && !issues.length };
+      return { id, row, walk, walkMin, name: (walk ? '🚶 ' : '') + row.aliment, date: row.date, t, elapsed, done, e, enough, low, issues: [...new Set(issues)], base: glucoseBetween(row.date, t - 30, t + 5).at(-1) || null, last: pts.at(-1) || null, usable: done && enough && !issues.length };
     }
     const allFoodTests = () => state.foodTests.tests.map(foodTest).filter(Boolean).sort((a, b) => b.date.localeCompare(a.date) || b.t - a.t);
-    // Par aliment, du plus fort effet au plus faible ; les moyennes ne prennent que les tests valables
+    const testGroupKey = (x) => testKey(x.row.aliment) + (x.walk ? '#marche' : '');
+    // Par aliment et par façon (avec ou sans marche), du plus fort effet au plus faible ; les moyennes ne prennent que les tests valables
     function foodTestGroups(all) {
       const map = new Map();
       all.filter(x => x.done).forEach(x => {
-        const k = testKey(x.row.aliment);
-        if (!map.has(k)) map.set(k, { key: k, name: x.row.aliment, tests: [] });
+        const k = testGroupKey(x);
+        if (!map.has(k)) map.set(k, { key: k, food: testKey(x.row.aliment), walk: x.walk, name: x.name, tests: [] });
         map.get(k).tests.push(x);
       });
       return [...map.values()].map(g => {
@@ -8325,7 +8353,7 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
     }
     // Aliment proposé : confirmer d'abord ce qui n'a qu'un test valable, puis ce qui n'en a aucun
     function nextTestFood(all) {
-      const n = (name) => all.filter(x => x.usable && testKey(x.row.aliment) === testKey(name)).length;
+      const n = (name) => all.filter(x => x.usable && !x.walk && testKey(x.row.aliment) === testKey(name)).length;
       const order = (name) => [1, 0][n(name)] ?? n(name);
       return testFoods().map((name, i) => ({ name, i, o: order(name) })).sort((a, b) => a.o - b.o || a.i - b.i)[0]?.name || '';
     }
@@ -8363,12 +8391,13 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
       const verdict = low ? "Pas de test maintenant. Traitez d'abord l'hypoglycémie."
         : otherDay ? 'Pas ce matin : le résultat ne serait pas fiable.'
         : no ? (until > now ? `Attendez au moins jusqu'à ${hhmm(until % 1440)}.` : 'Attendez encore un peu.')
-        : ask ? 'Presque prêt : vérifiez les points marqués « ? ».'
+        : ask ? 'Presque prêt : vérifiez les points marqués « ? ».'
         : "C'est stable, allez-y.";
       return { items, verdict, low, level: low ? 'high' : no ? 'warn' : ask ? 'none' : 'ok' };
     }
 
     let coachPanel = ''; // 'form' (préparer un test), 'list' (ma liste) ou rien
+    let coachWalk = false; // façon : avec une marche après
     let coachFood = ''; // choix fait à la main ; vide = aliment proposé
     const testChip = (x) => (x.usable ? noteChip(x.e.note) : '<span class="px-2 py-0.5 rounded-md text-xs font-bold shrink-0 whitespace-nowrap bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">à refaire</span>');
     const testFacts = (x) => (x.e ? `<span>départ ${x.e.base.toFixed(1)}</span><span>pic ${x.e.peak.toFixed(1)} après ${x.e.peakAt} min</span>${x.e.backAt ? `<span>retour après ${x.e.backAt} min</span>` : ''}` : '');
@@ -8402,20 +8431,21 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
         const x = running, min = Math.max(0, x.elapsed);
         const change = x.base && x.last ? Math.round((x.last.v - x.base.v) * 10) / 10 : null;
         live.innerHTML = `
-          <div class="font-bold text-slate-900 dark:text-white break-words" data-noi18n>${escapeHTML(x.row.aliment)}</div>
+          <div class="font-bold text-slate-900 dark:text-white break-words" data-noi18n>${escapeHTML(x.name)}</div>
           <div class="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div class="h-full rounded-full bg-violet-600" style="width:${Math.round((min / TEST_MIN) * 100)}%"></div></div>
           <div class="flex flex-wrap justify-between gap-x-3 text-xs text-slate-500 dark:text-slate-400"><span>${durText(min)} sur 3h00</span><span>Fin à ${hhmm((x.t + TEST_MIN) % 1440)}</span></div>
           ${x.low ? '<p class="p-3 rounded-xl bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 font-semibold">Glycémie sous 4,0. Oubliez le test : prenez 15 g de sucre rapide et remesurez après 15 minutes.</p>'
             : `<p class="text-slate-700 dark:text-slate-200">${change === null ? 'En attente des prochaines lectures du capteur.' : `<span>Départ</span> <strong data-noi18n>${x.base.v.toFixed(1)}</strong> · <span>maintenant</span> <strong data-noi18n>${x.last.v.toFixed(1)} (${signed(change)})</strong>`}</p>`}
           ${x.issues.length && !x.low ? `<p class="flex flex-wrap gap-x-2 text-xs"><span class="font-semibold text-slate-700 dark:text-slate-200">Ce test ne comptera pas :</span>${testIssues(x)}</p>` : ''}
-          ${x.issues.length ? '' : "<p class=\"text-xs text-slate-500 dark:text-slate-400\">Seulement de l'eau, sans marche ni gym, jusqu'à la fin.</p>"}
+          ${x.issues.length ? '' : `<p class="text-xs text-slate-500 dark:text-slate-400">${!x.walk ? "Seulement de l'eau, sans marche ni gym, jusqu'à la fin." : x.walkMin >= 10 ? "Marche notée. Seulement de l'eau et pas d'autre activité jusqu'à la fin." : "Marchez 15 minutes dans la première demi-heure. Ensuite, seulement de l'eau et pas d'autre activité."}</p>`}
+          ${x.walk && x.walkMin < 10 && min >= 15 && min <= 120 && !x.low ? '<button type="button" id="btn-coach-walked" class="w-full py-2.5 rounded-xl bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 text-xs font-semibold">🚶 Je viens de marcher 15 minutes</button>' : ''}
           <button type="button" data-test-remove="${x.id}" class="py-2 text-xs font-semibold text-slate-500 dark:text-slate-400 underline">Annuler le test</button>`;
       } else if (recent) {
         const x = recent;
-        const others = foodTestGroups(all).filter(g => g.n && g.key !== testKey(x.row.aliment)).slice(0, 3);
+        const others = foodTestGroups(all).filter(g => g.n && g.key !== testGroupKey(x)).slice(0, 3);
         live.innerHTML = `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 space-y-1.5">
           <div class="text-xs font-bold text-slate-500 dark:text-slate-400">Dernier résultat</div>
-          <div class="flex items-start justify-between gap-2"><span class="min-w-0 break-words font-bold text-slate-900 dark:text-white" data-noi18n>${escapeHTML(x.row.aliment)}${x.e ? ` · ${riseText(x.e)}` : ''}</span>${testChip(x)}</div>
+          <div class="flex items-start justify-between gap-2"><span class="min-w-0 break-words font-bold text-slate-900 dark:text-white" data-noi18n>${escapeHTML(x.name)}${x.e ? ` · ${riseText(x.e)}` : ''}</span>${testChip(x)}</div>
           <div class="flex flex-wrap gap-x-2 text-xs text-slate-500 dark:text-slate-400">${testFacts(x)}${testIssues(x)}</div>
           ${x.low ? '<p class="text-xs text-slate-600 dark:text-slate-300">Glycémie sous 4,0 pendant ce test : parlez-en à votre équipe de soins avant de le refaire.</p>' : ''}
           ${x.usable && others.length ? `<div class="pt-1 text-xs text-slate-600 dark:text-slate-300"><span class="font-semibold">Vos autres tests :</span><ul>${others.map(g => `<li class="flex justify-between gap-2" data-noi18n><span class="min-w-0 truncate">${escapeHTML(g.name)}</span><strong>${riseText(g)}</strong></li>`).join('')}</ul></div>` : ''}
@@ -8427,6 +8457,7 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
         });
       }
       bindTestRemove(live);
+      document.getElementById('btn-coach-walked')?.addEventListener('click', () => logTestWalk(running));
       if (coachPanel === 'list') renderCoachList(all, foods, Boolean(running));
       if (coachPanel !== 'form') return;
 
@@ -8435,6 +8466,14 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
       if (document.activeElement !== sel || !foods.includes(sel.value)) {
         sel.innerHTML = foods.map(f => `<option value="${escapeHTML(f)}"${f === pick ? ' selected' : ''}>${escapeHTML(f)}</option>`).join('');
       }
+      document.querySelectorAll('[data-coach-way]').forEach(btn => {
+        const on = (btn.dataset.coachWay === 'marche') === coachWalk;
+        btn.setAttribute('aria-pressed', String(on));
+        btn.className = `py-2 rounded-lg text-xs font-semibold transition-all ${on ? 'bg-white dark:bg-slate-950 text-violet-700 dark:text-violet-300 shadow-sm' : 'text-slate-600 dark:text-slate-300'}`;
+      });
+      document.getElementById('coach-rule').textContent = coachWalk
+        ? "Pesez la portion. Marchez 15 minutes, au même rythme chaque fois, dans la première demi-heure. Ensuite, seulement de l'eau et pas d'autre activité jusqu'à 3 heures après le repas."
+        : "Pesez la portion. Ensuite, seulement de l'eau pendant 3 heures, sans marche ni gym. Si vous prenez un café avant, prenez-le toujours de la même façon.";
       const wakeEl = document.getElementById('input-coach-wake');
       if (document.activeElement !== wakeEl) wakeEl.value = state.foodTests.wake;
       const c = coachChecks();
@@ -8452,7 +8491,7 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
     function testCountText(g) {
       if (!g) return '<span>jamais testé</span>';
       const total = g.tests.length;
-      return `<span>${total === 1 ? 'testé 1 fois' : `testé ${total} fois`}</span>${g.n < total ? `<span>${g.n} valable${g.n > 1 ? 's' : ''}</span>` : ''}<span>dernier : ${formatDateFR(g.tests[0].date)}</span>`;
+      return `<span>${total === 1 ? 'testé 1 fois' : `testé ${total} fois`}</span>${g.n < total ? `<span>${g.n} valable${g.n > 1 ? 's' : ''}</span>` : ''}${g.walks ? `<span data-noi18n>🚶 ×${g.walks}</span>` : ''}<span>dernier : ${formatDateFR(g.tests[0].date)}</span>`;
     }
     let coachEdit = ''; // aliment de la liste en cours de modification
     function renderCoachList(all, foods, busy) {
@@ -8469,7 +8508,15 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
           <div class="flex gap-2"><button type="submit" class="flex-1 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold">Enregistrer</button>
             <button type="button" id="btn-coach-edit-cancel" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold">Annuler</button></div></form></li>`;
       };
-      const groups = new Map(foodTestGroups(all).map(g => [g.key, g]));
+      // Toutes les façons comptent ; la montée affichée est celle sans marche
+      const groups = new Map();
+      foodTestGroups(all).forEach(g => {
+        const o = groups.get(g.food) || { tests: [], n: 0, walks: 0, rise: null };
+        o.tests = [...o.tests, ...g.tests].sort((a, b) => b.date.localeCompare(a.date) || b.t - a.t);
+        o.n += g.n;
+        if (g.walk) o.walks += g.tests.length; else o.rise = g.rise;
+        groups.set(g.food, o);
+      });
       const box = document.getElementById('coach-list-items');
       box.innerHTML = foods.length ? foods.map((f, i) => {
         if (f === coachEdit) return editForm(f);
@@ -8478,7 +8525,7 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
           <button type="button" data-coach-pick="${i}" ${busy ? 'disabled' : ''} class="flex-1 min-w-0 min-h-[44px] py-2 flex items-center justify-between gap-2 text-left">
             <span class="min-w-0"><span class="block break-words font-semibold text-slate-900 dark:text-white" data-noi18n>${escapeHTML(f)}</span>
               <span class="flex flex-wrap gap-x-2 text-xs text-slate-500 dark:text-slate-400">${testCountText(g)}</span></span>
-            ${g && g.n ? `<strong class="shrink-0 text-slate-800 dark:text-slate-100" data-noi18n>${riseText(g)}</strong>` : ''}</button>
+            ${g && g.rise !== null ? `<strong class="shrink-0 text-slate-800 dark:text-slate-100" data-noi18n>${riseText(g)}</strong>` : ''}</button>
           <button type="button" data-coach-edit="${i}" aria-label="Modifier cet aliment" class="w-10 h-11 shrink-0 text-slate-400 hover:text-violet-600 text-lg">✎</button>
           <button type="button" data-coach-drop="${i}" aria-label="Retirer de la liste" class="w-10 h-11 shrink-0 text-slate-400 hover:text-red-600 text-lg">×</button></li>`;
       }).join('') : `<li class="py-2 text-xs text-slate-400">Votre liste est vide. Ajoutez un aliment et sa portion.</li>`;
@@ -8537,6 +8584,17 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
       }));
     }
 
+    // Marche du test, si la montre ne l'a pas transmise. Une même marche reçue ensuite de Health Connect n'est pas doublée.
+    function logTestWalk(x) {
+      const start = Math.max(x.t, x.t + x.elapsed - 15);
+      const row = { id: generateId(), date: shiftDateISO(x.date, Math.floor(start / 1440)), heure: hhmm(start % 1440), type: 'Marche', categorie: '', machine: '', poids: 0, unite: '', series: 0, reps: 0, duree: 15, pas: 0, note: '' };
+      state.entrainement.push(row);
+      saveLocalData();
+      pushToSheets({ action: 'add', sheet: 'Entrainement', row });
+      renderAll();
+      showToast('Marche notée !');
+    }
+
     function startFoodTest() {
       const aliment = document.getElementById('input-coach-food').value;
       if (!aliment || coachChecks().low || allFoodTests().some(x => !x.done)) { renderCoach(); return; }
@@ -8553,8 +8611,9 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
       state.nourriture.push(row);
       saveLocalData();
       pushToSheets({ action: 'add', sheet: 'Nourriture', row });
-      saveFoodTests({ tests: [...state.foodTests.tests, row.id] });
+      saveFoodTests({ tests: [...state.foodTests.tests, row.id], walks: coachWalk ? [...state.foodTests.walks, row.id] : state.foodTests.walks });
       coachFood = '';
+      coachWalk = false;
       renderAll();
       showToast('Test commencé !');
       if (!before && !similar) fillBlankNutrients(row, KEYS);
@@ -8568,6 +8627,7 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
     }));
     document.querySelectorAll('[data-tests-report]').forEach(btn => btn.addEventListener('click', () => toggleReport(true, 'tests')));
     document.getElementById('btn-coach-start').addEventListener('click', startFoodTest);
+    document.querySelectorAll('[data-coach-way]').forEach(btn => btn.addEventListener('click', () => { coachWalk = btn.dataset.coachWay === 'marche'; renderCoach(); }));
     document.getElementById('input-coach-food').addEventListener('change', (e) => { coachFood = e.target.value; });
     document.getElementById('input-coach-wake').addEventListener('change', (e) => { saveFoodTests({ wake: e.target.value }); renderCoach(); });
     document.getElementById('form-coach-food').addEventListener('submit', (e) => {
@@ -8601,18 +8661,89 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
           ${open ? `<ul class="mb-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 divide-y divide-slate-200 dark:divide-slate-700">${g.tests.map(x => `<li class="py-2 first:pt-0 last:pb-0 space-y-1 text-xs text-slate-500 dark:text-slate-400">
               <div class="flex items-center justify-between gap-2"><span class="font-semibold text-slate-800 dark:text-slate-100"><span>${formatDateFR(x.date)}</span> <span data-noi18n>${hhmm(x.t)}${x.e ? ` · ${riseText(x.e)}` : ''}</span></span>${testChip(x)}</div>
               <div class="flex flex-wrap gap-x-2">${testFacts(x)}${testIssues(x)}</div>
-              <div class="flex gap-4 font-semibold"><button type="button" data-test-day="${x.date}" class="py-1.5 text-blue-600 dark:text-blue-400">Voir la courbe</button><button type="button" data-test-remove="${x.id}" class="py-1.5">Retirer</button></div></li>`).join('')}</ul>` : ''}</li>`;
+              <div class="flex flex-wrap gap-x-4 font-semibold"><button type="button" data-test-day="${x.date}" class="py-1.5 text-blue-600 dark:text-blue-400">Voir la courbe</button>${x.walk !== (x.walkMin >= 10) ? `<button type="button" data-test-way="${x.id}" class="py-1.5 text-blue-600 dark:text-blue-400">${x.walk ? 'Classer sans marche' : 'Classer avec marche'}</button>` : ''}<button type="button" data-test-remove="${x.id}" class="py-1.5">Retirer</button></div></li>`).join('')}</ul>` : ''}</li>`;
       }).join('')}</ul>
+        <div id="test-compare" class="pt-3 space-y-3 border-t border-slate-100 dark:border-slate-800"></div>
         ${hint("Du plus fort effet au plus faible, 3 heures après un seul aliment pris à jeun. Chaque aliment se teste au moins 2 fois : la réponse varie d'un jour à l'autre, et le gras peut retarder la montée.")}`;
       box.querySelectorAll('[data-test-food]').forEach(btn => btn.addEventListener('click', () => {
         testOpen = testOpen === btn.dataset.testFood ? '' : btn.dataset.testFood;
         renderFoodTests();
       }));
+      box.querySelectorAll('[data-test-way]').forEach(btn => btn.addEventListener('click', () => {
+        const id = btn.dataset.testWay, walks = state.foodTests.walks;
+        saveFoodTests({ walks: walks.includes(id) ? walks.filter(x => x !== id) : [...walks, id] });
+        testOpen = testGroupKey(foodTest(id));
+        renderFoodTests();
+        renderCoach();
+      }));
+      renderTestCompare(groups);
       box.querySelectorAll('[data-test-day]').forEach(btn => btn.addEventListener('click', () => {
         setCgmDate(btn.dataset.testDay);
         window.scrollTo(0, document.getElementById('cgm-chart').getBoundingClientRect().top + window.scrollY - 180);
       }));
       bindTestRemove(box);
+    }
+
+    // --- Deux façons comparées : avec et sans marche, avec et sans beurre... ---
+    let testPair = [null, null]; // clés choisies ; null = choix de l'app
+    // Variation moyenne depuis le départ, aux 15 minutes, tant que tous les tests valables ont une lecture
+    function meanTestCurve(g) {
+      const curves = g.tests.filter(x => x.usable).map(x => x.e.pts.map(q => ({ t: Math.max(0, q.t), v: q.v - x.e.base })));
+      const end = Math.min(TEST_MIN, ...curves.map(c => c.at(-1).t));
+      const at = (c, t) => {
+        const i = c.findIndex(q => q.t >= t);
+        const b = c[i], a = c[i - 1];
+        return !a || b.t === a.t ? b.v : a.v + (b.v - a.v) * (t - a.t) / (b.t - a.t);
+      };
+      const out = [];
+      for (let t = 0; t <= end; t += 15) out.push({ t, v: avgOf(curves.map(c => at(c, t))) });
+      return out;
+    }
+    function defaultTestPair(list) {
+      const word = (g) => foodKey(splitTestFood(g.food).label).split(' ')[0];
+      for (const a of list.filter(g => !g.walk)) {
+        const b = list.find(g => g.walk && g.food === a.food);
+        if (b) return [a, b];
+      }
+      for (const a of list) {
+        const b = list.find(g => g !== a && g.food !== a.food && word(g) === word(a));
+        if (b) return [a, b];
+      }
+      return [list[0], list[1]];
+    }
+    function renderTestCompare(groups) {
+      const box = document.getElementById('test-compare');
+      const list = groups.filter(g => g.n);
+      const title = '<div class="text-xs font-bold text-slate-500 dark:text-slate-400">Comparer deux façons</div>';
+      if (list.length < 2) {
+        box.innerHTML = title + hint('Testez le même aliment avec et sans marche, ou deux recettes (riz seul, riz au beurre). La comparaison apparaîtra ici.');
+        return;
+      }
+      const auto = defaultTestPair(list);
+      const pair = testPair.map((k, i) => list.find(g => g.key === k) || auto[i]);
+      const select = (i) => `<label class="flex items-center gap-2"><span class="w-3 h-3 rounded-full shrink-0 ${PAIR_COLORS[i][1]}"></span>
+        <select data-test-pick="${i}" data-noi18n aria-label="${tr(i ? 'Deuxième façon' : 'Première façon')}" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">${list.map(g =>
+          `<option value="${escapeHTML(g.key)}"${g === pair[i] ? ' selected' : ''}>${escapeHTML(g.name)} (×${g.n})</option>`).join('')}</select></label>`;
+      const row = (label, f) => `<tr class="border-t border-slate-100 dark:border-slate-800"><th scope="row" class="py-1.5 pr-2 text-left font-medium text-slate-500 dark:text-slate-400">${label}</th>${pair.map(g => `<td class="py-1.5 pl-2 text-right font-semibold text-slate-800 dark:text-slate-100" data-noi18n>${f(g)}</td>`).join('')}</tr>`;
+      const good = (g) => g.tests.filter(x => x.usable);
+      const [a, b] = pair;
+      const gap = Math.round(Math.abs(a.rise - b.rise) * 10) / 10;
+      const less = a.rise <= b.rise ? a : b;
+      const verdict = a === b ? '' : gap < 0.5 ? '<p class="font-semibold text-slate-800 dark:text-slate-100">Montées semblables : moins de 0,5 mmol/L d\'écart.</p>'
+        : `<p class="font-semibold text-slate-800 dark:text-slate-100"><span data-noi18n>${escapeHTML(less.name)}</span> <span>: montée plus basse de ${gap.toFixed(1)} mmol/L</span></p>`;
+      const notes = [];
+      if (a !== b && Math.min(a.n, b.n) < 2) notes.push('À confirmer : il faut au moins 2 tests valables de chaque façon.');
+      if (Math.abs(a.carbs - b.carbs) > Math.max(5, 0.15 * Math.max(a.carbs, b.carbs))) notes.push('Les glucides diffèrent : une partie de l\'écart peut venir de là.');
+      box.innerHTML = `${title}<div class="space-y-2">${select(0)}${select(1)}</div>${verdict}
+        <div><div class="text-xs text-slate-500 dark:text-slate-400">Variation moyenne depuis le départ, en mmol/L</div><div id="test-pair-chart" class="w-full h-40"></div></div>
+        <table class="w-full text-xs"><tbody>${row('Tests valables', g => g.n)}${row('Montée', g => riseText(g))}${row('Pic après', g => `${Math.round(avgOf(good(g).map(x => x.e.peakAt)))} min`)}${row('Glucides', g => `${g.carbs} g`)}${row('Marche ou cardio', g => (g.walk ? `${Math.round(avgOf(good(g).map(x => x.walkMin)))} min` : '--'))}${row('Note', g => (g.note === null ? '--' : `${g.note.toFixed(1)}/10`))}</tbody></table>
+        ${notes.map(hint).join('')}`;
+      drawPairChart(document.getElementById('test-pair-chart'), pair.map(meanTestCurve));
+      box.querySelectorAll('[data-test-pick]').forEach(sel => sel.addEventListener('change', () => {
+        testPair = pair.map(g => g.key);
+        testPair[Number(sel.dataset.testPick)] = sel.value;
+        renderTestCompare(groups);
+      }));
     }
 
     function describeFoodTestsForAI() {
@@ -8623,7 +8754,7 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
       out.push(running ? `Test en cours : ${running.row.aliment}, commencé à ${hhmm(running.t)}, depuis ${Math.max(0, running.elapsed)} min${running.issues.length ? ` (${running.issues.join(', ')})` : ''}.`
         : `État maintenant (${hhmm(nowMinutes())}) : ${c.verdict} ${c.items.map(x => `[${x.ok ? 'oui' : x.ok === null ? 'à vérifier' : 'non'}] ${x.text}`).join(' ')}`);
       const done = all.filter(x => x.done).slice(0, 30);
-      out.push(done.length ? `Tests terminés (un seul aliment à jeun, 3 h de mesure) :\n${done.map(x => `- ${x.date} ${hhmm(x.t)} ${x.row.aliment.slice(0, 80)} (${Number(x.row.glucides) || 0} g glucides) : ${x.e ? `départ ${x.e.base.toFixed(1)}, ${riseText(x.e)}, pic ${x.e.peak.toFixed(1)} après ${x.e.peakAt} min${x.e.backAt ? `, retour après ${x.e.backAt} min` : ''}${x.usable && x.e.note !== null ? `, note ${x.e.note}/10` : ''}` : 'non mesuré'} — ${x.usable ? 'valable' : `à refaire (${x.issues.join(', ')})`}`).join('\n')}` : 'Aucun test terminé.');
+      out.push(done.length ? `Tests terminés (un seul aliment à jeun, 3 h de mesure) :\n${done.map(x => `- ${x.date} ${hhmm(x.t)} ${x.row.aliment.slice(0, 80)} (${Number(x.row.glucides) || 0} g glucides${x.walk ? `, suivi d'une marche voulue de ${x.walkMin} min` : ''}) : ${x.e ? `départ ${x.e.base.toFixed(1)}, ${riseText(x.e)}, pic ${x.e.peak.toFixed(1)} après ${x.e.peakAt} min${x.e.backAt ? `, retour après ${x.e.backAt} min` : ''}${x.usable && x.e.note !== null ? `, note ${x.e.note}/10` : ''}` : 'non mesuré'} — ${x.usable ? 'valable' : `à refaire (${x.issues.join(', ')})`}`).join('\n')}` : 'Aucun test terminé.');
       return out.join('\n');
     }
 
@@ -10560,7 +10691,7 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
       const from = testReportDays ? shiftDateISO(today, -(testReportDays - 1)) : every.at(-1)?.date || today;
       const tests = every.filter(x => x.date >= from);
       const groups = foodTestGroups(tests);
-      const never = testFoods().filter(f => !groups.some(g => g.key === testKey(f)));
+      const never = testFoods().filter(f => !groups.some(g => g.food === testKey(f)));
       const good = tests.filter(x => x.usable).length;
       const user = (t) => `<span data-noi18n>${escapeHTML(t)}</span>`;
       const sub = (html) => `<div class="text-slate-500">${html}</div>`;
@@ -10599,7 +10730,7 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
           <p class="text-xs text-slate-500 mt-1">Point plein : test valable. Point vide : test à refaire.</p></section>` : '<p class="text-slate-500">Aucun test terminé dans cette période.</p>'}
         ${never.length ? `<section>${reportHeading(testReportDays ? 'Pas testés dans cette période' : 'Pas encore testés')}<ul class="list-disc pl-5" data-noi18n>${never.map(f => `<li>${escapeHTML(f)}</li>`).join('')}</ul></section>` : ''}
         ${tests.length ? `<section>${reportHeading('Tous les tests')}${reportTable(['Date', 'Aliment', 'Départ', 'Montée', 'Résultat'], tests.map(x => [
-          `${reportDate(x.date)}${sub(hhmm(x.t))}`, user(x.row.aliment), x.e ? x.e.base.toFixed(1) : '--', x.e ? riseText(x.e) : '--',
+          `${reportDate(x.date)}${sub(hhmm(x.t))}`, user(x.name), x.e ? x.e.base.toFixed(1) : '--', x.e ? riseText(x.e) : '--',
           x.usable ? '<span>valable</span>' : `<span>à refaire</span>${x.issues.map(sub).join('')}`]))}</section>` : ''}`;
     }
 
@@ -10886,8 +11017,9 @@ Sécurité (prioritaire sur tout le reste) :
 - Tu ne poses pas de diagnostic. Quand une tendance mérite d'être vue par un professionnel, dis-le simplement et précise ce qu'il serait utile de lui montrer.
 
 Tests d'aliments : l'utilisateur teste une ou deux fois par semaine un seul aliment à la sortie du jeûne, pour voir son effet propre sur sa glycémie. Tu es aussi son coach pour ces tests.
-- Un bon test : au moins 1 h après le réveil, à jeun depuis au moins 6 h, courbe stable depuis environ 1 h, portion pesée, puis seulement de l'eau et ni marche ni gym pendant 3 h. Chaque aliment se teste au moins 2 fois.
+- Un bon test : au moins 1 h après le réveil, à jeun depuis au moins 6 h, courbe stable depuis environ 1 h, portion pesée, puis seulement de l'eau et ni marche ni gym pendant 3 h (sauf la marche voulue d'un test « avec marche »). Chaque aliment se teste au moins 2 fois.
 - Pour dire si c'est un bon moment, reprends l'état du coach fourni dans les données ; n'invente pas une stabilité que les lectures ne montrent pas. Le test se démarre avec le bouton « Préparer un test », juste au-dessus de la discussion : tu ne peux pas le démarrer toi-même.
+- Un aliment peut être testé de deux façons : sans marche, ou suivi d'une marche de 15 minutes. Compare ces façons entre elles, sans mélanger leurs résultats ; même chose pour deux recettes (avec et sans beurre).
 - Compare seulement les tests valables, rappelle les différences de glucides et le petit nombre d'essais, et note que le gras (beurre, mayonnaise) peut retarder la montée au-delà de 3 h.
 - Glycémie sous 4,0 mmol/L avant ou pendant un test : l'hypoglycémie se traite d'abord, le test est abandonné. S'il prend de l'insuline ou un médicament qui peut causer une hypoglycémie, il doit en parler à son médecin ou à son pharmacien avant ces tests.
 
@@ -11323,7 +11455,7 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
         .forEach(([id, cur, key]) => { const u = union(cur, p[id], key); if (u) put.push([id, u]); });
       if (p.foodTests && typeof p.foodTests === 'object') {
         const cur = state.foodTests, old = cleanFoodTests(p.foodTests);
-        const both = cleanFoodTests({ foods: cur.foods && old.foods ? [...cur.foods, ...old.foods] : cur.foods || old.foods, tests: [...old.tests, ...cur.tests], wake: cur.wake || old.wake });
+        const both = cleanFoodTests({ foods: cur.foods && old.foods ? [...cur.foods, ...old.foods] : cur.foods || old.foods, tests: [...old.tests, ...cur.tests], walks: [...old.walks, ...cur.walks], wake: cur.wake || old.wake });
         if (JSON.stringify(both) !== JSON.stringify(cur)) put.push(['foodTests', both]);
       }
       const usable = put.filter(([, v]) => v !== undefined && v !== null);
