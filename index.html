@@ -1127,7 +1127,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres &amp; Synchronisation</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.41</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.42</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1584,6 +1584,28 @@
     const APP_LANG = localStorage.getItem(STORAGE_LANG_KEY) === 'es' ? 'es' : 'fr';
     const APP_LOCALE = APP_LANG === 'es' ? 'es-MX' : 'fr-CA';
     const SPEECH_LANG = APP_LANG === 'es' ? 'es-MX' : 'fr-CA';
+
+    // Dictée : la reconnaissance vocale du navigateur ne marche pas dans l'app Android, qui ouvre
+    // donc celle du téléphone (app 1.2 et plus) et rend le texte à window.recevoirDictee.
+    let phoneDictation = null;
+    class PhoneSpeechRecognition {
+      start() {
+        phoneDictation = this;
+        this.onstart?.();
+        ANDROID.dicter(this.lang);
+      }
+      stop() {}
+    }
+    window.recevoirDictee = (transcript) => {
+      const rec = phoneDictation;
+      phoneDictation = null;
+      if (!rec) return;
+      if (transcript) rec.onresult?.({ results: [[{ transcript }]] });
+      rec.onend?.();
+    };
+    const SpeechRecognition = ANDROID
+      ? (ANDROID.dicter ? PhoneSpeechRecognition : null)
+      : window.SpeechRecognition || window.webkitSpeechRecognition;
     document.documentElement.lang = APP_LANG;
 
     // Consigne ajoutée aux demandes envoyées à l'IA
@@ -8577,7 +8599,6 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
     aiInputEl.addEventListener('input', () => autosizeTextarea(aiInputEl, 160));
     bindCtrlEnterSubmit(aiInputEl, () => document.getElementById('form-ai-input').requestSubmit());
 
-    const SpeechRecognition = ANDROID ? null : window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SpeechRecognition) {
       const recognition = new SpeechRecognition();
       recognition.lang = SPEECH_LANG;
@@ -9948,12 +9969,11 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
     // Dictée vocale pour la discussion
     (() => {
       const micBtn = document.getElementById('btn-chat-mic');
-      const SR = ANDROID ? null : window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
+      if (!SpeechRecognition) {
         micBtn.classList.add('hidden');
         return;
       }
-      const rec = new SR();
+      const rec = new SpeechRecognition();
       rec.lang = SPEECH_LANG;
       rec.interimResults = false;
       let listening = false;
