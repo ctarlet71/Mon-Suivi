@@ -442,6 +442,10 @@
           <input id="input-food-name" type="text" required autocomplete="off" placeholder="Aliment ou repas (ex: 3 œufs + avocat)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           <div id="food-autocomplete" class="hidden absolute z-20 left-0 right-0 mt-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-lg max-h-48 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800"></div>
         </div>
+        <label class="flex items-center gap-2 py-1 text-sm text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+          <input id="input-food-nofast" type="checkbox" class="w-5 h-5 shrink-0 rounded border-slate-300 dark:border-slate-600 text-emerald-600 focus:ring-emerald-500" />
+          <span>Ne coupe pas le jeûne (ex. : boisson zéro)</span>
+        </label>
         <button id="btn-food-calc" type="button" class="w-full py-2 px-3 rounded-xl bg-violet-50 hover:bg-violet-100 dark:bg-violet-950/60 dark:hover:bg-violet-900/60 disabled:opacity-60 text-violet-700 dark:text-violet-300 border border-violet-200/70 dark:border-violet-800 text-sm font-bold transition-colors">✨ Calculer les nutriments</button>
 
         <div class="grid grid-cols-6 gap-2">
@@ -1129,7 +1133,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres &amp; Synchronisation</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.43</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.44</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1553,6 +1557,7 @@
     const STORAGE_TEMPLATES_KEY = 'mon_suivi_templates';
     const STORAGE_SESSION_KEY = 'mon_suivi_session';
     const STORAGE_WAIST_KEY = 'mon_suivi_waist';
+    const STORAGE_NO_FAST_KEY = 'mon_suivi_sans_effet_jeune';
     const STORAGE_CGM_KEY = 'mon_suivi_cgm';
     // Présent seulement dans l'app Android (pont vers le téléphone) ; absent dans un navigateur
     const ANDROID = window.MonSuiviAndroid || null;
@@ -1945,6 +1950,7 @@
       "Favori": "Favorito",
       "Refaire aujourd'hui": "Repetir hoy",
       "Jeûne enregistré": "Ayuno registrado",
+      "Ne coupe pas le jeûne (ex. : boisson zéro)": "No rompe el ayuno (ej.: bebida cero)", "Ne coupe pas le jeûne (tous les ajouts de cet aliment)": "No rompe el ayuno (todos los registros de este alimento)", "jeûne maintenu": "ayuno mantenido",
       "⏳ Journée de jeûne": "⏳ Día de ayuno",
       "Journée de jeûne": "Día de ayuno",
       "Séances (sem.)": "Sesiones (sem.)",
@@ -2642,6 +2648,7 @@
       projectionDate: localStorage.getItem(STORAGE_PROJ_DATE_KEY) || getNextMarchFirstISO(),
       macroTargets: { carbs: 0, protein: 0, cals: 0 },
       foodFavorites: [],
+      noFastFoods: [], // aliments qui ne coupent pas le jeûne : [{ aliment }]
       foodDate: getTodayISO(),
       foodStatus: 'mange',
       workoutType: 'Musculation',
@@ -2741,6 +2748,7 @@
             net: Boolean(t.net)
           };
         }
+        setNoFastFoods(JSON.parse(localStorage.getItem(STORAGE_NO_FAST_KEY) || '[]'));
         const rawFavs = localStorage.getItem(STORAGE_FOOD_FAVORITES_KEY);
         if (rawFavs) {
           const favs = JSON.parse(rawFavs);
@@ -2982,6 +2990,9 @@
         } else if (id === 'workoutTemplates' && Array.isArray(parsed)) {
           setTemplates(parsed);
           localStorage.setItem(STORAGE_TEMPLATES_KEY, JSON.stringify(state.templates));
+        } else if (id === 'noFastFoods' && Array.isArray(parsed)) {
+          setNoFastFoods(parsed);
+          localStorage.setItem(STORAGE_NO_FAST_KEY, JSON.stringify(state.noFastFoods));
         } else if (id === 'waist' && Array.isArray(parsed)) {
           setWaist(parsed);
           localStorage.setItem(STORAGE_WAIST_KEY, JSON.stringify(state.waist));
@@ -3415,6 +3426,10 @@
             <input id="edit-jeune" type="checkbox" ${item.jeune ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
             <span>Journée de jeûne</span>
           </label>
+          <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer pt-1">
+            <input id="edit-nofast" type="checkbox" ${keepsFast(item.aliment) ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+            <span>Ne coupe pas le jeûne (tous les ajouts de cet aliment)</span>
+          </label>
         `;
       } else if (category === 'entrainement') {
         editTitleEl.textContent = "Modifier l'entraînement";
@@ -3642,6 +3657,9 @@
         item.fibres = optMacro(document.getElementById('edit-fibres').value);
         item.lipides = optMacro(document.getElementById('edit-lipides').value);
         item.jeune = document.getElementById('edit-jeune').checked;
+        // Case non touchée : renommer ne change pas le réglage
+        const noFastEl = document.getElementById('edit-nofast');
+        if (noFastEl.checked !== noFastEl.defaultChecked) saveKeepsFast(item.aliment, noFastEl.checked);
       } else if (category === 'entrainement') {
         item.date = normalizeDate(document.getElementById('edit-date').value);
         item.heure = normalizeTime(document.getElementById('edit-heure').value);
@@ -4525,13 +4543,29 @@
     }
 
     // --- Chrono de jeûne intermittent automatique (#7) ---
+    // Aliments sans effet sur le jeûne (ex. boisson zéro) : retenus par leur nom, sans la portion finale (« , 250 g »)
+    const noFastKey = (name) => String(name || '').trim().toLowerCase().replace(/,\s*[\d.,]+\s*(g|ml)$/, '');
+    function setNoFastFoods(list) {
+      const map = new Map();
+      (Array.isArray(list) ? list : []).forEach(x => { const k = noFastKey(x && x.aliment); if (k) map.set(k, { aliment: String(x.aliment).trim() }); });
+      state.noFastFoods = [...map.values()];
+    }
+    const keepsFast = (name) => { const k = noFastKey(name); return Boolean(k) && state.noFastFoods.some(x => noFastKey(x.aliment) === k); };
+    function saveKeepsFast(name, on) {
+      if (!noFastKey(name) || keepsFast(name) === on) return;
+      setNoFastFoods(on ? [...state.noFastFoods, { aliment: name }] : state.noFastFoods.filter(x => noFastKey(x.aliment) !== noFastKey(name)));
+      localStorage.setItem(STORAGE_NO_FAST_KEY, JSON.stringify(state.noFastFoods));
+      syncParamToSheets('noFastFoods', state.noFastFoods);
+    }
+    const breaksFast = (f) => f.statut !== 'prevu' && !f.jeune && !keepsFast(f.aliment);
+
     function renderFastingTimer() {
       const badge = document.getElementById('food-fasting-badge');
       if (!badge) return;
 
       // Uniquement à partir d'heures réelles. Un repas sans heure aussi récent que le dernier
       // repas horodaté rend le calcul incertain : on n'affiche alors rien.
-      const eaten = state.nourriture.filter(f => f.statut !== 'prevu' && !f.jeune && f.date && f.date <= getTodayISO());
+      const eaten = state.nourriture.filter(f => breaksFast(f) && f.date && f.date <= getTodayISO());
       let last = null;
       eaten.forEach(f => {
         const mins = heureToMinutes(f.heure);
@@ -4640,6 +4674,7 @@
           const picked = matches[Number(btn.dataset.autoIdx)];
           if (!picked) return;
           foodNameInput.value = picked.aliment;
+          syncNoFastBox();
           fillFoodMacros(isUncounted(picked) ? {} : picked);
           foodAutoBox.classList.add('hidden');
         });
@@ -4806,6 +4841,7 @@ Retourne UNIQUEMENT un objet JSON avec :
         const parsed = parseGeminiJson(rawJson);
 
         document.getElementById('input-food-name').value = String(parsed.aliment || '').trim();
+        syncNoFastBox();
         fillFoodMacros({
           glucides: Math.round(Number(parsed.glucides) || 0),
           proteines: Math.round(Number(parsed.proteines) || 0),
@@ -4972,6 +5008,13 @@ ${listStr}` }] }],
     }
 
     // --- Formulaire repas & Jeûne ---
+    // La case suit le nom : déjà cochée pour un aliment connu. Un choix fait à la main reste jusqu'à l'ajout.
+    let noFastTouched = false;
+    function syncNoFastBox() {
+      if (!noFastTouched) document.getElementById('input-food-nofast').checked = keepsFast(foodNameInput.value);
+    }
+    document.getElementById('input-food-nofast').addEventListener('change', () => { noFastTouched = true; });
+    foodNameInput.addEventListener('input', syncNoFastBox);
     document.getElementById('form-food').addEventListener('submit', (e) => {
       e.preventDefault();
       const nameEl = document.getElementById('input-food-name');
@@ -5003,11 +5046,14 @@ ${listStr}` }] }],
         heure: heureVal
       };
 
+      if (noFastTouched) saveKeepsFast(aliment, document.getElementById('input-food-nofast').checked);
       state.nourriture.push(row);
       saveLocalData();
       renderFoods();
 
       nameEl.value = '';
+      noFastTouched = false;
+      syncNoFastBox();
       fillFoodMacros({});
       heureEl.value = '';
       clearFoodPhoto();
@@ -5300,6 +5346,7 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
                 ${item.moment ? `<span class="px-1.5 py-0.5 rounded text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHTML(item.moment)}</span>` : ''}
                 <span class="text-sm font-bold text-slate-900 dark:text-white break-words">${escapeHTML(item.aliment)}</span>
                 ${cleanTime ? `<span class="text-xs font-medium text-slate-400">🕒 ${escapeHTML(cleanTime)}</span>` : ''}
+                ${!item.jeune && keepsFast(item.aliment) ? '<span class="px-1.5 py-0.5 rounded text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">jeûne maintenu</span>' : ''}
               </div>
               ${item.jeune ? `<div class="text-xs font-medium text-blue-600 dark:text-blue-400 mt-0.5">Jeûne enregistré</div>` : foodCalcPending.has(item.id) ? `<div class="text-xs font-medium text-violet-600 dark:text-violet-400 mt-1">⏳ Calcul des nutriments...</div>` : `
                 <div class="flex items-center gap-2 mt-1 text-xs font-semibold flex-wrap">
@@ -7571,7 +7618,7 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
     // --- Historique du jeûne de nuit ---
     // Du dernier aliment noté jusqu'au premier du jour (à partir de 4 h). Un aliment sans heure rend la nuit incertaine.
     function nightFast(date) {
-      const eaten = (d) => state.nourriture.filter(f => f.date === d && f.statut !== 'prevu' && !f.jeune);
+      const eaten = (d) => state.nourriture.filter(f => f.date === d && breaksFast(f));
       const times = (d) => eaten(d).map(f => heureToMinutes(f.heure));
       const today = times(date);
       if (!today.length || today.includes(null)) return null;
@@ -8094,6 +8141,7 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
       const a = barcodeAmounts();
       clearFoodPhoto();
       document.getElementById('input-food-name').value = `${barcodeProduct.name}, ${document.getElementById('input-barcode-portion').value} g`;
+      syncNoFastBox();
       fillFoodMacros(a);
       closeBarcode();
       document.getElementById('form-food').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -10222,7 +10270,7 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
       data.glucoseContinu = state.cgm;
       data.pas = state.pas;
       const params = {
-        weightGoal: state.weightGoal, projectionDate: state.projectionDate, macroTargets: state.macroTargets, foodFavorites: state.foodFavorites,
+        weightGoal: state.weightGoal, projectionDate: state.projectionDate, macroTargets: state.macroTargets, foodFavorites: state.foodFavorites, noFastFoods: state.noFastFoods,
         profile: state.profile, customMachines: state.customMachines, workoutTemplates: state.templates, waist: state.waist, momentMinutes: MOMENT_MINUTES
       };
       const blob = new Blob([JSON.stringify({ app: 'mon-suivi', version: 1, date: getTodayISO(), data, params })], { type: 'application/json' });
@@ -10298,7 +10346,7 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
       const mt = state.macroTargets;
       if (!mt.carbs && !mt.protein && !mt.cals && p.macroTargets) put.push(['macroTargets', p.macroTargets]);
       if (JSON.stringify(MOMENT_MINUTES) === JSON.stringify(MOMENT_DEFAULTS) && p.momentMinutes) put.push(['momentMinutes', p.momentMinutes]);
-      [['foodFavorites', state.foodFavorites, 'aliment'], ['customMachines', state.customMachines, 'name'], ['workoutTemplates', state.templates, 'name'], ['waist', state.waist, 'date']]
+      [['foodFavorites', state.foodFavorites, 'aliment'], ['noFastFoods', state.noFastFoods, 'aliment'], ['customMachines', state.customMachines, 'name'], ['workoutTemplates', state.templates, 'name'], ['waist', state.waist, 'date']]
         .forEach(([id, cur, key]) => { const u = union(cur, p[id], key); if (u) put.push([id, u]); });
       const usable = put.filter(([, v]) => v !== undefined && v !== null);
       applyRemoteParametres(usable.map(([id, v]) => ({ id, valeur: JSON.stringify(v) })));
