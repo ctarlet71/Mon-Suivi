@@ -1338,7 +1338,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres &amp; Synchronisation</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.63</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.64</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2172,6 +2172,12 @@
       "effort facile": "esfuerzo fácil", "effort à bout": "esfuerzo al límite", "ajusté selon vos séances": "ajustado según sus sesiones", "a aidé un autre exercice": "ayudó en otro ejercicio",
       "🎯 Proposé aujourd'hui": "🎯 Propuesto para hoy", "🎯 Proposé :": "🎯 Propuesto:", "Utiliser": "Usar",
       "D'après votre note, restez au même niveau.": "Según su nota, manténgase en el mismo nivel.",
+      "Vous étiez à bout la dernière fois : allégez un peu.": "La última vez llegó al límite: baje un poco el peso.",
+      "Vous étiez à bout la dernière fois : restez au même niveau.": "La última vez llegó al límite: manténgase en el mismo nivel.",
+      "C'était facile la dernière fois : tenez plus longtemps.": "La última vez fue fácil: aguante más tiempo.",
+      "C'était facile la dernière fois : ajoutez des répétitions.": "La última vez fue fácil: añada repeticiones.",
+      "C'était facile la dernière fois : réduisez l'aide.": "La última vez fue fácil: reduzca la ayuda.",
+      "C'était facile la dernière fois : montez le poids.": "La última vez fue fácil: suba el peso.",
       "D'après votre note, vous pouvez monter le poids.": "Según su nota, puede subir el peso.",
       "D'après votre note, vous pouvez réduire l'aide.": "Según su nota, puede reducir la ayuda.",
       "Une répétition de plus que la dernière fois.": "Una repetición más que la última vez.",
@@ -7331,6 +7337,12 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       return own > usual && own <= load * 0.15 ? own : usual;
     }
 
+    // Ressenti touché pour une journée : 3 dès qu'une entrée est « À bout », 1 si toutes celles notées sont « Facile », 0 = rien
+    function dayEffort(rows) {
+      const felt = rows.map(w => state.recovery.effort[w.id]).filter(Boolean);
+      return !felt.length ? 0 : felt.includes(3) ? 3 : felt.every(x => x === 1) ? 1 : 2;
+    }
+
     // Double progression : d'abord les répétitions, puis le poids. Se base sur les journées avant aujourd'hui.
     function suggestLoad(machine) {
       if (exInfo(machine).muscle === 'mob') return null; // rien à faire progresser dans un étirement
@@ -7348,7 +7360,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
         list.forEach(w => { sets[load(w)] = (sets[load(w)] || 0) + Math.max(1, Number(w.series) || 1); });
         const w = Number(Object.keys(sets).sort((a, b) => sets[b] - sets[a] || b - a)[0]);
         const used = list.filter(x => load(x) === w);
-        return { date, w, reps: used.flatMap(x => Array(Math.max(1, Number(x.series) || 1)).fill(Number(x.reps))), note: used.map(x => String(x.note || '').trim()).filter(Boolean).join(' ; ') };
+        return { date, w, reps: used.flatMap(x => Array(Math.max(1, Number(x.series) || 1)).fill(Number(x.reps))), note: used.map(x => String(x.note || '').trim()).filter(Boolean).join(' ; '), felt: dayEffort(used) };
       });
       const last = days[0];
       const usualReps = median(days.map(d => median(d.reps)));
@@ -7361,19 +7373,28 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       });
       const notHard = /(pas|no) (si |trop |très |muy )?(difficile|dure?|lourde?|dif[ií]cil|pesad[oa])(?![a-zà-ÿ])/gi;
       const note = last.note.replace(notHard, 'facile');
-      const hard = /difficil|(^|[^a-zà-ÿ])(dure?s?|mal)(?![a-zà-ÿ])|lourd|douleur|bless|baiss|diminu|dif[ií]cil|pesad|dolor|bajar|(pas|no) (si |trop |très |muy )?(facile|augment|aument|f[aá]cil)/i.test(note);
-      const easy = !hard && /augment|facile|léger|aument|f[aá]cil|liger/i.test(note);
+      const noteHard = /difficil|(^|[^a-zà-ÿ])(dure?s?|mal)(?![a-zà-ÿ])|lourd|douleur|bless|baiss|diminu|dif[ií]cil|pesad|dolor|bajar|(pas|no) (si |trop |très |muy )?(facile|augment|aument|f[aá]cil)/i.test(note);
+      // Le toucher et la note ne s'additionnent pas. Le plus prudent l'emporte : une note « douleur » retient même après « Facile ».
+      const spent = last.felt === 3;
+      const easy = !noteHard && !spent && (last.felt === 1 || /augment|aument/i.test(note) || (!last.felt && /facile|léger|f[aá]cil|liger/i.test(note)));
+      const byTap = easy && last.felt === 1;
+      // « À bout » retient une fois. Deux fois de suite à la même charge : on allège si les reps baissent, sinon la progression reprend.
+      const prev = days[1];
+      const again = spent && Boolean(prev) && prev.felt === 3 && prev.w === last.w;
+      const fading = again && median(last.reps) < median(prev.reps);
+      const hard = noteHard || (spent && (!again || fading));
+      const same = (w) => out('hard', w, median(last.reps), { spent });
       // Position tenue : 5 secondes de plus, jusqu'à une minute
       if (isHold(machine)) {
         const t = median(last.reps);
         if (gap >= 21) return out('pause', last.w, Math.max(5, Math.round(t * 0.8 / 5) * 5));
-        if (hard) return out('hard', last.w, t);
-        return t >= 60 ? out('holdMax', last.w, t) : out('hold', last.w, Math.min(60, t + 5));
+        if (hard) return same(last.w);
+        return t >= 60 ? out('holdMax', last.w, t) : out('hold', last.w, Math.min(60, t + (byTap ? 10 : 5)), { byTap });
       }
       // Au poids du corps : une répétition de plus
       if (!last.w) {
         if (gap >= 21) return out('pause', 0, Math.max(1, Math.round(median(last.reps) * 0.8)));
-        return hard ? out('hard', 0, median(last.reps)) : out('reps', 0, median(last.reps) + 1);
+        return hard ? same(0) : out('reps', 0, median(last.reps) + (byTap ? 2 : 1), { byTap });
       }
       const info = exInfo(machine);
       const legs = ['qua', 'isc', 'fes', 'add', 'mol'].includes(info.muscle) || getWorkoutCategory({ machine }) === 'Leg';
@@ -7386,19 +7407,25 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       // Un saut de plus de 15 % demande un peu plus de marge avant de monter
       const top = step > last.w * 0.15 ? hi + 3 : hi;
       if (gap >= 21) return lighter > 0 ? out('pause', lighter, Math.min(hi, Math.max(lo, min))) : out('pause', last.w, lo);
-      if (hard) return out('hard', last.w, median(last.reps));
+      if (spent && lighter > 0 && (median(last.reps) < lo || fading)) return out('down', lighter, Math.max(lo, Math.min(hi, median(last.reps))), { spent });
+      if (hard) return same(last.w);
       if (harder > 0 && (min >= top || (easy && min >= lo))) {
         const best = last.w * (1 + min / 30); // formule d'Epley
         const reps = assisted ? lo : Math.min(hi, Math.max(lo, Math.floor(30 * (best / harder - 1) + 0.01)));
-        return out(min >= top ? 'up' : 'note', harder, reps, { top, assisted });
+        return out(min >= top ? 'up' : 'note', harder, reps, { top, assisted, byTap });
       }
-      const prev = days[1];
-      if (median(last.reps) < lo && prev && prev.w === last.w && median(prev.reps) < lo && lighter > 0) return out('down', lighter, lo);
-      return out('reps', last.w, Math.min(top, median(last.reps) + 1), { top, next: harder > 0 ? Number(convertWeight(harder, unit, state.unit).toFixed(1)) : 0, assisted });
+      if (!byTap && median(last.reps) < lo && prev && prev.w === last.w && median(prev.reps) < lo && lighter > 0) return out('down', lighter, lo);
+      return out('reps', last.w, Math.min(top, median(last.reps) + (byTap ? 2 : 1)), { top, byTap, next: harder > 0 ? Number(convertWeight(harder, unit, state.unit).toFixed(1)) : 0, assisted });
     }
     function loadText(s) { return `${s.weight ? `${s.weight} ${state.unit} × ` : ''}${s.reps} ${s.hold ? 's' : 'reps'}`; }
     function loadReason(s) {
       if (s.kind === 'pause') return `Pas fait depuis ${s.gap} jours : reprenez plus léger.`;
+      if (s.spent) return s.kind === 'down' ? 'Vous étiez à bout la dernière fois : allégez un peu.' : 'Vous étiez à bout la dernière fois : restez au même niveau.';
+      if (s.byTap) {
+        if (s.kind === 'hold') return "C'était facile la dernière fois : tenez plus longtemps.";
+        if (s.kind === 'reps') return "C'était facile la dernière fois : ajoutez des répétitions.";
+        if (s.kind === 'note' || s.kind === 'up') return s.assisted ? "C'était facile la dernière fois : réduisez l'aide." : "C'était facile la dernière fois : montez le poids.";
+      }
       if (s.kind === 'hard') return "D'après votre note, restez au même niveau.";
       if (s.kind === 'hold') return 'Quelques secondes de plus que la dernière fois.';
       if (s.kind === 'holdMax') return 'Une minute ou plus : gardez cette durée.';
