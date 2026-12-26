@@ -1350,7 +1350,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres &amp; Synchronisation</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.65</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.66</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -13149,6 +13149,7 @@ Si la feuille montre plusieurs dates, prends seulement la plus récente.` }, ...
 
     // Une synchro ne redessine pas le formulaire ouvert : force = changement fait par l'utilisateur
     function renderSkin(force = false) {
+      document.getElementById('skin-card').classList.toggle('hidden', state.santeCat !== 'supplement'); // choix de Christian : pas sous Médicaments
       const body = document.getElementById('skin-body');
       const editing = skinDraft || skinPaste;
       if (editing && !force) return;
