@@ -1293,7 +1293,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres &amp; Synchronisation</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.59</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.60</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2086,8 +2086,8 @@
       "Fibres et gras estimés !": "¡Fibra y grasas estimadas!", "Écrivez d'abord une précision.": "Escriba primero una precisión.",
       "Précision sur la photo": "Precisión sobre la foto", "Précision (ex : 200 g de poulet, cuit dans le beurre)": "Precisión (ej.: 200 g de pollo, cocinado en mantequilla)",
       "Compter ma cible en glucides nets (glucides moins les fibres)": "Contar mi objetivo en carbohidratos netos (carbohidratos menos fibra)",
-      "📋 Mes séances": "📋 Mis sesiones", "+ Créer": "+ Crear", "Terminer": "Terminar", "✓ Série": "✓ Serie", "Répétitions": "Repeticiones",
-      "Créez une séance (ex : Push) pour suivre vos exercices série par série.": "Cree una sesión (ej.: Push) para seguir sus ejercicios serie por serie.",
+      "📋 Mes séances": "📋 Mis sesiones", "+ Créer": "+ Crear", "Terminer": "Terminar", "+ 1 série": "+ 1 serie", "Répétitions": "Repeticiones",
+      "Créez une séance (ex : Push) pour noter toutes les séries d'un exercice d'un seul toucher.": "Cree una sesión (ej.: Push) para anotar todas las series de un ejercicio con un solo toque.",
       "Séance type": "Sesión modelo", "Nom de la séance": "Nombre de la sesión", "ex : Push": "ej.: Push",
       "Remplir avec le jour affiché dans Gym": "Rellenar con el día mostrado en Gym",
       "Choisissez au moins un exercice.": "Elija al menos un ejercicio.", "Séance enregistrée !": "¡Sesión guardada!",
@@ -2664,6 +2664,7 @@
     // Règles pour les phrases construites avec des valeurs (ordre : du plus précis au plus général)
     // g(i) = groupe i tel quel ; t(i) = groupe i traduit ; pl(n, sing, plur) = accord
     const I18N_ES_RULES = [
+      [/^✓ (\d+) séries?$/, (m) => `✓ ${m[1]} ${pl(m[1], 'serie', 'series')}`],
       [/^(\d+) résultats?$/, (m) => `${m[1]} ${pl(m[1], 'resultado', 'resultados')}`],
       [/^Vérifiez (.+) : valeur attendue en (.+)$/, (m) => `Verifique ${m[1]}: valor esperado en ${m[2]}`],
       [/^✓ Résultats lus : (\d+)\. Comparez-les à la feuille avant d'enregistrer\.$/, (m) => `✓ Resultados leídos: ${m[1]}. Compárelos con la hoja antes de guardar.`],
@@ -6949,7 +6950,10 @@ Pression Pallof|Pallof Press|-|abd|pou|T 108;C 108,40 62,40;f 31 52 9,65 11,78 1
       const setsEl = document.getElementById('input-workout-sets');
       const repsEl = document.getElementById('input-workout-reps');
       const last = getLastMachineEntry(machineName);
-      if (setsEl) setsEl.value = '1';
+      // Séries : le dernier nombre noté pour cet exercice, sinon celui du dernier exercice noté
+      const lastSets = last || state.entrainement.filter(w => w.type === 'Musculation')
+        .reduce((a, b) => (!a || `${b.date} ${b.heure || ''}` >= `${a.date} ${a.heure || ''}` ? b : a), null);
+      if (setsEl) setsEl.value = String(Math.max(1, Number(lastSets && lastSets.series) || 1));
       if (last) {
         if (weightEl) weightEl.value = last.poids ? workoutWeight(last) : '';
         if (repsEl) repsEl.value = last.reps ? last.reps : '';
@@ -7393,13 +7397,16 @@ Pression Pallof|Pallof Press|-|abd|pou|T 108;C 108,40 62,40;f 31 52 9,65 11,78 1
       return state.entrainement.filter(w => w.date === today && w.machine === machine).reduce((n, w) => n + (Number(w.series) || 0), 0);
     }
 
-    function logSessionSet(machine, weight, reps) {
+    // Un toucher note toutes les séries qui restent ; une fois l'exercice complet, une série de plus
+    const setsLeft = (x) => Math.max(1, x.sets - setsDoneToday(x.machine));
+
+    function logSessionSets(machine, weight, reps, series) {
       const today = getTodayISO();
       const rec = getMachineRecords(machine);
       const row = {
         id: generateId(), date: today, heure: getCurrentTimeHHMM(), type: 'Musculation',
         categorie: getWorkoutCategory({ machine }) || '', machine,
-        poids: weight, unite: weight > 0 ? state.unit : '', series: 1, reps, duree: 0, pas: 0, note: ''
+        poids: weight, unite: weight > 0 ? state.unit : '', series, reps, duree: 0, pas: 0, note: ''
       };
       state.entrainement.push(row);
       pushToSheets({ action: 'add', sheet: 'Entrainement', row });
@@ -7422,13 +7429,13 @@ Pression Pallof|Pallof Press|-|abd|pou|T 108;C 108,40 62,40;f 31 52 9,65 11,78 1
           <span class="inline-flex rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700">
             <button type="button" data-start-template="${t.id}" class="px-3 py-2 text-xs font-bold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100">▶ <span data-noi18n>${escapeHTML(t.name)}</span></button>
             <button type="button" data-edit-template="${t.id}" aria-label="Modifier" class="px-2.5 py-2 text-xs text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">✎</button>
-          </span>`).join('') : '<p class="text-xs text-slate-400">Créez une séance (ex : Push) pour suivre vos exercices série par série.</p>';
+          </span>`).join('') : '<p class="text-xs text-slate-400">Créez une séance (ex : Push) pour noter toutes les séries d\'un exercice d\'un seul toucher.</p>';
         chips.querySelectorAll('[data-start-template]').forEach(b => b.addEventListener('click', () => setActiveSession(b.dataset.startTemplate)));
         chips.querySelectorAll('[data-edit-template]').forEach(b => b.addEventListener('click', () => openTemplateModal(b.dataset.editTemplate)));
         return;
       }
       if (sessionDraftUnit !== state.unit) { sessionDraft = {}; sessionDraftUnit = state.unit; }
-      const inputCls = 'w-16 px-2 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-blue-500';
+      const inputCls = 'w-16 min-w-0 px-2 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-blue-500';
       const finished = active.exercises.every(x => setsDoneToday(x.machine) >= x.sets);
       panel.innerHTML = `
         <div class="flex items-center justify-between gap-2">
@@ -7452,7 +7459,7 @@ Pression Pallof|Pallof Press|-|abd|pou|T 108;C 108,40 62,40;f 31 52 9,65 11,78 1
               <input name="w" type="number" inputmode="decimal" step="0.1" min="0" max="2000" aria-label="Poids" value="${d.w}" class="${inputCls}" /><span>${state.unit}</span>
               <span>×</span>
               <input name="r" type="number" inputmode="numeric" step="1" min="1" max="200" required aria-label="Répétitions" value="${d.r}" class="${inputCls}" /><span>reps</span>
-              <button type="submit" class="ml-auto px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">✓ Série</button>
+              <button type="submit" class="ml-auto shrink-0 px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold whitespace-nowrap">${ok ? '+ 1 série' : `✓ ${setsLeft(x)} ${setsLeft(x) > 1 ? 'séries' : 'série'}`}</button>
             </form>
             ${s && !same ? `<button type="button" data-session-load="${i}" class="w-full px-3 py-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-900/60 text-left text-xs font-bold text-emerald-800 dark:text-emerald-300"><span>🎯 Proposé :</span> <span>${loadText(s)}</span></button>` : ''}
           </div>`;
@@ -7473,7 +7480,7 @@ Pression Pallof|Pallof Press|-|abd|pou|T 108;C 108,40 62,40;f 31 52 9,65 11,78 1
           const r = Math.round(Number(f.elements.r.value) || 0);
           if (!r) return;
           sessionDraft[machine] = { w: w || '', r };
-          logSessionSet(machine, w, r);
+          logSessionSets(machine, w, r, setsLeft(active.exercises[Number(f.dataset.sessionEx)]));
         });
       });
     }
@@ -7626,7 +7633,6 @@ Pression Pallof|Pallof Press|-|abd|pou|T 108;C 108,40 62,40;f 31 52 9,65 11,78 1
       renderGymMachineGrid();
 
       refreshWorkoutTimeDefault();
-      if (isMuscu && setsEl) setsEl.value = '1';
       durEl.value = '';
       stepsEl.value = '';
       notesEl.value = '';
