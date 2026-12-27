@@ -5318,7 +5318,7 @@
         const big = weekPick === null ? last.v : picked;
         return `<div data-weeks="${k}">
           <div class="flex flex-wrap items-baseline justify-between gap-x-2 text-slate-500 dark:text-slate-400"><span class="font-semibold text-sm text-slate-700 dark:text-slate-200">${title}</span>
-            <span class="text-xs">${big === null ? '<span>Pas assez de mesures cette semaine-là.</span>' : `<strong class="text-base text-slate-900 dark:text-white" data-noi18n>${big.toFixed(1)} ${unit}</strong>${weekPick === null ? ` <span>${signed(last.v - first.v)} en ${n} semaine${n > 1 ? 's' : ''}</span>` : ''}`}</span></div>
+            <span class="text-xs">${big === null ? '<span>Pas assez de mesures cette semaine-là.</span>' : `<strong class="text-base text-slate-900 dark:text-white" data-noi18n>${big.toFixed(1)} ${unit}</strong>${weekPick === null ? ` <span>${signed(round1(last.v) - round1(first.v))} en ${n} semaine${n > 1 ? 's' : ''}</span>` : ''}`}</span></div>
           <svg viewBox="0 0 ${W} ${H}" class="block w-full" style="height:${H}px" data-noi18n aria-hidden="true">
             <line x1="0" x2="${W}" y1="${H - 1}" y2="${H - 1}" class="stroke-slate-200 dark:stroke-slate-800"/>
             ${weekPick === null ? '' : `<line x1="${x(weekPick).toFixed(1)}" x2="${x(weekPick).toFixed(1)}" y1="0" y2="${H}" class="stroke-slate-300 dark:stroke-slate-600"/>`}
