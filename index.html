@@ -158,6 +158,7 @@
           <div class="min-w-0">
             <h2 class="text-base font-bold text-slate-800 dark:text-slate-100">Aujourd'hui</h2>
             <span id="home-date" class="block text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+            <span id="home-fasting" class="hidden block text-xs font-semibold text-indigo-700 dark:text-indigo-300"></span>
           </div>
           <div class="flex gap-2 shrink-0">
             <button id="btn-add-glucose" type="button" class="px-3 py-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-sm font-semibold whitespace-nowrap">+ Glucose</button>
@@ -199,12 +200,14 @@
           <p id="cgm-empty-msg"></p>
           <button id="btn-cgm-last-day" type="button" class="hidden px-3 py-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-xs font-semibold"></button>
         </div>
-        <button type="button" data-pli="journee" aria-expanded="false" aria-controls="pli-journee" class="w-full py-1 flex items-center justify-between gap-3 text-left text-xs font-semibold text-blue-600 dark:text-blue-400"><span>Repas et activités de la journée</span><span data-pli-label class="shrink-0">Afficher</span></button>
+        <!-- Toujours visibles (choix de Christian) : moyenne, temps dans la bande, effet de chaque repas -->
+        <div id="cgm-stats" class="grid grid-cols-2 gap-2 text-center text-xs text-slate-500 dark:text-slate-400 empty:hidden"></div>
+        <div id="cgm-meals" class="empty:hidden"></div>
+        <button type="button" data-pli="journee" aria-expanded="false" aria-controls="pli-journee" class="w-full py-1 flex items-center justify-between gap-3 text-left text-xs font-semibold text-blue-600 dark:text-blue-400"><span>Activités et détails de la journée</span><span data-pli-label class="shrink-0">Afficher</span></button>
         <div id="pli-journee" class="hidden space-y-3">
         <p id="cgm-hint" class="text-xs text-slate-400"></p>
         <p id="cgm-legend" class="flex flex-wrap gap-x-3 text-xs text-slate-400"></p>
-        <div id="cgm-stats" class="grid grid-cols-3 gap-2 text-center text-xs text-slate-500 dark:text-slate-400"></div>
-        <div id="cgm-meals"></div>
+        <p id="cgm-minmax" class="flex justify-between gap-2 text-xs text-slate-500 dark:text-slate-400"></p>
         <div id="cgm-walks"></div>
         <div id="cgm-gym"></div>
         <p class="text-xs text-slate-400">Bande verte : 3,9 à 10,0 mmol/L. La marche, le stress et les médicaments jouent aussi sur la courbe. Ne changez pas un traitement à partir de cet écran : fiez-vous à l'app Libre et à votre équipe de soins.</p>
@@ -1489,7 +1492,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.74</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.75</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2986,7 +2989,7 @@
       "Une bonne semaine à ce seuil.": "Una buena semana con este umbral.",
       "Choisissez un seuil entre 5,0 et 12,0.": "Elija un umbral entre 5,0 y 12,0.", "Seuil enregistré.": "Umbral guardado.", "Seuil désactivé.": "Umbral desactivado.",
       // Plis, sections affichées et menu des paramètres (v3.74)
-      "⚖️ Mon poids": "⚖️ Mi peso", "Repas et activités de la journée": "Comidas y actividades del día", "Fibres, gras et nets": "Fibra, grasa y netos", "Mes cibles": "Mis objetivos",
+      "⚖️ Mon poids": "⚖️ Mi peso", "Activités et détails de la journée": "Actividades y detalles del día", "Fibres, gras et nets": "Fibra, grasa y netos", "Mes cibles": "Mis objetivos",
       "Plus d'options": "Más opciones", "Maintenant": "Ahora", "Sans heure": "Sin hora", "Sans date": "Sin fecha",
       "ne coupe pas le jeûne": "no rompe el ayuno", "Changer": "Cambiar", "+ Ajouter une note": "+ Añadir una nota", "🩺 Nouvelle mesure": "🩺 Nueva medición",
       "Haut (systolique)": "Alta (sistólica)", "Bas (diastolique)": "Baja (diastólica)", "Votre question": "Su pregunta", "Plus de questions": "Más preguntas",
@@ -5818,8 +5821,8 @@
     }
 
     // --- Chrono de jeûne intermittent automatique (#7) ---
-    // Aliments sans effet sur le jeûne (ex. boisson zéro) : retenus par leur nom, sans la portion finale (« , 250 g »)
-    const noFastKey = (name) => String(name || '').trim().toLowerCase().replace(/,\s*[\d.,]+\s*(g|ml)$/, '');
+    // Aliments sans effet sur le jeûne (ex. boisson zéro) : retenus par leur nom, sans la portion finale (« , 250 g » ou « (≈ 250 ml) »)
+    const noFastKey = (name) => String(name || '').trim().toLowerCase().replace(/\s*\(≈ [\d.,]+ (g|ml)\)$/, '').replace(/,\s*[\d.,]+\s*(g|ml)$/, '');
     function setNoFastFoods(list) {
       const map = new Map();
       (Array.isArray(list) ? list : []).forEach(x => { const k = noFastKey(x && x.aliment); if (k) map.set(k, { aliment: String(x.aliment).trim() }); });
@@ -5835,8 +5838,8 @@
     const breaksFast = (f) => f.statut !== 'prevu' && !f.jeune && !keepsFast(f.aliment);
 
     function renderFastingTimer() {
-      const badge = document.getElementById('food-fasting-badge');
-      if (!badge) return;
+      // Affiché dans Repas, et sous la date dans Analyse
+      const badges = ['food-fasting-badge', 'home-fasting'].map(id => document.getElementById(id));
 
       // Uniquement à partir d'heures réelles. Un repas sans heure aussi récent que le dernier
       // repas horodaté rend le calcul incertain : on n'affiche alors rien.
@@ -5853,13 +5856,15 @@
       const diffMins = last ? Math.floor((Date.now() - last.ts) / 60000) : 0;
       // Au-delà de 3 jours, c'est plutôt un oubli de saisie qu'un jeûne
       if (!last || uncertain || diffMins >= 72 * 60) {
-        badge.classList.add('hidden');
+        badges.forEach(b => b.classList.add('hidden'));
         return;
       }
       const hours = Math.floor(diffMins / 60);
       const mins = diffMins % 60;
-      badge.textContent = `⏳ À jeun depuis ${hours}h ${String(mins).padStart(2, '0')}m`;
-      badge.classList.remove('hidden');
+      badges.forEach(b => {
+        b.textContent = `⏳ À jeun depuis ${hours}h ${String(mins).padStart(2, '0')}m`;
+        b.classList.remove('hidden');
+      });
     }
 
     // --- Favoris et autocomplétion ---
@@ -10307,11 +10312,13 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       document.getElementById('cgm-legend').innerHTML = (noted.length ? '<span>🩸 Mesure notée</span>' : '')
         + (meals.length ? '<span>🍽️ Repas</span>' : '') + (acts.some(a => a.min) ? '<span>🚶 Marche ou cardio</span>' : '') + (gymSessionsOn(date).length ? '<span>🏋️ Musculation</span>' : '');
       stats.innerHTML = '';
+      document.getElementById('cgm-minmax').innerHTML = '';
       drawCgm();
       if (pts.length) {
         const c = cgmSummary([date]);
         const stat = (label, val) => `<div><span>${label}</span><div class="text-sm font-bold text-slate-800 dark:text-slate-100">${val}</div></div>`;
-        stats.innerHTML = stat('Moyenne', c.avg.toFixed(1)) + stat('Dans la bande', `${c.inRange} %`) + stat('Min – Max', `${c.min.toFixed(1)} – ${c.max.toFixed(1)}`);
+        stats.innerHTML = stat('Moyenne', c.avg.toFixed(1)) + stat('Dans la bande', `${c.inRange} %`);
+        document.getElementById('cgm-minmax').innerHTML = `<span>Min – Max</span><strong class="text-slate-800 dark:text-slate-100" data-noi18n>${c.min.toFixed(1)} – ${c.max.toFixed(1)}</strong>`;
       }
 
       document.getElementById('cgm-meals').innerHTML = meals.length && pts.length ? `<div class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Effet des repas</div>
