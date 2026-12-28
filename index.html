@@ -1496,7 +1496,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.77</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.78</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2184,7 +2184,7 @@
       "🎚️ Note du jour": "🎚️ Nota del día",
       "Note du jour": "Nota del día",
       "7 jours avant": "7 días antes",
-      "Journée en cours": "Día en curso",
+      "Depuis minuit": "Desde medianoche", "depuis minuit": "desde medianoche", "Journée en cours": "Día en curso",
       "Journée incomplète": "Día incompleto",
       "Comment lire cette note": "Cómo leer esta nota",
       "100 = toute la journée entre 3,9 et 5,6 mmol/L. Plus la glycémie monte et plus longtemps elle reste haute, plus la note baisse. Le temps passé sous 3,9 vaut 0. Touchez une barre pour choisir la journée ; une barre grise est une journée incomplète, hors des moyennes. C'est un repère de cette app, pas un seuil médical.": "100 = todo el día entre 3,9 y 5,6 mmol/L. Cuanto más sube la glucosa y más tiempo se queda alta, más baja la nota. El tiempo por debajo de 3,9 vale 0. Toque una barra para elegir el día; una barra gris es un día incompleto, fuera de los promedios. Es una referencia de esta aplicación, no un umbral médico.",
@@ -11335,10 +11335,11 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       const now = scoreMean(daysFrom(shiftDateISO(ref, -6), 7)), old = scoreMean(daysFrom(shiftDateISO(ref, -13), 7));
       const mean = (label, m) => `<div class="flex justify-between gap-2"><span>${label}</span><strong class="text-slate-800 dark:text-slate-100" data-noi18n>${m.n ? Math.round(m.v) : '--'}</strong></div>`;
       const dayNum = (d) => Number(d.slice(8));
-      setSum('score', `${num(s ? `${s.score}/100` : '--')}${now.n ? ` · <span>Moyenne 7 jours</span> ${num(Math.round(now.v))}` : ''}${s?.low ? ` · ${lowTag}` : ''}`);
+      // La note du jour même ne couvre que les lectures reçues : « Depuis minuit », pas « Aujourd'hui »
+      setSum('score', `${num(s ? `${s.score}/100` : '--')}${s && day === today ? ' <span>depuis minuit</span>' : ''}${now.n ? ` · <span class="inline-block"><span>Moyenne 7 jours</span> ${num(Math.round(now.v))}</span>` : ''}${s?.low ? ` · ${lowTag}` : ''}`);
       body.innerHTML = `<div class="flex items-center gap-4">
           <div class="shrink-0"><div data-day-score class="text-3xl font-bold leading-9 whitespace-nowrap ${LEVEL_STYLES[s ? scoreLevel(s.score) : 'none'].text}" data-noi18n>${s ? s.score : '--'}<span class="text-sm font-semibold text-slate-400"> /100</span></div>
-            <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">${formatDateFR(day)}</div></div>
+            <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">${day === today ? 'Depuis minuit' : formatDateFR(day)}</div></div>
           <div class="flex-1 min-w-0 space-y-0.5 text-xs text-slate-500 dark:text-slate-400">${mean('Moyenne 7 jours', now)}${mean('7 jours avant', old)}
             ${!s ? '<div>Pas assez de lectures.</div>' : `${day === today ? '<div>Journée en cours</div>' : s.full ? '' : '<div>Journée incomplète</div>'}${s.low ? `<div>${lowTag}</div>` : ''}`}</div></div>
         <div>
