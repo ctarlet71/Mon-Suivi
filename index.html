@@ -1496,7 +1496,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.76</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.77</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2305,7 +2305,7 @@
       "Aucune montée de 2 mmol/L ou plus en 2 h cette semaine.": "Ninguna subida de 2 mmol/L o más en 2 h esta semana.",
       "Touchez une montée pour voir sa journée sur la courbe. Le repas qui précède n'en est pas toujours la cause.": "Toque una subida para ver su día en la curva. La comida anterior no siempre es la causa.",
       "Meilleures notes": "Mejores notas", "Notes les plus basses": "Notas más bajas",
-      "Note sur 10 : hauteur de la montée (la moitié), vitesse et durée. 10 = courbe la plus stable. C'est un repère de cette app pour comparer vos repas, pas un seuil médical.": "Nota sobre 10: altura de la subida (la mitad), velocidad y duración. 10 = curva más estable. Es una referencia de esta app para comparar sus comidas, no un umbral médico.",
+      "Note sur 10 : niveau atteint (idéalement sous 7,8), hauteur, vitesse et durée de la montée. C'est un repère de cette app pour comparer vos repas, pas un seuil médical.": "Nota sobre 10: nivel alcanzado (idealmente menos de 7,8), altura, velocidad y duración de la subida. Es una referencia de esta app para comparar sus comidas, no un umbral médico.",
       "×1 = mesuré une seule fois, à confirmer.": "×1 = medido una sola vez, por confirmar.",
       "Premier repas": "Primera comida", "Deuxième repas": "Segunda comida",
       "Variation depuis le début du repas, en mmol/L": "Variación desde el inicio de la comida, en mmol/L",
@@ -2315,8 +2315,9 @@
       "Votre liste se remplira avec vos repas notés à une heure précise et mesurés par le capteur.": "Su lista se llenará con las comidas anotadas con hora y medidas por el sensor.",
       "Aucun aliment mesuré ne correspond, sur 30 jours.": "Ningún alimento medido coincide, en 30 días.",
       "Du plus fort effet au plus faible · 30 jours": "Del mayor efecto al menor · 30 días", "Mesurés une seule fois, à confirmer": "Medidos una sola vez, por confirmar",
-      "Touchez un aliment pour voir le détail. Estimation : le capteur mesure le repas entier, pas l'aliment seul.": "Toque un alimento para ver el detalle. Estimación: el sensor mide la comida entera, no solo el alimento.",
-      "Note moyenne": "Nota media", "Montée avec cet aliment": "Subida con este alimento", "dont avec marche ou cardio": "con caminata o cardio", "dont sans activité notée": "sin actividad anotada", "Montée de vos autres repas": "Subida de sus otras comidas",
+      "Touchez un aliment pour voir le détail. Estimation : la montée du repas est partagée entre les aliments selon leurs glucides. Le gras et les protéines jouent aussi, mais ne sont pas comptés.": "Toque un alimento para ver el detalle. Estimación: la subida de la comida se reparte entre los alimentos según sus carbohidratos. La grasa y las proteínas también influyen, pero no se cuentan.",
+      "Presque sans glucides (moins de 5 g)": "Casi sin carbohidratos (menos de 5 g)", "repas entier": "comida entera", "Part de cet aliment": "Parte de este alimento", "Repas entiers avec cet aliment": "Comidas enteras con este alimento", "dont pris seul": "tomado solo",
+      "Note moyenne": "Nota media", "dont avec marche ou cardio": "con caminata o cardio", "dont sans activité notée": "sin actividad anotada", "Montée de vos autres repas": "Subida de sus otras comidas",
       "Meilleure note :": "Mejor nota:", "Note la plus basse :": "Nota más baja:",
       "Effet des repas": "Efecto de las comidas",
       "Pas assez de lectures autour de ce repas.": "Pocas lecturas alrededor de esta comida.",
@@ -3097,6 +3098,7 @@
       [/^(\d+) min avant$/, (m) => `${m[1]} min antes`],
       [/^7 jours jusqu'au (.+)$/, (m) => `7 días hasta el ${m[1]}`],
       [/^Afficher les (\d+) aliments$/, (m) => `Mostrar los ${m[1]} alimentos`],
+      [/^\(avant : (\d+)\)$/, (m) => `(antes: ${m[1]})`],
       [/^avant : (.+)$/, (m) => `antes: ${m[1]}`],
       [/^🚶 Marches et exercices reçus aujourd'hui : (\d+)$/, (m) => `🚶 Caminatas y ejercicios recibidos hoy: ${m[1]}`],
       [/^(\d+) % de votre moyenne sur 30 jours$/, (m) => `${m[1]} % de su promedio de 30 días`],
@@ -7064,11 +7066,11 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
         return;
       }
 
-      // Effet sur la glycémie, montré sur le premier aliment de chaque repas
+      // Effet du repas entier sur la glycémie, montré sur son aliment le plus riche en glucides
       const effects = new Map();
       if (cgmDay(state.foodDate).length) mealPeriods(state.foodDate).forEach(g => {
         const e = mealEffect(g);
-        if (e && !e.tooLong) effects.set(g.items[0].id, e);
+        if (e && !e.tooLong) effects.set(g.items.reduce((m, f) => ((Number(f.glucides) || 0) > (Number(m.glucides) || 0) ? f : m)).id, { ...e, items: g.items.length });
       });
       list.innerHTML = eatenItems.map(item => {
         const effect = effects.get(item.id);
@@ -7093,7 +7095,7 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
                   <span class="text-blue-600 dark:text-blue-400">${item.calories || 0} kcal</span>
                   ${item.fibres != null ? `<span class="font-medium text-slate-500 dark:text-slate-400">${item.fibres}g fibres</span>` : ''}
                   ${item.lipides != null ? `<span class="font-medium text-slate-500 dark:text-slate-400">${item.lipides}g gras</span>` : ''}
-                  ${effect ? `<span class="px-1.5 py-0.5 rounded ${LEVEL_STYLES[effect.level].chip}">📈 ${riseText(effect)}</span>` : ''}
+                  ${effect ? `<span class="px-1.5 py-0.5 rounded ${LEVEL_STYLES[effect.level].chip}">📈 ${riseText(effect)}</span>${effect.items > 1 ? '<span class="font-medium text-slate-500 dark:text-slate-400">repas entier</span>' : ''}` : ''}
                 </div>
                 ${portionLine(item)}
               `}
@@ -10087,8 +10089,9 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
         note: low ? null : mealScore(pts, base, rise, end + 120), pts: pts.map(x => ({ t: x.t - g.t, v: x.v })),
         level: rise < 2 ? 'ok' : (rise < 4 ? 'warn' : 'high') };
     }
-    // Note de 0 à 10, repère de cette app (pas un seuil médical) : hauteur de la montée (la moitié de la note),
-    // vitesse (la plus forte hausse sur environ 30 min) et part du temps passée à plus de 1 mmol/L au-dessus du départ.
+    // Note de 0 à 10, repère de cette app (pas un seuil médical) : niveau atteint (40 %, rien à perdre sous 7,8, tout à 11),
+    // hauteur de la montée (30 %), vitesse (15 %, la plus forte hausse sur environ 30 min) et part du temps passée à plus
+    // de 1 mmol/L au-dessus du départ (15 %). Sans le niveau, passer de 10 à 11 valait mieux que de 5 à 8.
     function mealScore(pts, base, rise, until) {
       const part = (x, from, to) => Math.min(1, Math.max(0, (x - from) / (to - from)));
       let speed = 0, above = 0, total = 0;
@@ -10103,7 +10106,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
           above += (b.t - a.t) * ((a.v > base + 1) + (b.v > base + 1)) / 2;
         }
       });
-      return Math.round(10 * (1 - 0.5 * part(rise, 1, 7) - 0.25 * part(speed, 0.5, 3.5) - 0.25 * part(total ? above / total : 0, 0.15, 1)));
+      return Math.round(10 * (1 - 0.4 * part(base + rise, 7.8, 11) - 0.3 * part(rise, 1, 7) - 0.15 * part(speed, 0.5, 3.5) - 0.15 * part(total ? above / total : 0, 0.15, 1)));
     }
     const noteLevel = (n) => (n === null ? 'none' : n >= 7 ? 'ok' : (n >= 4 ? 'warn' : 'high'));
     const noteChip = (n) => `<span class="px-2 py-0.5 rounded-md text-xs font-bold shrink-0 whitespace-nowrap ${LEVEL_STYLES[noteLevel(n)].chip}" data-noi18n>${n === null ? '--' : Math.round(n)}/10</span>`;
@@ -10327,7 +10330,9 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     const mealId = ({ p }) => `${p.date}T${p.t}`;
     const avgNote = (list) => { const v = list.map(x => x.e.note).filter(n => n !== null); return v.length ? avgOf(v) : null; };
     const hint = (text) => `<p class="text-xs text-slate-400">${text}</p>`;
-    const NOTE_HELP = "Note sur 10 : hauteur de la montée (la moitié), vitesse et durée. 10 = courbe la plus stable. C'est un repère de cette app pour comparer vos repas, pas un seuil médical.";
+    // Repas de ces jours qui ont une note
+    const notedMeals = (dates) => dates.flatMap(d => mealPeriods(d).map(p => ({ p, e: mealEffect(p) }))).filter(x => x.e && !x.e.tooLong && x.e.note !== null);
+    const NOTE_HELP = "Note sur 10 : niveau atteint (idéalement sous 7,8), hauteur, vitesse et durée de la montée. C'est un repère de cette app pour comparer vos repas, pas un seuil médical.";
 
     function renderMealRank() {
       document.querySelectorAll('[data-meal-view]').forEach(btn => {
@@ -10336,7 +10341,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
         btn.className = `py-2 rounded-lg text-xs font-semibold transition-all ${on ? 'bg-white dark:bg-slate-950 text-blue-700 dark:text-blue-400 shadow-sm' : 'text-slate-600 dark:text-slate-300'}`;
       });
       const last = cgmLatest();
-      const note = last ? avgNote(daysFrom(shiftDateISO(last.date, -6), 7).flatMap(d => mealPeriods(d).map(p => ({ e: mealEffect(p) }))).filter(x => x.e && !x.e.tooLong)) : null;
+      const note = last ? avgNote(notedMeals(daysFrom(shiftDateISO(last.date, -6), 7))) : null;
       setSum('repas', !last ? "Aucune lecture du capteur pour l'instant." : note === null ? 'Aucun repas mesuré cette semaine' : `<span>Note moyenne</span> ${num(`${note.toFixed(1)}/10`)}`);
       const body = document.getElementById('cgm-rank-body');
       ({ semaine: renderMealWeek, classement: renderMealOrder, comparer: renderMealPair, aliment: renderMealFood })[mealView](body);
@@ -10373,15 +10378,16 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       const week = (k) => Array.from({ length: 7 }, (_, i) => shiftDateISO(last.date, -i - k));
       const sum = (dates) => {
         const c = cgmSummary(dates);
-        const note = avgNote(dates.flatMap(d => mealPeriods(d).map(p => ({ p, e: mealEffect(p) }))).filter(x => x.e && !x.e.tooLong));
-        return { avg: c ? c.avg.toFixed(1) : '--', band: c ? `${c.inRange} %` : '--', note: note === null ? '--' : `${note.toFixed(1)}/10`, any: Boolean(c) };
+        const noted = notedMeals(dates), note = avgNote(noted);
+        return { avg: c ? c.avg.toFixed(1) : '--', band: c ? `${c.inRange} %` : '--', note: note === null ? '--' : `${note.toFixed(1)}/10`, meals: noted.length, any: Boolean(c) };
       };
       const now = sum(week(0)), old = sum(week(7));
-      const stat = (label, key) => `<div><span>${label}</span><div class="text-sm font-bold text-slate-800 dark:text-slate-100" data-noi18n>${now[key]}</div>${old.any ? `<span class="text-slate-400">avant : ${old[key]}</span>` : ''}</div>`;
+      const stat = (label, key, more = '') => `<div><span>${label}</span><div class="text-sm font-bold text-slate-800 dark:text-slate-100" data-noi18n>${now[key]}</div>${old.any ? `<span class="text-slate-400">avant : ${old[key]}</span>` : ''}${more}</div>`;
+      const count = (x) => `${x.meals} repas`;
       const rises = topRises(last.date, 7, 3);
       const lastDay = new Date(`${last.date}T12:00`).toLocaleDateString(APP_LOCALE, { day: 'numeric', month: 'long' });
       body.innerHTML = `<div class="text-xs font-bold text-slate-500 dark:text-slate-400">${last.date === getTodayISO() ? '7 derniers jours' : `7 jours jusqu'au ${lastDay}`}</div>
-        <div class="grid grid-cols-3 gap-2 text-center text-xs text-slate-500 dark:text-slate-400">${stat('Moyenne', 'avg')}${stat('Dans la bande', 'band')}${stat('Note des repas', 'note')}</div>
+        <div class="grid grid-cols-3 gap-2 text-center text-xs text-slate-500 dark:text-slate-400">${stat('Moyenne', 'avg')}${stat('Dans la bande', 'band')}${stat('Note des repas', 'note', `<div class="text-slate-400"><span>${count(now)}</span>${old.any ? ` <span class="whitespace-nowrap">(avant : ${old.meals})</span>` : ''}</div>`)}</div>
         ${rises.length ? `<div><div class="text-xs font-bold text-slate-500 dark:text-slate-400">Plus fortes montées</div>
         <ul class="divide-y divide-slate-100 dark:divide-slate-800">${rises.map(r => {
           const day = shiftDateISO(last.date, Math.floor(r.to.t / 1440));
@@ -10394,7 +10400,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
               ? `<span class="min-w-0 break-words" data-noi18n>${periodHours(p)} · ${escapeHTML(p.name)}</span><span>${p.carbs}g G</span>${walk >= 5 ? `<span>🚶 ${walk} min dans les 2 h</span>` : '<span>sans activité notée</span>'}`
               : '<span>aucun repas noté dans les 3 h avant</span>'}</span></button></li>`;
         }).join('')}</ul></div>` : hint('Aucune montée de 2 mmol/L ou plus en 2 h cette semaine.')}
-        ${rises.length ? hint('Touchez une montée pour voir sa journée sur la courbe. Le repas qui précède n\'en est pas toujours la cause.') : ''}`;
+        ${rises.length ? hint('Touchez une montée pour voir sa journée sur la courbe. Le repas qui précède n\'en est pas toujours la cause.') : ''}${now.meals ? hint(NOTE_HELP) : ''}`;
       body.querySelectorAll('[data-rise-day]').forEach(btn => btn.addEventListener('click', () => {
         setCgmDate(btn.dataset.riseDay);
         document.getElementById('cgm-card').scrollIntoView({ block: 'center' });
@@ -10499,19 +10505,41 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
         return x;
       }).filter(x => /\p{L}{2}/u.test(x) && !/^(?:kg|ml|cl|oz|lbs?|tasses?|tranches?|portions?|bols?|verres?|morceaux?)$/iu.test(x));
     }
+    // Un aliment = une entrée du journal, sans sa quantité : « Steak et champignons » n'a qu'un seul total de glucides,
+    // rien ne permet de le partager entre le steak et les champignons.
+    function foodLabel(name) {
+      let x = String(name || '').replace(/\([^)]*\)/g, ' ').replace(/,\s*[\d.,]+\s*(?:g|kg|ml|cl|l|oz)\s*$/i, '').replace(/\s+/g, ' ').trim();
+      for (let k = 0; k < 4 && FOOD_QTY.test(x); k++) x = x.replace(FOOD_QTY, '').trim();
+      return /\p{L}{2}/u.test(x) ? x[0].toUpperCase() + x.slice(1) : '';
+    }
+    // « Steak et champignons » et « Champignon steak » : le même aliment
+    const foodId = (label) => [...new Set(foodKey(label).split(' '))].filter(w => !/^(?:et|avec|de|du|des|d|l|a|la|le|les|au|aux|y|con)$/.test(w)).sort().join(' ');
+    // Part d'un aliment (ou de plusieurs, pour une recherche) dans un repas mesuré. La montée du repas est partagée selon
+    // les glucides : le capteur ne voit que l'ensemble. rise null = impossible à partager (repas de moins de 5 g de
+    // glucides, ou nutriments non calculés).
+    const LOW_CARBS = 5;
+    function foodShare(meal, match) {
+      const mine = meal.p.items.filter(f => match(foodId(foodLabel(f.aliment))));
+      const own = mine.reduce((n, f) => n + (Number(f.glucides) || 0), 0);
+      const known = !meal.p.items.some(f => isUncounted(f) && !keepsFast(f.aliment));
+      return { ...meal, own, alone: mine.length === meal.p.items.length, rise: known && meal.p.carbs >= LOW_CARBS ? meal.e.rise * own / meal.p.carbs : null };
+    }
+    function foodStats(x, match) {
+      const meals = x.meals.map(m => foodShare(m, match)), good = meals.filter(m => m.rise !== null);
+      return { ...x, meals, n: good.length || meals.length, rise: good.length ? round1(avgOf(good.map(m => m.rise))) : null, carbs: Math.round(avgOf((good.length ? good : meals).map(m => m.own))) };
+    }
     function foodList(all) {
       const map = new Map();
       all.forEach(meal => {
         const seen = new Map();
-        meal.p.items.flatMap(f => foodParts(f.aliment)).forEach(x => { const k = foodKey(x); if (k && !seen.has(k)) seen.set(k, x); });
+        meal.p.items.forEach(f => { const label = foodLabel(f.aliment), k = foodId(label); if (k && !seen.has(k)) seen.set(k, label); });
         seen.forEach((name, key) => {
-          if (!map.has(key)) map.set(key, { key, name: name[0].toUpperCase() + name.slice(1), meals: [] });
+          if (!map.has(key)) map.set(key, { key, name, find: ` ${foodKey(name)}`, meals: [] });
           map.get(key).meals.push(meal);
         });
       });
-      return [...map.values()].map(foodStats).sort((a, b) => b.rise - a.rise || a.name.localeCompare(b.name));
+      return [...map.values()].map(x => foodStats(x, k => k === x.key)).sort((a, b) => (b.rise ?? -1) - (a.rise ?? -1) || a.name.localeCompare(b.name));
     }
-    const foodStats = (x) => ({ ...x, n: x.meals.length, rise: avgOf(x.meals.map(m => m.e.rise)), carbs: Math.round(avgOf(x.meals.map(m => m.p.carbs))), note: avgNote(x.meals) });
 
     function renderMealFood(body) {
       const all = measuredMeals();
@@ -10522,7 +10550,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       }
       body.innerHTML = `${foods.length > 8 ? '<input id="input-meal-food" type="search" autocomplete="off" placeholder="Chercher, ex. : pain" aria-label="Chercher un aliment" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />' : ''}
         <div id="meal-food-list" class="space-y-3"></div>
-        ${hint("Touchez un aliment pour voir le détail. Estimation : le capteur mesure le repas entier, pas l'aliment seul.")}`;
+        ${hint("Touchez un aliment pour voir le détail. Estimation : la montée du repas est partagée entre les aliments selon leurs glucides. Le gras et les protéines jouent aussi, mais ne sont pas comptés.")}`;
       const input = document.getElementById('input-meal-food');
       if (input) {
         input.value = mealFood;
@@ -10533,25 +10561,28 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     function renderFoodList(all, foods) {
       const box = document.getElementById('meal-food-list');
       const word = foodKey(mealFood);
-      let shown = word ? foods.filter(x => ` ${x.key}`.includes(` ${word}`)) : foods;
+      let shown = word ? foods.filter(x => x.find.includes(` ${word}`)) : foods;
       if (!shown.length) {
         box.innerHTML = hint('Aucun aliment mesuré ne correspond, sur 30 jours.');
         return;
       }
       // Recherche qui touche plusieurs aliments (pain, pain de blé) : une première ligne les réunit
-      const joined = word && shown.length > 1 ? foodStats({ key: `*${word}`, name: `« ${mealFood.trim()} »`, meals: all.filter(m => shown.some(x => x.meals.includes(m))) }) : null;
-      const often = shown.filter(x => x.n > 1), once = shown.filter(x => x.n === 1);
+      const keys = new Set(shown.map(x => x.key));
+      const joined = word && shown.length > 1 ? foodStats({ key: `*${word}`, name: `« ${mealFood.trim()} »`, meals: all.filter(m => m.p.items.some(f => keys.has(foodId(foodLabel(f.aliment))))) }, k => keys.has(k)) : null;
+      const low = shown.filter(x => x.carbs < LOW_CARBS), rest = shown.filter(x => x.carbs >= LOW_CARBS);
+      const often = rest.filter(x => x.n > 1), once = rest.filter(x => x.n === 1);
       const full = mealFoodAll || word || shown.length <= 12;
       const row = (x) => {
         const open = x.key === mealFoodOpen;
         return `<li><button type="button" data-food="${escapeHTML(x.key)}" aria-expanded="${open}" class="w-full min-h-[44px] py-1.5 flex items-center justify-between gap-2 text-left">
             <span class="min-w-0 break-words text-slate-700 dark:text-slate-200" data-noi18n>${escapeHTML(x.name)} <span class="text-xs text-slate-400 whitespace-nowrap">${x.carbs}g G · ×${x.n}</span></span>
-            <span class="flex items-center gap-2 shrink-0"><strong class="text-sm text-slate-800 dark:text-slate-100" data-noi18n>${riseText(x)}</strong>${noteChip(x.note)}</span></button>${open ? foodDetail(all, x) : ''}</li>`;
+            <span class="flex items-center gap-2 shrink-0"><span class="px-2 py-0.5 rounded-md text-sm font-bold whitespace-nowrap ${LEVEL_STYLES[x.rise === null ? 'none' : riseLevel(x.rise)].chip}" data-noi18n>${x.rise === null ? '--' : riseText(x)}</span></span></button>${open ? foodDetail(all, x) : ''}</li>`;
       };
       const list = (title, rows) => (rows.length ? `<div>${title ? `<div class="text-xs font-bold text-slate-500 dark:text-slate-400">${title}</div>` : ''}<ul class="divide-y divide-slate-100 dark:divide-slate-800">${rows.map(row).join('')}</ul></div>` : '');
       const first = often.slice(0, full ? often.length : 12);
       box.innerHTML = (joined ? list('', [joined]) : '') + list('Du plus fort effet au plus faible · 30 jours', first)
         + list('Mesurés une seule fois, à confirmer', full ? once : once.slice(0, 12 - first.length))
+        + list('Presque sans glucides (moins de 5 g)', full ? low : low.slice(0, Math.max(0, 12 - first.length - once.length)))
         + (full ? '' : `<button type="button" id="btn-food-all" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300">Afficher les ${shown.length} aliments</button>`);
       box.querySelectorAll('[data-food]').forEach(btn => btn.addEventListener('click', () => {
         mealFoodOpen = mealFoodOpen === btn.dataset.food ? '' : btn.dataset.food;
@@ -10562,11 +10593,12 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     function foodDetail(all, food) {
       const { meals } = food;
       const row = (label, l) => (l.length ? `<div class="flex justify-between gap-2"><span>${label}</span><span class="text-right" data-noi18n><strong>${riseText({ rise: avgOf(l.map(x => x.e.rise)) })}</strong> <span class="text-slate-400">${Math.round(avgOf(l.map(x => x.p.carbs)))}g G · ×${l.length}</span></span></div>` : '');
+      const alone = meals.filter(x => x.alone);
       const walk = meals.filter(x => x.e.walkMin >= 10), still = meals.filter(x => !x.e.walked && !x.e.gym);
       const noted = meals.filter(x => x.e.note !== null).sort((a, b) => b.e.note - a.e.note || a.e.rise - b.e.rise);
       const line = (label, x) => `<div class="flex items-start justify-between gap-2 pt-1"><span class="min-w-0 break-words"><span class="text-slate-400">${label}</span> <span data-noi18n>${x.e.walked ? '🚶 ' : ''}${escapeHTML(x.p.name)}</span></span>${noteChip(x.e.note)}</div>`;
       return `<div data-food-detail class="mb-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-600 dark:text-slate-300 space-y-1">
-        ${row('Montée avec cet aliment', meals)}${walk.length && still.length ? row('dont avec marche ou cardio', walk) + row('dont sans activité notée', still) : ''}${row('Montée de vos autres repas', all.filter(x => !meals.includes(x)))}
+        ${food.rise === null ? '' : `<div class="flex justify-between gap-2"><span>Part de cet aliment</span><span class="text-right" data-noi18n><strong>${riseText(food)}</strong> <span class="text-slate-400">${food.carbs}g G</span></span></div>`}${row('Repas entiers avec cet aliment', meals)}${alone.length < meals.length ? row('dont pris seul', alone) : ''}${walk.length && still.length ? row('dont avec marche ou cardio', walk) + row('dont sans activité notée', still) : ''}${row('Montée de vos autres repas', all.filter(x => !meals.some(m => m.p === x.p)))}
         ${noted.length > 1 ? line('Meilleure note :', noted[0]) + line('Note la plus basse :', noted.at(-1)) : ''}</div>`;
     }
 
@@ -14698,7 +14730,7 @@ ${text}` }] }],
         const latest = cgmLatest();
         L.push(`CAPTEUR DE GLUCOSE EN CONTINU (mmol/L) — dernière lecture ${latest.date} ${hhmm(latest.t)} : ${latest.v.toFixed(1)}\n${cgmLines.join('\n')}`);
         const eff = last14.slice(0, 7).flatMap(d => mealPeriods(d).map(g => [g, mealEffect(g)])).filter(([, e]) => e && !e.tooLong);
-        if (eff.length) L.push('EFFET DES REPAS (7 jours ; montée depuis la glycémie avant le repas ; repas à moins de 90 min réunis ; note sur 10 propre à l\'app, 10 = courbe la plus stable) :\n' + eff.slice(0, 25).map(([g, e]) =>
+        if (eff.length) L.push('EFFET DES REPAS (7 jours ; montée depuis la glycémie avant le repas ; repas à moins de 90 min réunis ; note sur 10 propre à l\'app, selon le niveau atteint, la hauteur, la vitesse et la durée de la montée) :\n' + eff.slice(0, 25).map(([g, e]) =>
           `- ${g.date} ${periodHours(g)} ${g.name.slice(0, 80)} (${g.carbs} g glucides) : ${e.note === null ? 'passage sous 3,9' : `note ${e.note}/10`}, +${e.rise.toFixed(1)}, pic ${e.peak.toFixed(1)} après ${e.peakAt} min${e.walkMin >= 5 ? `, ${e.walkMin} min de marche ou cardio dans les 2 h` : e.walked ? ', avec marche' : e.gym ? '' : ', sans activité notée'}${e.gym ? ', musculation dans les 2 h' : ''}`).join('\n'));
         const walks = last14.slice(0, 7).flatMap(d => activitiesOn(d).filter(a => a.min >= 10).map(a => [d, a, activityEffect(d, a)]));
         if (walks.length) L.push('MARCHES ET CARDIO, EFFET SUR LA GLYCÉMIE (7 jours ; avant -> fin) :\n' + walks.slice(0, 25).map(([d, a, e]) =>
