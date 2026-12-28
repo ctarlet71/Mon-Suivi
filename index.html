@@ -765,7 +765,8 @@
     <!-- ONGLET 3 : ENTRAÎNEMENT                    -->
     <!-- ========================================== -->
     <section id="tab-entrainement" class="hidden space-y-4">
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-2 shadow-sm border border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-2 shadow-sm border border-slate-200/70 dark:border-slate-800">
+        <div class="flex items-center justify-between">
         <button id="gym-prev-day" type="button" aria-label="Jour précédent" class="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 disabled:opacity-30 transition-colors">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
@@ -779,6 +780,12 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
           </svg>
         </button>
+        </div>
+        <!-- Total soulevé ce jour-là, toujours en kg, avec les lbs quand le Gym est en lbs -->
+        <div class="mt-1 px-2 pt-2 pb-1 border-t border-slate-100 dark:border-slate-800 flex items-baseline justify-between gap-3">
+          <span class="text-sm text-slate-600 dark:text-slate-300">🏋️ Total soulevé</span>
+          <span id="gym-day-total" class="text-right"></span>
+        </div>
       </div>
 
       <!-- Mes séances types -->
@@ -1717,7 +1724,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.103</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.104</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2916,7 +2923,7 @@
       "Avancé (Pro, réflexion moyenne, plus lent)": "Avanzado (Pro, razonamiento medio, más lento)",
       "Plus le modèle est avancé, plus les réponses sont fouillées, mais plus elles sont lentes et coûteuses. Le modèle Pro peut exiger la facturation activée sur votre clé ; sinon l'app utilise automatiquement le modèle Flash.": "Cuanto más avanzado es el modelo, más completas son las respuestas, pero más lentas y costosas. El modelo Pro puede requerir la facturación activada en su clave; si no, la app usa automáticamente el modelo Flash.",
       "Modèle de la discussion enregistré": "Modelo del chat guardado",
-      "🏋️ Volume du jour": "🏋️ Volumen del día",
+      "🏋️ Volume du jour": "🏋️ Volumen del día", "🏋️ Total soulevé": "🏋️ Total levantado",
       "Aucune musculation ce jour-là.": "Sin musculación ese día.",
       "Le poids du corps compte dans les reps, pas dans le volume.": "El peso corporal cuenta en las reps, no en el volumen.",
       "Volume = charge × séries × répétitions.": "Volumen = carga × series × repeticiones.",
@@ -4185,7 +4192,7 @@
       "Modèle de la discussion": "Conversation model", "Rapide (Flash-Lite)": "Fast (Flash-Lite)", "Équilibré (Helium, réflexion légère)": "Balanced (Helium, light reasoning)",
       "Avancé (Pro, réflexion moyenne, plus lent)": "Advanced (Pro, medium reasoning, slower)",
       "Plus le modèle est avancé, plus les réponses sont fouillées, mais plus elles sont lentes et coûteuses. Le modèle Pro peut exiger la facturation activée sur votre clé ; sinon l'app utilise automatiquement le modèle Flash.": "The more advanced the model, the more thorough the answers, but also the slower and more expensive. The Pro model may require billing to be enabled on your key; otherwise the app automatically uses the Flash model.",
-      "Modèle de la discussion enregistré": "Conversation model saved", "🏋️ Volume du jour": "🏋️ Volume of the day", "Aucune musculation ce jour-là.": "No strength training that day.",
+      "Modèle de la discussion enregistré": "Conversation model saved", "🏋️ Volume du jour": "🏋️ Volume of the day", "🏋️ Total soulevé": "🏋️ Total lifted", "Aucune musculation ce jour-là.": "No strength training that day.",
       "Le poids du corps compte dans les reps, pas dans le volume.": "Body weight counts in the reps, not in the volume.", "Volume = charge × séries × répétitions.": "Volume = weight × sets × reps.",
       "📌 Dernière fois sur": "📌 Last time on", "Liste classique vide": "My list is empty", "Accueil": "Home", "Repas": "Meals", "Gym": "Gym", "Santé": "Health", "Discuter": "Chat", "Discussion": "Conversation",
       "Nourriture": "Food", "Entraînement": "Workout", "Poids": "Weight", "Mon profil": "My profile", "Mon profil (âge, taille, conditions...)": "My profile (age, height, conditions...)", "Synchroniser": "Sync",
@@ -11007,7 +11014,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     }
 
     function getDayVolume(dateISO) {
-      const res = { total: { vol: 0, sets: 0, reps: 0, bw: false } };
+      const res = { total: { vol: 0, kg: 0, sets: 0, reps: 0, bw: false } };
       VOL_GROUPS.forEach(g => { res[g.key] = { vol: 0, sets: 0, reps: 0, bw: false }; });
       state.entrainement.forEach(w => {
         if (w.date !== dateISO || w.type !== 'Musculation') return;
@@ -11019,6 +11026,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
           r.sets += sets;
           if (isHold(w.machine)) { r.hold = true; return; } // des secondes, pas des répétitions
           r.vol += load * sets * reps;
+          if (r === res.total) r.kg += convertWeight(Number(w.poids) || 0, w.unite === 'kg' ? 'kg' : 'lbs', 'kg') * sets * reps; // sans l'arrondi de l'affichage
           r.reps += sets * reps;
           if (!load && reps) r.bw = true;
         });
@@ -11037,6 +11045,8 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       if (state.gymDate > today) state.gymDate = today;
       const day = getDayVolume(state.gymDate);
       setSum('volume', day.total.sets ? `${num(`${fmtVol(day.total.vol)} ${state.gymUnit}`)} · <span>${day.total.sets} série${day.total.sets > 1 ? 's' : ''}</span>` : 'Aucune musculation ce jour-là.');
+      const kg = state.gymUnit === 'kg' ? day.total.vol : day.total.kg;
+      document.getElementById('gym-day-total').innerHTML = `<span data-noi18n class="text-lg font-bold text-slate-900 dark:text-white">${fmtVol(kg)} kg</span>${state.gymUnit === 'lbs' && day.total.vol ? ` <span data-noi18n class="text-xs text-slate-500 dark:text-slate-400">(${fmtVol(day.total.vol)} lbs)</span>` : ''}`;
       // Comparaison avec le dernier jour précédent où ce groupe a été travaillé
       const pastDates = [...new Set(state.entrainement
         .filter(w => w.date < state.gymDate && w.type === 'Musculation')
