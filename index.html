@@ -1057,6 +1057,15 @@
         </button>
       </div>
 
+      <!-- Journal du jour : une ligne une fois rempli (voir renderJournal) -->
+      <div id="journal-card" class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800">
+        <button id="btn-journal" type="button" aria-expanded="false" aria-controls="journal-body" class="w-full px-4 py-3 flex items-center justify-between gap-3 text-left">
+          <span class="min-w-0"><span class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">📝 Journal du jour</span><span id="journal-summary" class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5"></span></span>
+          <span id="journal-arrow" aria-hidden="true" class="text-slate-400 shrink-0">▾</span>
+        </button>
+        <div id="journal-body" class="hidden px-4 pb-4 space-y-3"></div>
+      </div>
+
       <!-- 4 sous-onglets : Médicaments, Suppléments, Mesures, Poids -->
       <div class="grid grid-cols-4 gap-1.5 p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-800">
         <button type="button" data-sante-cat="medicament" class="sante-cat-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all">
@@ -1589,7 +1598,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.86</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.87</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2141,6 +2150,7 @@
     const STORAGE_CHAT_KEY = 'mon_suivi_chat'; // conversation gardée sur cet appareil seulement
     const CHAT_MAX_STORED = 60;
     const STORAGE_LAST_SYNC_KEY = 'mon_suivi_derniere_synchro'; // { sheets, phone } : moment des dernières lectures réussies
+    const STORAGE_SUIVIS_KEY = 'mon_suivi_suivis'; // { data: { journal: { date: ligne } }, wait: { journal: [dates] } }
     const STORAGE_COPY_KEY = 'mon_suivi_copie'; // copie hebdomadaire de la feuille, dite par Code.gs
     const STORAGE_HELD_KEY = 'mon_suivi_reglages_retenus';
     const STORAGE_ALERT_KEY = 'mon_suivi_alerte_masquee';
@@ -2231,6 +2241,11 @@
     }
 
     const I18N_ES = {
+      "📝 Journal du jour": "📝 Diario del día", "Trois touchers, une fois par jour": "Tres toques, una vez al día", "Rien de noté ce jour-là": "Nada anotado ese día", "⚡ Énergie": "⚡ Energía", "😣 Stress": "😣 Estrés", "🍽️ Faim": "🍽️ Hambre",
+      "énergie": "energía", "stress": "estrés", "faim": "hambre", "peau": "piel", "1 : à plat": "1: agotado", "5 : en forme": "5: en forma", "1 : calme": "1: tranquilo", "5 : très stressé": "5: muy estresado", "1 : aucune": "1: ninguna", "5 : très faim": "5: mucha hambre",
+      "🍴 Restaurant": "🍴 Restaurante", "🎉 Fête": "🎉 Fiesta", "✈️ Voyage": "✈️ Viaje", "🤒 Maladie": "🤒 Enfermedad", "💼 Grosse journée": "💼 Día pesado", "🧴 Réaction de la peau": "🧴 Reacción de la piel", "Rougeur": "Enrojecimiento", "Sécheresse": "Sequedad", "Bouton": "Grano",
+      "Commencés dans les 28 jours avant :": "Empezados en los 28 días anteriores:", "Aucun produit commencé dans les 28 jours avant.": "Ningún producto empezado en los 28 días anteriores.", "Moyenne sur 7 jours :": "Promedio de 7 días:", "Réactions notées": "Reacciones anotadas",
+      "Avec les produits commencés dans les 28 jours avant. Un même produit qui revient souvent est une piste, pas une preuve.": "Con los productos empezados en los 28 días anteriores. Un mismo producto que se repite es una pista, no una prueba.",
       "État des données": "Estado de los datos", "Tout est à jour": "Todo está al día", "⚠️ Une source est en retard": "⚠️ Una fuente está atrasada", "⚠️ Place sur l'appareil": "⚠️ Espacio en el dispositivo", "Masquer jusqu'à demain": "Ocultar hasta mañana",
       "🩸 Capteur Libre": "🩸 Sensor Libre", "🗂️ Copie de la feuille": "🗂️ Copia de la hoja", "📱 Place sur cet appareil": "📱 Espacio en este dispositivo", "non connecté": "no conectado", "pas encore lu": "todavía no leído", "aucune lecture": "ninguna lectura",
       "accès non autorisé": "acceso no autorizado", "ne répond pas": "no responde", "aucun pas reçu": "ningún paso recibido", "non installée": "no instalada", "demande le nouveau Code.gs": "requiere el nuevo Code.gs", "aujourd'hui": "hoy", "hier": "ayer",
@@ -3225,6 +3240,8 @@
     // Règles pour les phrases construites avec des valeurs (ordre : du plus précis au plus général)
     // g(i) = groupe i tel quel ; t(i) = groupe i traduit ; pl(n, sing, plur) = accord
     const I18N_ES_RULES = [
+      [/^(Rougeur|Sécheresse|Bouton)((?:, (?:Rougeur|Sécheresse|Bouton))+)$/, (m) => m[0].split(', ').map(tr).join(', ')],
+      [/^jour (\d+)$/, (m) => `día ${m[1]}`],
       [/^pas : (.+)$/, (m) => `pasos: ${tr(m[1])}`],
       [/^⚠️ Google Sheets n'a pas été lu depuis le (.+)$/, (m) => `⚠️ Google Sheets no se ha leído desde el ${m[1]}`],
       [/^⚠️ Capteur : aucune lecture depuis le (.+)$/, (m) => `⚠️ Sensor: ninguna lectura desde el ${m[1]}`],
@@ -3606,7 +3623,7 @@
       ['Analyse', [['score', '🎚️ Note du jour', '#day-score'], ['typique', '🕐 Ma journée type', '#typical-day'], ['defi', '🎯 Défi de la semaine', '#challenge'], ['repas', '🍽️ Analyser mes repas', '#cgm-rank'], ['marche', '🚶 Marcher après manger', '#walk-study'], ['gymGlucose', '🏋️ Gym et glycémie', '#gym-glucose'], ['tests', "🧪 Mes tests d'aliments", '#food-tests'], ['semaines', '🗓️ Glycémie et poids, 12 semaines', '#weeks-card'], ['poids', '⚖️ Mon poids', '#weight-card'], ['depense', '🔥 Ma vraie dépense', '#energy-card, #home-energy']]],
       ['Repas', [['menus', '📋 Menus prévus', '#food-status-group, #food-planned-card'], ['jeunes', '🌙 Mes jeûnes de nuit', '#fast-history'], ['seuil', '🚦 Mon seuil avant de manger', '#gate-card']]],
       ['Gym', [['seances', '📋 Mes séances', '#templates-card'], ['volume', '🏋️ Volume du jour', '#day-volume'], ['rapport', '📅 Rapport de la semaine', '#week-report'], ['repos', '🔋 Repos des muscles', '#muscle-rest'], ['cardio', '💓 Cardio soutenu', '#hard-cardio'], ['stats', '📊 Mes statistiques', '#btn-gym-stats, #gym-stats-panel']]],
-      ['Santé', [['peau', '🧴 Soins de la peau', '#skin-card'], ['pression', '📈 Courbe de pression', '#btn-const-charts, #const-charts-panel'], ['labs', '🩸 Prises de sang', '#btn-labs, #labs-panel'], ['rdv', '🩺 Mon prochain rendez-vous', '#rdv-card'], ['prevention', '📆 Calendrier de prévention', '#prevention-card'], ['taille', '📏 Tour de taille', '#waist-card']]],
+      ['Santé', [['journal', '📝 Journal du jour', '#journal-card'], ['peau', '🧴 Soins de la peau', '#skin-card'], ['pression', '📈 Courbe de pression', '#btn-const-charts, #const-charts-panel'], ['labs', '🩸 Prises de sang', '#btn-labs, #labs-panel'], ['rdv', '🩺 Mon prochain rendez-vous', '#rdv-card'], ['prevention', '📆 Calendrier de prévention', '#prevention-card'], ['taille', '📏 Tour de taille', '#waist-card']]],
       ['Discuter', [['coach', "🧪 Coach de tests d'aliments", '#coach-card']]]
     ];
     const SECTION_LIST = SECTIONS.flatMap(([, list]) => list);
@@ -3843,6 +3860,7 @@
       santePrises: [],
       constantes: [],
       offlineQueue: [],
+      suivis: { journal: {} }, // historiques par jour, voir SUIVIS
       syncedParamIds: new Set(),
       aiPendingItems: [],
       editingContext: null,
@@ -3954,6 +3972,7 @@
           const chat = JSON.parse(rawChat);
           if (Array.isArray(chat)) state.chat = chat;
         }
+        loadSuivis(JSON.parse(localStorage.getItem(STORAGE_SUIVIS_KEY) || 'null'));
         loadOfflineQueue();
       } catch (e) {
         console.error('Erreur lecture localStorage:', e);
@@ -4246,6 +4265,58 @@
       });
     }
 
+    // --- Historiques par jour : un onglet « Suivi … » de la feuille chacun, une ligne par date ---
+    // Code.gs 380 crée l'onglet et ses colonnes à partir de cols. Avant lui (ou sans feuille), tout reste sur
+    // l'appareil et les dates changées attendent dans suivisWait, puis partent à la première synchro possible.
+    const oneOf = (list) => (v) => [...new Set(String(v ?? '').split(',').map(x => x.trim()).filter(x => x in list))].join(',');
+    const level5 = (v) => (Number.isInteger(Number(v)) && Number(v) >= 1 && Number(v) <= 5 ? Number(v) : '');
+    const JOURNAL_TAGS = { restaurant: '🍴 Restaurant', fete: '🎉 Fête', voyage: '✈️ Voyage', maladie: '🤒 Maladie', charge: '💼 Grosse journée' };
+    const SKIN_REACTIONS = { rougeur: 'Rougeur', secheresse: 'Sécheresse', bouton: 'Bouton' };
+    const SUIVIS = {
+      journal: { sheet: 'Suivi Journal', cols: { heure: normalizeTime, energie: level5, stress: level5, faim: level5, etiquettes: oneOf(JOURNAL_TAGS), peau: oneOf(SKIN_REACTIONS) } }
+    };
+    let suivisWait = {};
+    // Une ligne sans aucune valeur (heure mise à part) n'existe pas
+    function cleanSuivi(kind, row) {
+      const out = Object.fromEntries(Object.entries(SUIVIS[kind].cols).map(([c, clean]) => [c, clean(row?.[c])]));
+      return Object.entries(out).some(([c, v]) => c !== 'heure' && v !== '') ? out : null;
+    }
+    function cleanSuiviDays(kind, days) {
+      return Object.fromEntries(Object.entries(days && typeof days === 'object' ? days : {})
+        .map(([d, x]) => [d, ISO_DAY.test(d) ? cleanSuivi(kind, x) : null]).filter(([, x]) => x));
+    }
+    function loadSuivis(saved) {
+      Object.keys(SUIVIS).forEach(k => {
+        state.suivis[k] = cleanSuiviDays(k, saved?.data?.[k]);
+        suivisWait[k] = (Array.isArray(saved?.wait?.[k]) ? saved.wait[k] : []).filter(d => ISO_DAY.test(d));
+      });
+    }
+    const storeSuivis = () => localStorage.setItem(STORAGE_SUIVIS_KEY, JSON.stringify({ data: state.suivis, wait: suivisWait }));
+    function pushSuivi(kind, date) {
+      const { sheet, cols } = SUIVIS[kind], row = state.suivis[kind][date];
+      pushToSheets(row ? { action: 'update', sheet, headers: ['date', ...Object.keys(cols)], row: { id: date, date, ...row } } : { action: 'delete', sheet, id: date });
+    }
+    function saveSuivi(kind, date, row) {
+      const clean = cleanSuivi(kind, row);
+      if (clean) state.suivis[kind][date] = clean; else delete state.suivis[kind][date];
+      const ready = getSyncUrl() && scriptVersion() >= 380;
+      if (!ready) suivisWait[kind] = [...new Set([...(suivisWait[kind] || []), date])];
+      storeSuivis();
+      if (ready) pushSuivi(kind, date);
+    }
+    function applyRemoteSuivis(sheets) {
+      Object.keys(SUIVIS).forEach(k => {
+        const rows = Array.isArray(sheets?.[SUIVIS[k].sheet]) ? sheets[SUIVIS[k].sheet] : [];
+        const days = cleanSuiviDays(k, Object.fromEntries(rows.map(r => [normalizeDate(r.id), r])));
+        const waiting = suivisWait[k] || [];
+        waiting.forEach(d => { if (state.suivis[k][d]) days[d] = state.suivis[k][d]; else delete days[d]; });
+        state.suivis[k] = days;
+        suivisWait[k] = [];
+        waiting.forEach(d => pushSuivi(k, d));
+      });
+      storeSuivis();
+    }
+
     // Fibres et gras : null = non noté (différent de 0)
     function optMacro(v) {
       if (v === '' || v === null || v === undefined) return null;
@@ -4432,6 +4503,7 @@
         if (Array.isArray(data.parametres)) {
           applyRemoteParametres(data.parametres);
         }
+        if (scriptVersion() >= 380) applyRemoteSuivis(data.suivis);
         if (scriptVersion() >= 380) Object.entries(heldParams).forEach(([id, text]) => syncParamToSheets(id, JSON.parse(text)));
 
         saveLocalData();
@@ -5001,6 +5073,7 @@
     // 5. NAVIGATION ENTRE ONGLETS
     // ==========================================
     function switchTab(tabName) {
+      if (tabName !== state.activeTab) journalOpen = null;
       state.activeTab = tabName;
       document.getElementById('app-main').classList.toggle('lg:max-w-[1120px]', tabName === 'poids');
       ['poids', 'nourriture', 'entrainement', 'sante', 'discussion'].forEach(t => {
@@ -13559,6 +13632,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       document.getElementById('badge-sante-supp').textContent = suppCount;
 
       renderConstantes();
+      renderJournal();
 
       if (state.santeCat === 'constantes' || state.santeCat === 'poids') return;
       renderSkin();
@@ -15124,10 +15198,86 @@ Si la feuille montre plusieurs dates, prends seulement la plus récente.` }, ...
       return [...by.values()].sort((a, b) => b.start.localeCompare(a.start));
     }
 
+    // Produits commencés dans les 28 jours avant une date, encore utilisés ce jour-là : le plus récent en premier
+    function recentSkinProducts(date) {
+      return skinProducts([...state.skin.steps, ...state.skin.past.filter(x => x.end >= date)])
+        .filter(x => x.start && x.start <= date && isoToDayNumber(date) - isoToDayNumber(x.start) < SKIN_NEW_DAYS);
+    }
+    const reactionText = (peau) => peau.split(',').map(x => SKIN_REACTIONS[x]).join(', ');
+    const recentSkinText = (date) => recentSkinProducts(date).map(x => { const n = isoToDayNumber(date) - isoToDayNumber(x.start) + 1; return `${x.nom} (${tr(`jour ${n}`)})`; }).join(', ');
+
+    // --- Journal du jour : trois touchers, une fois par jour ---
+    const JOURNAL_SCALES = [['energie', '⚡ Énergie', 'à plat', 'en forme'], ['stress', '😣 Stress', 'calme', 'très stressé'], ['faim', '🍽️ Faim', 'aucune', 'très faim']];
+    let journalOpen = null; // null = ouvert seulement si la journée d'aujourd'hui n'est pas remplie
+    function journalAverages(endISO, days) {
+      const rows = Array.from({ length: days }, (_, i) => state.suivis.journal[shiftDateISO(endISO, -i)]).filter(Boolean);
+      return JOURNAL_SCALES.map(([k]) => { const v = rows.map(x => x[k]).filter(Boolean); return { k, n: v.length, avg: v.length ? v.reduce((a, b) => a + b, 0) / v.length : null }; });
+    }
+    function renderJournal() {
+      const date = state.santeDate, row = state.suivis.journal[date] || {};
+      const done = JOURNAL_SCALES.every(([k]) => row[k]);
+      const open = journalOpen ?? (date === getTodayISO() && !done);
+      const one = (v) => v.toLocaleString(APP_LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      const names = { energie: 'énergie', stress: 'stress', faim: 'faim' };
+      const parts = JOURNAL_SCALES.filter(([k]) => row[k]).map(([k]) => `${tr(names[k])} ${row[k]}`);
+      const tags = (row.etiquettes || '').split(',').filter(Boolean).map(x => tr(JOURNAL_TAGS[x]));
+      const skin = row.peau ? `${tr('peau')} : ${row.peau.split(',').map(x => tr(SKIN_REACTIONS[x]).toLowerCase()).join(', ')}` : '';
+      const sum = document.getElementById('journal-summary');
+      sum.toggleAttribute('data-noi18n', Boolean(row.heure));
+      sum.textContent = row.heure ? [...parts, ...tags, skin].filter(Boolean).join(' · ') : date === getTodayISO() ? 'Trois touchers, une fois par jour' : 'Rien de noté ce jour-là';
+      document.getElementById('btn-journal').setAttribute('aria-expanded', String(open));
+      document.getElementById('journal-arrow').textContent = open ? '▴' : '▾';
+      const body = document.getElementById('journal-body');
+      body.classList.toggle('hidden', !open);
+      if (!open) { body.innerHTML = ''; return; }
+      const chip = (attr, id, label, on) => `<button type="button" ${attr}="${id}" aria-pressed="${on}" class="min-h-[40px] px-3 rounded-xl text-xs font-semibold ${on ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'}">${label}</button>`;
+      const chips = (attr, list, value) => Object.entries(list).map(([id, label]) => chip(attr, id, label, (value || '').split(',').includes(id))).join('');
+      const usesSkin = row.peau || state.skin.steps.length || state.skin.past.length;
+      const recent = row.peau ? recentSkinText(date) : '';
+      const week = journalAverages(date, 7).filter(x => x.n >= 3);
+      body.innerHTML = JOURNAL_SCALES.map(([k, label, low, high]) => `<div role="group" aria-label="${label}">
+          <div class="flex items-baseline justify-between gap-2 text-xs"><span class="font-semibold text-slate-700 dark:text-slate-200">${label}</span><span class="text-slate-500 dark:text-slate-400"><span>1 : ${low}</span> · <span>5 : ${high}</span></span></div>
+          <div class="grid grid-cols-5 gap-1.5 mt-1.5">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-journal="${k}" data-n="${n}" aria-pressed="${row[k] === n}" class="min-h-[44px] rounded-xl text-sm font-bold ${row[k] === n ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'}">${n}</button>`).join('')}</div>
+        </div>`).join('') + `
+        <div class="flex flex-wrap gap-1.5">${chips('data-journal-tag', JOURNAL_TAGS, row.etiquettes)}</div>
+        ${usesSkin ? `<div class="space-y-1.5"><div class="text-xs font-semibold text-slate-700 dark:text-slate-200">🧴 Réaction de la peau</div>
+          <div class="flex flex-wrap gap-1.5">${chips('data-journal-skin', SKIN_REACTIONS, row.peau)}</div>
+          ${row.peau ? `<div id="journal-skin-recent" class="text-xs text-slate-600 dark:text-slate-300">${recent ? `<span class="font-semibold">Commencés dans les 28 jours avant :</span> <span data-noi18n>${escapeHTML(recent)}</span>` : 'Aucun produit commencé dans les 28 jours avant.'}</div>` : ''}</div>` : ''}
+        ${week.length ? `<p class="text-xs text-slate-500 dark:text-slate-400"><span>Moyenne sur 7 jours :</span> <span data-noi18n>${week.map(x => `${tr(names[x.k])} ${one(x.avg)}`).join(' · ')}</span></p>` : ''}`;
+    }
+    document.getElementById('btn-journal').addEventListener('click', (e) => {
+      journalOpen = e.currentTarget.getAttribute('aria-expanded') !== 'true';
+      renderJournal();
+    });
+    document.getElementById('journal-body').addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const { journal, n, journalTag, journalSkin } = btn.dataset, date = state.santeDate;
+      const row = { ...state.suivis.journal[date] };
+      const toggle = (list, id) => { const l = (list || '').split(',').filter(Boolean); return (l.includes(id) ? l.filter(x => x !== id) : [...l, id]).join(','); };
+      if (journal) row[journal] = row[journal] === Number(n) ? '' : Number(n);
+      else if (journalTag) row.etiquettes = toggle(row.etiquettes, journalTag);
+      else row.peau = toggle(row.peau, journalSkin);
+      row.heure = getCurrentTimeHHMM();
+      journalOpen = true; // reste ouvert le temps d'ajouter une étiquette
+      saveSuivi('journal', date, row);
+      renderJournal();
+      if (journalSkin && state.santeCat === 'supplement') renderSkin();
+    });
+    function describeJournalForAI() {
+      const days = Array.from({ length: 14 }, (_, i) => shiftDateISO(getTodayISO(), -i)).filter(d => state.suivis.journal[d]);
+      if (!days.length) return '';
+      return 'JOURNAL DU JOUR (échelles de 1 à 5 : énergie 5 = en forme, stress 5 = très stressé, faim 5 = très faim) :\n' + days.map(d => {
+        const x = state.suivis.journal[d];
+        return `- ${d} : ${[...JOURNAL_SCALES.filter(([k]) => x[k]).map(([k]) => `${k} ${x[k]}`), ...x.etiquettes.split(',').filter(Boolean).map(t => JOURNAL_TAGS[t]), x.peau && `réaction de la peau : ${reactionText(x.peau)} (produits commencés dans les 28 jours avant : ${recentSkinProducts(d).map(p => p.nom).join(', ') || 'aucun'})`].filter(Boolean).join(', ')}`;
+      }).join('\n');
+    }
+
     let skinDraft = null; // liste en cours de modification, jamais enregistrée avant le clic
     let skinOpen = '';
     let skinPaste = false;
     let skinDatesOpen = false;
+    let skinReactionsOpen = false;
     let skinRun = 0;
     const SKIN_INPUT = 'w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500';
     const SKIN_SOFT = 'px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs disabled:opacity-40';
@@ -15173,7 +15323,13 @@ Si la feuille montre plusieurs dates, prends seulement la plus récente.` }, ...
           ${rows ? `<ul class="divide-y divide-slate-100 dark:divide-slate-800">${rows}</ul>` : '<p class="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">Aucun produit prévu.</p>'}</div>`;
       }).join('');
       const line = (nom, when) => `<li class="flex justify-between gap-3"><span data-noi18n class="min-w-0 break-words">${escapeHTML(nom)}</span><span class="shrink-0 text-slate-500 dark:text-slate-400">${when}</span></li>`;
+      const reactions = Object.keys(state.suivis.journal).filter(d => state.suivis.journal[d].peau).sort().reverse().slice(0, 12);
       return `${sections}
+        ${reactions.length ? `<details data-skin-reactions ${skinReactionsOpen ? 'open' : ''} class="border-t border-slate-100 dark:border-slate-800 px-4 py-3 text-xs text-slate-700 dark:text-slate-200">
+          <summary class="font-semibold text-blue-600 dark:text-blue-400 cursor-pointer">Réactions notées</summary>
+          <p class="mt-2 text-slate-500 dark:text-slate-400">Avec les produits commencés dans les 28 jours avant. Un même produit qui revient souvent est une piste, pas une preuve.</p>
+          <ul class="mt-2 space-y-1.5">${reactions.map(d => `<li><span data-noi18n class="font-semibold">${reportDate(d)}</span> · <span>${reactionText(state.suivis.journal[d].peau)}</span>${recentSkinProducts(d).length ? `<span data-noi18n class="block text-slate-500 dark:text-slate-400">${escapeHTML(recentSkinText(d))}</span>` : ''}</li>`).join('')}</ul>
+        </details>` : ''}
         <details data-skin-dates ${skinDatesOpen ? 'open' : ''} class="border-t border-slate-100 dark:border-slate-800 px-4 py-3 text-xs text-slate-700 dark:text-slate-200">
           <summary class="font-semibold text-blue-600 dark:text-blue-400 cursor-pointer">Début de chaque produit</summary>
           <p class="mt-2 text-slate-500 dark:text-slate-400">Le plus récent en premier : si votre peau réagit, regardez d'abord en haut.</p>
@@ -15404,7 +15560,7 @@ ${text}` }] }],
       // Une seule date par produit, même s'il sert matin et soir
       if (f === 'start' && (!e.target.value || (ISO_DAY.test(e.target.value) && e.target.value <= getTodayISO()))) skinDraft.filter(y => y === x || (x.nom && skinKey(y.nom) === skinKey(x.nom))).forEach(y => { y.start = e.target.value; });
     });
-    skinBodyEl.addEventListener('toggle', (e) => { if (e.target.matches?.('[data-skin-dates]')) skinDatesOpen = e.target.open; }, true);
+    skinBodyEl.addEventListener('toggle', (e) => { if (e.target.matches?.('[data-skin-dates]')) skinDatesOpen = e.target.open; if (e.target.matches?.('[data-skin-reactions]')) skinReactionsOpen = e.target.open; }, true);
 
     function describeSkinForAI() {
       if (!state.skin.steps.length) return '';
@@ -16119,6 +16275,8 @@ ${buildHealthContext()}` }] }],
       L.push(describeFoodTestsForAI());
       const rdv = describeRdvForAI();
       if (rdv) L.push(rdv);
+      const journal = describeJournalForAI();
+      if (journal) L.push(journal);
       const skin = describeSkinForAI();
       if (skin) L.push(skin);
       const challenges = describeChallengesForAI();
@@ -16561,6 +16719,11 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
         lines.push(['Constantes', c.date, c.heure || '', c.contexte || 'Mesure', bp, pouls, gluc, [hasKetone(c) && `Cétones au souffle ${ketoneText(c)}`, c.note].filter(Boolean).join(' · ')].map(csvCell).join(';'));
       });
 
+      Object.keys(state.suivis.journal).sort().forEach(d => {
+        const x = state.suivis.journal[d];
+        lines.push(['Journal', d, x.heure, x.etiquettes, ...JOURNAL_SCALES.map(([k]) => (x[k] ? `${k} ${x[k]}/5` : '')), x.peau].map(csvCell).join(';'));
+      });
+
       const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
       saveFile(blob, `mon_suivi_${getTodayISO()}.csv`);
       showToast('Fichier CSV téléchargé !');
@@ -16573,6 +16736,7 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
       Object.keys(BACKUP_SHEETS).forEach(k => { data[k] = state[k]; });
       data.glucoseContinu = state.cgm;
       data.pas = state.pas;
+      data.suivis = state.suivis;
       const params = {
         weightGoal: state.weightGoal, projectionDate: state.projectionDate, macroTargets: state.macroTargets, foodFavorites: state.foodFavorites, noFastFoods: state.noFastFoods, foodTests: state.foodTests, defis: state.challenges, energyPlan: state.energyPlan, seuilRepas: state.gate,
         profile: state.profile, customMachines: state.customMachines, workoutTemplates: state.templates, waist: state.waist, labs: state.labs, peau: state.skin, rdv: state.rdv, prevention: state.prevention, repos: state.recovery, reglages: state.setups, momentMinutes: MOMENT_MINUTES, sections: { off: sectionsOff }
@@ -16622,7 +16786,8 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
       }
       pendingRestore = backup;
       const n = Object.values(missingFromBackup(backup)).reduce((t, l) => t + l.length, 0)
-        + Object.keys(missingDays(backup.data.glucoseContinu, state.cgm)).length + Object.keys(missingDays(backup.data.pas, state.pas)).length;
+        + Object.keys(missingDays(backup.data.glucoseContinu, state.cgm)).length + Object.keys(missingDays(backup.data.pas, state.pas)).length
+        + Object.keys(SUIVIS).reduce((t, k) => t + Object.keys(missingDays(cleanSuiviDays(k, backup.data.suivis?.[k]), state.suivis[k])).length, 0);
       document.getElementById('restore-msg').textContent = `${n} entrées manquantes à rajouter, plus les réglages absents.`;
       document.getElementById('restore-box').classList.remove('hidden');
     });
@@ -16638,6 +16803,7 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
         importGlucose(missingDays(pendingRestore.data.glucoseContinu, state.cgm));
         importSteps(missingDays(pendingRestore.data.pas, state.pas));
       }
+      Object.keys(SUIVIS).forEach(k => Object.entries(missingDays(cleanSuiviDays(k, pendingRestore.data.suivis?.[k]), state.suivis[k])).forEach(([d, x]) => saveSuivi(k, d, x)));
       // Réglages : seulement ceux qui manquent ; les listes sont complétées
       const put = [];
       const union = (cur, old, key) => {
