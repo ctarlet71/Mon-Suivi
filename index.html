@@ -1688,7 +1688,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.92</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.93</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1712,13 +1712,14 @@
         <div>
           <button type="button" data-pli="p-langue" aria-expanded="false" aria-controls="pli-p-langue" class="w-full min-h-[58px] py-2 flex items-center gap-3 text-left">
             <span class="text-xl" aria-hidden="true">🌓</span>
-            <span class="flex-1 min-w-0"><span class="block text-sm font-semibold text-slate-800 dark:text-slate-100">Langue, unité et apparence</span><span class="block text-xs text-slate-500 dark:text-slate-400">Français ou espagnol, mmol/L ou mg/dL, clair ou sombre</span></span>
+            <span class="flex-1 min-w-0"><span class="block text-sm font-semibold text-slate-800 dark:text-slate-100">Langue, unité et apparence</span><span class="block text-xs text-slate-500 dark:text-slate-400">Français, anglais ou espagnol, mmol/L ou mg/dL, clair ou sombre</span></span>
             <span aria-hidden="true" class="pli-fleche text-slate-400">▾</span>
           </button>
           <div id="pli-p-langue" class="hidden pb-4 space-y-3">
         <label for="input-lang" class="block text-xs font-bold text-slate-700 dark:text-slate-200">Langue de l'interface</label>
         <select id="input-lang" data-noi18n class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
           <option value="fr">Français</option>
+          <option value="en">English</option>
           <option value="es">Español</option>
         </select>
         <label for="input-glu-unit" class="block text-xs font-bold text-slate-700 dark:text-slate-200">Unité de la glycémie</label>
@@ -2299,14 +2300,16 @@
 
 
     // ==========================================
-    // 0. LANGUE DE L'INTERFACE (français / espagnol)
+    // 0. LANGUE DE L'INTERFACE (français / anglais / espagnol)
     // ==========================================
-    // L'application est écrite en français. En espagnol, une couche de traduction remplace
+    // L'application est écrite en français. En anglais et en espagnol, une couche de traduction remplace
     // les textes à l'affichage (y compris le contenu généré), sans toucher aux données.
     const STORAGE_LANG_KEY = 'mon_suivi_lang';
-    const APP_LANG = localStorage.getItem(STORAGE_LANG_KEY) === 'es' ? 'es' : 'fr';
-    const APP_LOCALE = APP_LANG === 'es' ? 'es-MX' : 'fr-CA';
-    const SPEECH_LANG = APP_LANG === 'es' ? 'es-MX' : 'fr-CA';
+    const APP_LANG = ['en', 'es'].includes(localStorage.getItem(STORAGE_LANG_KEY)) ? localStorage.getItem(STORAGE_LANG_KEY) : 'fr';
+    const byLang = (fr, en, es) => ({ fr, en, es })[APP_LANG];
+    const CARB_G = byLang('g G', 'g C', 'g C'); // unité des glucides, dans les endroits non traduits (data-noi18n)
+    const APP_LOCALE = byLang('fr-CA', 'en-CA', 'es-MX');
+    const SPEECH_LANG = APP_LOCALE;
 
     // Dictée : la reconnaissance vocale du navigateur ne marche pas dans l'app Android, qui ouvre
     // donc celle du téléphone (app 1.2 et plus) et rend le texte à window.recevoirDictee.
@@ -2386,11 +2389,12 @@
 
     // Consigne ajoutée aux demandes envoyées à l'IA
     function aiLangNote(kind) {
-      if (APP_LANG !== 'es') return '';
+      if (APP_LANG === 'fr') return '';
+      const name = byLang('', 'ANGLAIS', 'ESPAGNOL');
       if (kind === 'chat') {
-        return "\n\nIMPORTANT : ignore la consigne de langue ci-dessus. Réponds en ESPAGNOL (registre « usted »), avec le même contenu et les mêmes règles de sécurité.";
+        return `\n\nIMPORTANT : ignore la consigne de langue ci-dessus. Réponds en ${name}${byLang('', ' (Canada)', ' (registre « usted »)')}, avec le même contenu et les mêmes règles de sécurité.`;
       }
-      return "\n\nIMPORTANT : l'utilisateur peut écrire en espagnol. Rédige en ESPAGNOL tous les textes destinés à l'utilisateur (noms d'aliments, résumé, pistes, notes). Conserve exactement, en français et tels qu'écrits, les valeurs imposées des champs à choix (type, categorie, contexte, statut, moment, machine).";
+      return `\n\nIMPORTANT : l'utilisateur peut écrire en ${name.toLowerCase()}. Rédige en ${name} tous les textes destinés à l'utilisateur (noms d'aliments, résumé, pistes, notes). Conserve exactement, en français et tels qu'écrits, les valeurs imposées des champs à choix (type, categorie, contexte, statut, moment, machine).`;
     }
 
     const I18N_ES = {
@@ -2403,7 +2407,7 @@
       "Une balance varie avec l'eau du corps : regardez la tendance, pas une seule mesure.": "Una báscula varía con el agua del cuerpo: mire la tendencia, no una sola medida.", "le sommeil": "el sueño", "le poids": "el peso", "le pourcentage de gras": "el porcentaje de grasa",
       "😴 Sommeil et balance : lecture impossible. Réessayez plus tard.": "😴 Sueño y báscula: lectura imposible. Inténtelo más tarde.",
       // Unité de la glycémie (v3.90)
-      "Unité de la glycémie": "Unidad de la glucemia", "Langue, unité et apparence": "Idioma, unidad y apariencia", "Français ou espagnol, mmol/L ou mg/dL, clair ou sombre": "Francés o español, mmol/L o mg/dL, claro u oscuro",
+      "Unité de la glycémie": "Unidad de la glucemia", "Langue, unité et apparence": "Idioma, unidad y apariencia", "Français, anglais ou espagnol, mmol/L ou mg/dL, clair ou sombre": "Francés, inglés o español, mmol/L o mg/dL, claro u oscuro",
       "Vaut pour cet appareil. Vos mesures déjà notées ne changent pas : elles sont seulement affichées dans cette unité.": "Vale para este dispositivo. Sus mediciones ya anotadas no cambian: solo se muestran en esta unidad.",
       "Glucose impossible en mg/dL. Vérifiez la valeur, ou l'unité dans Paramètres.": "Glucosa imposible en mg/dL. Verifique el valor o la unidad en Ajustes.", "Glucose impossible en mmol/L. Vérifiez la valeur, ou l'unité dans Paramètres.": "Glucosa imposible en mmol/L. Verifique el valor o la unidad en Ajustes.",
       "Valeur très basse en mg/dL : vérifiez-la, puis enregistrez encore pour confirmer.": "Valor muy bajo en mg/dL: verifíquelo y guarde otra vez para confirmar.",
@@ -2670,7 +2674,7 @@
       "Semaine": "Semana", "Classement": "Clasificación", "Comparer": "Comparar",
       "Repas étalés sur plus de 4 h : effet non mesuré.": "Comidas repartidas en más de 4 h: efecto no medido.",
       "Aucune lecture du capteur pour l'instant.": "Aún no hay lecturas del sensor.",
-      "Note des repas": "Nota de comidas", "Plus fortes montées": "Subidas más fuertes",
+      "Note sur 10": "Nota sobre 10", "7j": "7 d", "30j": "30 d", "Note des repas": "Nota de comidas", "Plus fortes montées": "Subidas más fuertes",
       "sans activité notée": "sin actividad anotada", "aucun repas noté dans les 3 h avant": "ninguna comida anotada en las 3 h anteriores",
       "Aucune montée de 2 mmol/L ou plus en 2 h cette semaine.": "Ninguna subida de 2 mmol/L o más en 2 h esta semana.",
       "Touchez une montée pour voir sa journée sur la courbe. Le repas qui précède n'en est pas toujours la cause.": "Toque una subida para ver su día en la curva. La comida anterior no siempre es la causa.",
@@ -3770,6 +3774,860 @@
       [/^(⚖️|🍽️|💊|❤️|🩸|🏋️) (Poids|Repas|Prises|Pression|Glucose|Activité)$/, (m) => `${m[1]} ${tr(m[2])}`],
     ];
 
+    // Mêmes clés et même ordre que I18N_ES : un nouveau texte va dans les deux dictionnaires (test_anglais le vérifie).
+    const I18N_EN = {
+      "😴 Sommeil": "😴 Sleep", "Coucher": "Bedtime", "Lever": "Wake-up", "Effacer cette nuit": "Delete this night", "Corriger cette nuit": "Correct this night", "Entrer cette nuit": "Enter this night",
+      "Aucune nuit notée pour ce matin": "No night recorded for this morning", "Aucune nuit notée ce jour-là": "No night recorded that day", "moyenne 7 jours :": "7-day average:", "En moyenne sur 7 jours :": "7-day average:",
+      "(entrée à la main)": "(entered by hand)", "(montre)": "(watch)", "Durée des 14 dernières nuits": "Length of the last 14 nights", "Glycémie au réveil selon la nuit": "Wake-up glucose by night length",
+      "Vos nuits sont lues par l'app Android 1.4, sur votre téléphone. Vous pouvez aussi les entrer ici.": "Your nights are read by the Android app 1.4 on your phone. You can also enter them here.",
+      "Installez l'app Android 1.4 pour recevoir les nuits de votre montre.": "Install the Android app 1.4 to receive nights from your watch.", "Autoriser le sommeil et la balance": "Allow sleep and scale access",
+      "Health Connect ne répond pas. Réessayez plus tard.": "Health Connect is not responding. Try again later.",
+      "Aucune nuit reçue. Dans Samsung Health, ouvrez Paramètres, puis Health Connect, et autorisez le sommeil.": "No nights received. In Samsung Health, open Settings, then Health Connect, and allow sleep.",
+      "Pas de différence nette pour l'instant.": "No clear difference so far.", "Vos nuits se ressemblent trop pour comparer.": "Your nights are too similar to compare.",
+      "Vérifiez les heures de la nuit": "Check the times for this night", "Nuit enregistrée !": "Night saved!", "1 pesée reçue de votre balance": "1 weigh-in received from your scale",
+      "⚖️ Pourcentage de gras": "⚖️ Body fat percentage", "Balance": "Scale",
+      "Une balance varie avec l'eau du corps : regardez la tendance, pas une seule mesure.": "A scale varies with body water: watch the trend, not a single reading.", "le sommeil": "sleep", "le poids": "weight",
+      "le pourcentage de gras": "body fat percentage", "😴 Sommeil et balance : lecture impossible. Réessayez plus tard.": "😴 Sleep and scale: could not be read. Try again later.", "Unité de la glycémie": "Glucose unit",
+      "Langue, unité et apparence": "Language, unit and appearance", "Français, anglais ou espagnol, mmol/L ou mg/dL, clair ou sombre": "French, English or Spanish, mmol/L or mg/dL, light or dark",
+      "Vaut pour cet appareil. Vos mesures déjà notées ne changent pas : elles sont seulement affichées dans cette unité.": "Applies to this device. Readings you already logged do not change: they are only displayed in this unit.",
+      "Glucose impossible en mg/dL. Vérifiez la valeur, ou l'unité dans Paramètres.": "Glucose value not possible in mg/dL. Check the value, or the unit in Settings.",
+      "Glucose impossible en mmol/L. Vérifiez la valeur, ou l'unité dans Paramètres.": "Glucose value not possible in mmol/L. Check the value, or the unit in Settings.",
+      "Valeur très basse en mg/dL : vérifiez-la, puis enregistrez encore pour confirmer.": "Very low value in mg/dL: check it, then save again to confirm.", "📝 Journal du jour": "📝 Daily journal",
+      "Trois touchers, une fois par jour": "Three taps, once a day", "Rien de noté ce jour-là": "Nothing logged that day", "⚡ Énergie": "⚡ Energy", "😣 Stress": "😣 Stress", "🍽️ Faim": "🍽️ Hunger", "énergie": "energy",
+      "stress": "stress", "faim": "hunger", "peau": "skin", "1 : à plat": "1: drained", "5 : en forme": "5: full of energy", "1 : calme": "1: calm", "5 : très stressé": "5: very stressed", "1 : aucune": "1: none",
+      "5 : très faim": "5: very hungry", "🍴 Restaurant": "🍴 Restaurant", "🎉 Fête": "🎉 Party", "✈️ Voyage": "✈️ Travel", "🤒 Maladie": "🤒 Sick", "💼 Grosse journée": "💼 Long day", "🧴 Réaction de la peau": "🧴 Skin reaction",
+      "Rougeur": "Redness", "Sécheresse": "Dryness", "Bouton": "Pimple", "Commencés dans les 28 jours avant :": "Started in the previous 28 days:",
+      "Aucun produit commencé dans les 28 jours avant.": "No product started in the previous 28 days.", "Moyenne sur 7 jours :": "7-day average:", "Réactions notées": "Logged reactions",
+      "Avec les produits commencés dans les 28 jours avant. Un même produit qui revient souvent est une piste, pas une preuve.": "With the products started in the previous 28 days. A product that keeps coming up is a lead, not proof.",
+      "État des données": "Data status", "Tout est à jour": "Everything is up to date", "⚠️ Une source est en retard": "⚠️ One source is behind", "⚠️ Place sur l'appareil": "⚠️ Space on this device",
+      "Masquer jusqu'à demain": "Hide until tomorrow", "🩸 Capteur Libre": "🩸 Libre sensor", "🗂️ Copie de la feuille": "🗂️ Sheet backup", "📱 Place sur cet appareil": "📱 Space on this device", "non connecté": "not connected",
+      "pas encore lu": "not read yet", "aucune lecture": "no readings", "accès non autorisé": "access not granted", "ne répond pas": "not responding", "aucun pas reçu": "no steps received", "non installée": "not installed",
+      "demande le nouveau Code.gs": "needs the new Code.gs", "aujourd'hui": "today", "hier": "yesterday",
+      "⚠️ Health Connect : les pas ne sont plus lus sur ce téléphone": "⚠️ Health Connect: steps are no longer being read on this phone",
+      "⚠️ La copie hebdomadaire de la feuille a échoué": "⚠️ The weekly backup of the sheet failed",
+      "⚠️ Cet appareil n'a plus de place : vos saisies partent vers Google Sheets, mais ne restent pas ici.": "⚠️ This device is out of space: your entries are sent to Google Sheets, but are not kept here.",
+      "⚠️ Cet appareil n'a plus de place : vos dernières saisies seront perdues à la fermeture. Faites une sauvegarde.": "⚠️ This device is out of space: your latest entries will be lost when you close the app. Make a backup.",
+      "⚠️ Un réglage est trop gros pour Google Sheets : il reste sur cet appareil.": "⚠️ A setting is too large for Google Sheets: it stays on this device.",
+      "⚠️ Un réglage est trop gros pour Google Sheets : il reste sur cet appareil, le temps de mettre Code.gs à jour.": "⚠️ A setting is too large for Google Sheets: it stays on this device until Code.gs is updated.",
+      "⚠️ Cet appareil est presque plein. Effacez une vieille discussion pour faire de la place.": "⚠️ This device is almost full. Delete an old conversation to free up space.",
+      "Les lectures du capteur ne sont plus gardées ici : elles sont relues de Google Sheets à chaque ouverture.": "Sensor readings are no longer kept here: they are read again from Google Sheets each time you open the app.",
+      "🩺 Mon prochain rendez-vous": "🩺 My next appointment", "📆 Calendrier de prévention": "📆 Prevention calendar", "Heure (opt.)": "Time (opt.)", "Avec (opt.)": "With (opt.)", "ex : médecin de famille": "e.g., family doctor",
+      "Dernière visite": "Last visit", "✓ Rendez-vous fait": "✓ Appointment done", "Mes questions": "My questions", "Nouvelle question": "New question", "Question": "Question", "Question posée": "Question asked",
+      "Ajouter la question": "Add the question", "Notez une question dès qu'elle vous vient": "Write down a question as soon as it comes to mind", "✨ Proposer des questions": "✨ Suggest questions",
+      "📄 Voir le rapport pour le médecin": "📄 See the report for the doctor", "Fixez les prochaines dates avec votre équipe de soins.": "Set the next dates with your care team.", "date passée": "date passed",
+      "demain": "tomorrow", "Touchez une question pour la modifier. Cochez-la une fois posée : elle sort du rapport.": "Tap a question to edit it. Check it once you have asked it: it leaves the report.",
+      "Questions des visites passées": "Questions from past visits", "Depuis la dernière visite": "Since the last visit",
+      "Notez la date de votre dernière visite pour voir ce qui a changé depuis.": "Enter the date of your last visit to see what has changed since.",
+      "La comparaison commence 7 jours après la visite.": "The comparison starts 7 days after the visit.", "Pas assez de données pour comparer.": "Not enough data to compare.", "Écart": "Change",
+      "Avant : les 30 jours jusqu'à la visite. Maintenant : au plus les 30 derniers jours. Le détail des prises est dans le rapport.": "Before: the 30 days up to the visit. Now: at most the last 30 days. Dose details are in the report.",
+      "Pression, systolique": "Blood pressure, systolic", "Pression, diastolique": "Blood pressure, diastolic", "Glycémie moyenne du capteur": "Average sensor glucose", "Temps de 3,9 à 10,0": "Time from 3.9 to 10.0",
+      "Temps sous 3,9": "Time below 3.9", "Proposées par l'IA. Seules celles que vous ajoutez iront au rapport.": "Suggested by AI. Only the ones you add will go into the report.",
+      "Recherche de questions utiles...": "Looking for useful questions...", "Aucune nouvelle question à proposer.": "No new questions to suggest.", "Rendez-vous enregistré !": "Appointment saved!",
+      "Cette date n'est pas encore passée.": "This date has not passed yet.", "Visite enregistrée !": "Visit saved!", "30 questions au maximum : retirez-en une.": "30 questions maximum: remove one.",
+      "Cette question est déjà dans la liste.": "This question is already on the list.", "Rendez-vous": "Appointment", "Détail des prises, jours notés": "Dose details, logged days",
+      "Jours non notés, maintenant": "Days not logged, now",
+      "Poids : moyenne de la dernière semaine pesée. Un jour non noté n'est pas forcément une prise oubliée.": "Weight: average of the last week with weigh-ins. A day that was not logged is not necessarily a missed dose.",
+      "Examen des yeux": "Eye exam", "Examen des pieds": "Foot exam", "Dentiste": "Dentist", "Vaccin contre la grippe": "Flu shot", "Autres vaccins": "Other vaccines",
+      "Dépistage du cancer colorectal": "Colorectal cancer screening", "Prise de sang": "Blood test", "Analyse d'urine": "Urine test", "Autre suivi": "Other follow-up", "Suivi": "Follow-up",
+      "ex : examen des yeux": "e.g., eye exam", "Faite le": "Done on", "Prochaine date": "Next date", "Prochaine": "Next", "Faite": "Done", "Prochaine date à fixer": "Next date to be set",
+      "Donnez un nom à ce suivi.": "Give this follow-up a name.", "La date « Faite le » n'est pas encore passée.": "The “Done on” date has not passed yet.",
+      "La prochaine date doit suivre la date faite.": "The next date must come after the date it was done.", "Ce suivi est déjà dans la liste.": "This follow-up is already on the list.",
+      "40 suivis au maximum.": "40 follow-ups maximum.", "Suivi enregistré !": "Follow-up saved!", "Prévention et suivi": "Prevention and follow-up",
+      "Repère de protéines atteint pour ce repas": "Protein goal reached for this meal", "Taille sur grandeur": "Waist-to-height ratio",
+      "Ajoutez votre grandeur pour voir le rapport taille sur grandeur": "Add your height to see your waist-to-height ratio", "Taille sur grandeur : repère de moins de 0.50.": "Waist-to-height ratio: aim for less than 0.50.",
+      "Repère de protéines par repas (g). Vide = pas de pastille dans Repas.": "Protein goal per meal (g). Empty = no badge in Meals.", "Mes priorités du moment (opt.)": "My current priorities (opt.)",
+      "ex : garder ma force, souper plus tôt, marcher après le souper...": "e.g., keep my strength, eat supper earlier, walk after supper...",
+      "Le conseiller en tient compte à chaque réponse, même si la discussion est effacée.": "The advisor takes this into account in every answer, even if the conversation is deleted.",
+      "📅 Rapport de la semaine": "📅 Weekly report", "Semaine précédente": "Previous week", "Semaine suivante": "Next week", "Jours de musculation": "Strength training days", "Marche et cardio": "Walking and cardio",
+      "Jours de cardio soutenu": "Vigorous cardio days", "Pas par jour": "Steps per day", "Pareil": "Same", "Comparé à la semaine précédente.": "Compared with the previous week.",
+      "Comparé à la semaine précédente, au même jour.": "Compared with the previous week, up to the same day.", "Objectifs de cette semaine": "Goals for this week", "Objectifs de cette semaine-là": "Goals for that week",
+      "🎯 Objectifs pour la semaine prochaine": "🎯 Goals for next week", "🎯 Objectifs de la semaine en cours": "🎯 Goals for the current week",
+      "🎯 Objectifs donnés pour la semaine suivante": "🎯 Goals set for the following week", "Les objectifs de la semaine prochaine arrivent samedi.": "Next week's goals arrive on Saturday.",
+      "Pour vos charges, suivez la cible 🎯 de chaque exercice.": "For your weights, follow the 🎯 target for each exercise.",
+      "Ces repères sont ceux de l'app. Une douleur ou un malaise passe avant tout objectif.": "These are the app's own guidelines. Pain or feeling unwell comes before any goal.", "Exercice par exercice": "Exercise by exercise",
+      "Votre meilleure série de la semaine": "Your best set of the week", "🏆 Record": "🏆 Record", "Nouveau, ou pas fait depuis 60 jours": "New, or not done for 60 days", "Objectif": "Goal", "Prochaine fois": "Next time",
+      "Par exemple :": "For example:", "Séries par muscle": "Sets per muscle", "Un muscle qui aide compte pour une demi-série.": "A muscle that assists counts as half a set.",
+      "Pas encore de musculation cette semaine.": "No strength training this week yet.", "Pas de musculation cette semaine-là : reprenez doucement, avec deux jours.": "No strength training that week: ease back in, with two days.",
+      "Charges stables : visez une répétition de plus.": "Weights are steady: aim for one more rep.",
+      "Beaucoup plus de séries que la semaine précédente : si vous êtes courbaturé, allégez un peu.": "Many more sets than the previous week: if you are sore, ease off a little.", "🩸 Prises de sang": "🩸 Blood tests",
+      "Prises de sang": "Blood tests", "A1c, cholestérol, reins et autres résultats": "A1c, cholesterol, kidneys and other results", "+ Ajouter des résultats": "+ Add results", "Nouveaux résultats": "New results",
+      "Modifier les résultats": "Edit the results", "📷 Photo de la feuille": "📷 Photo of the sheet", "📄 Image ou PDF": "📄 Image or PDF",
+      "L'IA remplit les cases, vous vérifiez avant d'enregistrer. La feuille est envoyée à Gemini : cachez d'abord votre nom et votre numéro d'assurance maladie.": "AI fills in the boxes, and you check them before saving. The sheet is sent to Gemini: cover your name and health insurance number first.",
+      "Date de la prise de sang": "Blood test date", "+ Autres analyses": "+ Other tests", "Moins d'analyses": "Fewer tests", "+ Une analyse absente de la liste": "+ A test that is not listed", "Glucose à jeun": "Fasting glucose",
+      "Cholestérol LDL": "LDL cholesterol", "Cholestérol HDL": "HDL cholesterol", "Cholestérol total": "Total cholesterol", "Triglycérides": "Triglycerides", "Cholestérol non-HDL": "Non-HDL cholesterol",
+      "Créatinine": "Creatinine", "DFGe (reins)": "eGFR (kidneys)", "ALT (foie)": "ALT (liver)", "TSH (thyroïde)": "TSH (thyroid)", "Vitamine B12": "Vitamin B12", "Vitamine D (25-OH)": "Vitamin D (25-OH)", "Ferritine": "Ferritin",
+      "Hémoglobine": "Hemoglobin", "Potassium": "Potassium", "Sodium": "Sodium", "Acide urique": "Uric acid",
+      "Ajoutez votre dernière prise de sang, puis les anciennes si vous les avez : vous verrez la tendance de chaque analyse.": "Add your latest blood test, then older ones if you have them: you will see the trend for each test.",
+      "repère": "reference", "hors repère": "out of range", "(hors repère)": "(out of range)", "stable": "steady", "La tendance apparaîtra au deuxième résultat.": "The trend will appear with the second result.",
+      "Mon repère : la cible donnée par votre médecin, ou les valeurs de référence de la feuille du laboratoire.": "My reference: the target set by your doctor, or the reference values on the lab sheet.", "Minimum": "Minimum",
+      "Maximum": "Maximum", "Mes résultats": "My results", "Par date": "By date", "À côté de vos habitudes": "Alongside your habits",
+      "Vos habitudes pendant les 90 jours avant chaque prise de sang.": "Your habits during the 90 days before each blood test.", "90 derniers jours": "Last 90 days", "A1c estimée par le capteur": "A1c estimated by the sensor",
+      "Glycémie moyenne": "Average glucose", "Glucides par jour": "Carbs per day", "Jours de gym par semaine": "Gym days per week", "Pression moyenne": "Average blood pressure",
+      "L'A1c reflète environ vos 3 derniers mois. Le tableau montre ce qui a changé en même temps, pas la cause : un traitement modifié compte aussi. L'estimation du capteur s'écarte souvent de l'A1c du laboratoire de 0,3 ou plus.": "A1c reflects roughly your last 3 months. The table shows what changed at the same time, not the cause: a change in treatment counts too. The sensor estimate often differs from the lab A1c by 0.3 or more.",
+      "Le minimum dépasse le maximum.": "The minimum is higher than the maximum.", "Repère retiré": "Reference removed", "Repère enregistré !": "Reference saved!", "Valeur": "Value",
+      "Vérifiez la date de la prise de sang.": "Check the blood test date.", "Il manque le nom ou la valeur d'une analyse.": "The name or value of a test is missing.", "Entrez au moins un résultat.": "Enter at least one result.",
+      "Résultats enregistrés !": "Results saved!", "Lecture de la feuille en cours...": "Reading the sheet...", "Précédent": "Previous", "Repère": "Reference",
+      "Derniers résultats connus, même avant la période. Repère : noté par le patient, ou lu sur la feuille du laboratoire.": "Latest known results, even from before the period. Reference: entered by the patient, or read from the lab sheet.",
+      "Habitudes pendant les 90 jours avant chaque prise de sang": "Habits during the 90 days before each blood test", "7 derniers jours": "Last 7 days", "🔥 Ma vraie dépense": "🔥 My true energy use",
+      "Vérifier les jours comptés": "Check the days counted", "Un jour écarté ne compte pas dans la moyenne. Corrigez ici si l'app se trompe.": "An excluded day does not count in the average. Correct it here if the app is wrong.",
+      "Pas encore assez de données": "Not enough data yet",
+      "L'app calculera votre dépense à partir de votre poids et de vos repas. Un chiffre donné trop tôt serait faux.": "The app will calculate your energy use from your weight and your meals. A number given too early would be wrong.",
+      "Jours de repas complets, sur les 14 derniers": "Days with complete meals, out of the last 14", "Jours de pesée, sur les 14 derniers": "Days with a weigh-in, out of the last 14",
+      "Vos pesées varient encore trop pour un chiffre fiable. Continuez quelques jours, le matin à jeun si possible.": "Your weigh-ins still vary too much for a reliable number. Keep going for a few days, in the morning before eating if possible.",
+      "Vos pesées sont trop rapprochées ou trop anciennes. Pesez-vous encore cette semaine.": "Your weigh-ins are too close together or too old. Weigh yourself again this week.", "Mangé": "Eaten",
+      "Pris dans vos réserves": "Taken from your reserves", "Mis en réserve": "Stored", "Dépensé": "Used", "Calories par jour, à": "Calories per day, within", "près.": "or so.", ", poids :": ", weight:",
+      "par semaine.": "per week.",
+      "Ce chiffre est trop bas pour être vrai : il manque probablement des repas ou des portions. Aucune cible n'est proposée.": "This number is too low to be true: some meals or portions are probably missing. No target is suggested.",
+      "Ce chiffre est trop haut pour être vrai : vérifiez vos pesées et les calories de vos repas. Aucune cible n'est proposée.": "This number is too high to be true: check your weigh-ins and the calories in your meals. No target is suggested.",
+      "Au début d'une perte de poids, une partie vient de l'eau, et la dépense peut sembler plus haute qu'en réalité.": "Early in weight loss, part of it is water, and your energy use can look higher than it really is.",
+      "rien de noté": "nothing logged", "écarté par vous": "excluded by you", "un aliment sans calories": "a food without calories", "très peu de calories": "very few calories", "jeûne": "fasting", "Écarter": "Exclude",
+      "C'était complet": "It was complete", "🔥 Cible proposée :": "🔥 Suggested target:", "Voir": "View", "Votre cible de": "Your target of", "par jour convient toujours.": "per day still fits.",
+      "Cible acceptée.": "Target accepted.", "Vous avez gardé votre cible.": "You kept your target.",
+      "Pour garder votre poids actuel. Fixez un poids cible dans votre profil pour une cible de perte ou de prise.": "To keep your current weight. Set a target weight in your profile for a loss or gain target.",
+      "Pour garder votre poids : votre objectif est atteint.": "To keep your weight: you have reached your goal.",
+      "Pour garder votre poids : manger moins que cela serait trop peu. Bouger davantage aiderait plus.": "To keep your weight: eating less than this would be too little. Moving more would help more.",
+      "Votre date cible est passée ou trop proche : un rythme modéré est proposé.": "Your target date has passed or is too close: a moderate pace is suggested.",
+      "Votre date demanderait un rythme plus rapide. Cette cible reste dans une limite prudente.": "Your date would require a faster pace. This target stays within a safe limit.",
+      "Votre date demanderait de manger encore moins. L'app ne propose pas de descendre plus bas.": "Your date would require eating even less. The app does not suggest going any lower.",
+      "Si vous prenez un médicament pour le diabète ou la pression, parlez-en à votre médecin ou à votre pharmacien avant de manger moins.": "If you take medication for diabetes or blood pressure, talk to your doctor or pharmacist before eating less.",
+      "Vous perdez déjà plus vite que votre date ne le demande : vous pouvez manger un peu plus, ou garder votre cible.": "You are already losing faster than your date requires: you can eat a little more, or keep your target.",
+      "Cible proposée cette semaine": "Target suggested this week", "par jour": "per day", "Accepter": "Accept", "Refuser": "Decline", "Nouvelle cible enregistrée": "New target saved", "Cible inchangée": "Target unchanged",
+      "Façon": "Method", "Sans marche": "Without a walk", "🚶 Avec marche": "🚶 With a walk", "marche non notée": "walk not logged", "Marche notée !": "Walk logged!",
+      "🚶 Je viens de marcher 15 minutes": "🚶 I just walked for 15 minutes", "Marche notée. Seulement de l'eau et pas d'autre activité jusqu'à la fin.": "Walk logged. Only water and no other activity until the end.",
+      "Marchez 15 minutes dans la première demi-heure. Ensuite, seulement de l'eau et pas d'autre activité.": "Walk for 15 minutes within the first half hour. After that, only water and no other activity.",
+      "Pesez la portion. Marchez 15 minutes, au même rythme chaque fois, dans la première demi-heure. Ensuite, seulement de l'eau et pas d'autre activité jusqu'à 3 heures après le repas.": "Weigh the portion. Walk for 15 minutes, at the same pace each time, within the first half hour. After that, only water and no other activity until 3 hours after the meal.",
+      "Classer sans marche": "File as without a walk", "Classer avec marche": "File as with a walk", "Comparer deux façons": "Compare two methods", "Première façon": "First method", "Deuxième façon": "Second method",
+      "Testez le même aliment avec et sans marche, ou deux recettes (riz seul, riz au beurre). La comparaison apparaîtra ici.": "Test the same food with and without a walk, or two recipes (plain rice, rice with butter). The comparison will appear here.",
+      "Montées semblables : moins de 0,5 mmol/L d'écart.": "Similar rises: less than 0.5 mmol/L apart.",
+      "À confirmer : il faut au moins 2 tests valables de chaque façon.": "To be confirmed: at least 2 valid tests of each method are needed.",
+      "Les glucides diffèrent : une partie de l'écart peut venir de là.": "The carbs differ: part of the gap may come from that.", "Variation moyenne depuis le départ, en mmol/L": "Average change from the start, in mmol/L",
+      "Libellé": "Name", "Quantité": "Amount", "Ex. : Banane": "e.g., Banana", "Modifier cet aliment": "Edit this food", "Aliment modifié": "Food updated",
+      "Aliment modifié, tests passés compris": "Food updated, including past tests", "Nouvelle quantité : les anciens tests restent dans le rapport": "New amount: the old tests stay in the report",
+      "Corriger le libellé renomme aussi ses tests passés, dans Repas. Changer la quantité commence un nouveau suivi : les anciens tests gardent l'ancienne quantité dans le rapport.": "Correcting the name also renames its past tests in Meals. Changing the amount starts a new series: the old tests keep the old amount in the report.",
+      "Touchez un aliment pour préparer son test, ou ✎ pour le modifier. Le retirer de la liste garde ses tests passés.": "Tap a food to prepare its test, or ✎ to edit it. Removing it from the list keeps its past tests.",
+      "📋 Rapport consolidé": "📋 Combined report", "📋 Rapport": "📋 Report", "jamais testé": "never tested", "testé 1 fois": "tested once",
+      "Votre liste est vide. Ajoutez un aliment et sa portion.": "Your list is empty. Add a food and its portion.", "Déjà dans votre liste": "Already on your list", "Rapport de mes tests d'aliments": "Report on my food tests",
+      "Un seul aliment pris à jeun, glycémie stable au départ, mesure de 3 heures.": "A single food eaten while fasting, steady glucose at the start, measured for 3 hours.", "Tests faits": "Tests done",
+      "Tests valables": "Valid tests", "Aliments testés": "Foods tested", "Résultats par aliment": "Results by food", "Tests": "Tests", "Résultat": "Result", "valable": "valid",
+      "sans retour en 3 h": "not back to baseline within 3 h",
+      "Montée en mmol/L : moyenne des tests valables, puis la plus basse et la plus haute. Un seul test ne suffit pas pour conclure. Comparez aussi les glucides (G) : une plus grosse portion monte plus.": "Rise in mmol/L: average of the valid tests, then the lowest and the highest. A single test is not enough to conclude. Also compare the carbs (C): a bigger portion rises more.",
+      "Au fil du temps": "Over time", "Point plein : test valable. Point vide : test à refaire.": "Solid dot: valid test. Hollow dot: test to redo.", "Aucun test terminé dans cette période.": "No test finished in this period.",
+      "Pas testés dans cette période": "Not tested in this period", "Pas encore testés": "Not tested yet", "Tous les tests": "All tests", "🧪 Coach de tests d'aliments": "🧪 Food test coach", "Préparer un test": "Prepare a test",
+      "Aliment à tester": "Food to test", "Fermer la liste": "Close the list", "Retirer de la liste": "Remove from the list", "Heure de mon réveil": "My wake-up time",
+      "Pesez la portion. Ensuite, seulement de l'eau pendant 3 heures, sans marche ni gym. Si vous prenez un café avant, prenez-le toujours de la même façon.": "Weigh the portion. After that, only water for 3 hours, with no walking or gym. If you have a coffee beforehand, always have it the same way.",
+      "Si vous prenez de l'insuline ou un médicament qui peut causer une hypoglycémie, parlez d'abord de ces tests à votre médecin ou à votre pharmacien. Ne changez pas vos médicaments pour un test.": "If you take insulin or a medication that can cause low blood sugar, talk to your doctor or pharmacist about these tests first. Do not change your medication for a test.",
+      "🧪 Mes tests d'aliments": "🧪 My food tests", "🧪 Que disent mes tests d'aliments ?": "🧪 What do my food tests say?", "Test en cours": "Test in progress", "Aucun test cette semaine.": "No test this week.",
+      "1 test cette semaine.": "1 test this week.", "À tester :": "To test:", "Indiquez l'heure de votre réveil.": "Enter the time you woke up.", "Réveillé depuis plus de 1 h": "Awake for more than 1 h",
+      "À jeun depuis plus de 6 h": "Fasting for more than 6 h", "Un repas d'aujourd'hui n'a pas d'heure : êtes-vous encore à jeun ?": "One of today's meals has no time: are you still fasting?",
+      "Aucune activité notée depuis 1 h": "No activity logged in the last hour", "Glycémie sous 4,0 dans la dernière heure": "Glucose below 4.0 in the last hour",
+      "Pas assez de lectures récentes : regardez si la flèche de l'app Libre est horizontale.": "Not enough recent readings: check whether the arrow in the Libre app is horizontal.",
+      "Pas de test maintenant. Traitez d'abord l'hypoglycémie.": "No test right now. Treat the low blood sugar first.", "Pas ce matin : le résultat ne serait pas fiable.": "Not this morning: the result would not be reliable.",
+      "Attendez encore un peu.": "Wait a little longer.", "Presque prêt : vérifiez les points marqués « ? ».": "Almost ready: check the items marked “?”.", "C'est stable, allez-y.": "It is steady, go ahead.",
+      "à refaire": "to redo", "moins de 6 h de jeûne avant": "less than 6 h of fasting before", "départ instable": "unsteady start", "départ non vérifié": "start not verified", "passage sous 4,0": "dropped below 4.0",
+      "pas assez de lectures": "not enough readings",
+      "Glycémie sous 4,0. Oubliez le test : prenez 15 g de sucre rapide et remesurez après 15 minutes.": "Glucose below 4.0. Forget the test: take 15 g of fast-acting sugar and measure again after 15 minutes.",
+      "En attente des prochaines lectures du capteur.": "Waiting for the next sensor readings.", "Départ": "Start", "maintenant": "now", "Ce test ne comptera pas :": "This test will not count:",
+      "Seulement de l'eau, sans marche ni gym, jusqu'à la fin.": "Only water, with no walking or gym, until the end.", "Annuler le test": "Cancel the test", "Dernier résultat": "Latest result",
+      "Glycémie sous 4,0 pendant ce test : parlez-en à votre équipe de soins avant de le refaire.": "Glucose below 4.0 during this test: talk to your care team before doing it again.", "Vos autres tests :": "Your other tests:",
+      "Voir mes tests": "See my tests", "Je commence à manger": "I am starting to eat", "Commencer quand même": "Start anyway", "Test retiré, repas gardé": "Test removed, meal kept", "Test commencé !": "Test started!",
+      "1 test valable, à confirmer": "1 valid test, to be confirmed", "Voir la courbe": "See the curve",
+      "Du plus fort effet au plus faible, 3 heures après un seul aliment pris à jeun. Chaque aliment se teste au moins 2 fois : la réponse varie d'un jour à l'autre, et le gras peut retarder la montée.": "From strongest to weakest effect, 3 hours after a single food eaten while fasting. Test each food at least twice: the response varies from day to day, and fat can delay the rise.",
+      "📉 Ma vraie tendance": "📉 My true trend", "Moyenne 7 j": "7-day avg.", "Par semaine": "Per week", "Cible vers le": "Target around",
+      "Ajoutez au moins 2 pesées sur des jours différents pour calculer le % de baisse et la tendance.": "Add at least 2 weigh-ins on different days to calculate the % lost and the trend.",
+      "Il faut au moins 4 jours de pesée répartis sur une semaine ou plus, dans les 14 derniers jours, pour calculer la pente.": "At least 4 weigh-in days spread over a week or more, within the last 14 days, are needed to calculate the slope.",
+      "Dernière pesée il y a plus de 10 jours : pesez-vous pour une tendance à jour.": "Last weigh-in more than 10 days ago: weigh yourself for an up-to-date trend.",
+      "Votre moyenne sur 7 jours a atteint la cible.": "Your 7-day average has reached the target.", "À ce rythme, vous arrivez à votre date.": "At this pace, you will make your date.",
+      "Fixez un poids cible pour voir la date prévue.": "Set a target weight to see the expected date.",
+      "Votre poids ne se dirige pas vers la cible en ce moment : aucune date prévue.": "Your weight is not heading toward the target right now: no expected date.",
+      "Vos pesées varient trop pour prévoir une date fiable.": "Your weigh-ins vary too much to predict a reliable date.",
+      "⏸️ Palier : votre moyenne a très peu bougé depuis deux semaines. C'est fréquent. Regardez aussi votre tour de taille.": "⏸️ Plateau: your average has barely moved in two weeks. This is common. Look at your waist measurement too.",
+      "Rythme rapide : plus de 1 % de votre poids par semaine. Gardez assez de protéines. Si vous prenez un médicament pour le diabète ou la pression, parlez-en à votre médecin ou pharmacien : la dose peut devoir être revue.": "Fast pace: more than 1% of your weight per week. Keep eating enough protein. If you take medication for diabetes or blood pressure, talk to your doctor or pharmacist: the dose may need to be reviewed.",
+      "Les premières semaines comprennent une perte d'eau : la pente ralentit souvent ensuite, et la date peut reculer.": "The first weeks include water loss: the slope often slows down afterwards, and the date may move back.",
+      "👟 Mes pas": "👟 My steps", "📊 Mes statistiques": "📊 My statistics", "📈 Courbe de pression": "📈 Blood pressure curve", "Afficher": "Show", "Masquer": "Hide", "Masquer les anciennes questions": "Hide older questions",
+      "30 derniers jours. Touchez une barre pour voir cette journée. La moyenne ne compte pas aujourd'hui.": "Last 30 days. Tap a bar to see that day. The average does not include today.", "Moyenne 7 jours": "7-day average",
+      "Total 7 jours": "7-day total", "Jour": "Day", "30 jours": "30 days", "Période des pas": "Step period", "Aucun pas enregistré pour cette journée.": "No steps recorded for this day.",
+      "Total de la journée. Les moyennes ne comptent pas aujourd'hui.": "Total for the day. Averages do not include today.",
+      "7 derniers jours, aujourd'hui compris. Touchez une barre pour choisir cette journée. La moyenne porte sur les 7 jours avant aujourd'hui.": "Last 7 days, including today. Tap a bar to choose that day. The average covers the 7 days before today.",
+      "Moyenne 30 jours": "30-day average", "Meilleur jour": "Best day", "🎚️ Note du jour": "🎚️ Daily score", "Note du jour": "Daily score", "7 jours avant": "Previous 7 days", "Depuis minuit": "Since midnight",
+      "depuis minuit": "since midnight", "Journée en cours": "Day in progress", "Journée incomplète": "Incomplete day", "Comment lire cette note": "How to read this score",
+      "100 = toute la journée entre 3,9 et 5,6 mmol/L. Plus la glycémie monte et plus longtemps elle reste haute, plus la note baisse. Le temps passé sous 3,9 vaut 0. Touchez une barre pour choisir la journée ; une barre grise est une journée incomplète, hors des moyennes. C'est un repère de cette app, pas un seuil médical.": "100 = the whole day between 3.9 and 5.6 mmol/L. The higher glucose rises and the longer it stays high, the lower the score. Time spent below 3.9 counts as 0. Tap a bar to choose the day; a grey bar is an incomplete day, left out of the averages. This is this app's own guide, not a medical threshold.",
+      "🎯 Défi de la semaine": "🎯 Weekly challenge", "Choisir un défi": "Choose a challenge", "Défis terminés": "Completed challenges", "Commence demain": "Starts tomorrow", "C'est fait aujourd'hui": "Done today",
+      "Touchez un jour pour le corriger.": "Tap a day to correct it.", "Arrêter": "Stop", "Votre défi": "Your challenge", "Dès aujourd'hui": "Starting today", "Dès demain": "Starting tomorrow",
+      "Écrivez votre défi": "Write your challenge", "Défi commencé !": "Challenge started!", "Ex. : 2 verres d'eau avant chaque repas": "e.g., 2 glasses of water before each meal",
+      "Comparé aux 7 jours d'avant :": "Compared with the 7 days before:", "Avant": "Before", "Glucides de ces repas": "Carbs in these meals", "Jours avec passage sous 3,9": "Days with time below 3.9",
+      "10 minutes de marche après le souper": "10-minute walk after supper", "10 minutes de marche après le dîner": "10-minute walk after lunch",
+      "Premier repas à 20 g de glucides ou moins": "First meal with 20 g of carbs or less", "Rien à manger après 20 h": "Nothing to eat after 20h00", "Respecter ma cible de glucides": "Stay within my carb target",
+      "Marcher plus que d'habitude": "Walk more than usual", "Mon propre défi": "My own challenge",
+      "Une marche ou du cardio de 10 minutes et plus dans les 2 h qui suivent le souper (repas principal entre 16 h et 22 h).": "A walk or cardio of 10 minutes or more within 2 h of supper (main meal between 16h00 and 22h00).",
+      "Une marche ou du cardio de 10 minutes et plus dans les 2 h qui suivent le dîner (repas principal entre 11 h et 15 h).": "A walk or cardio of 10 minutes or more within 2 h of lunch (main meal between 11h00 and 15h00).",
+      "Le premier repas de la journée, peu importe son heure, contient 20 g de glucides ou moins.": "The first meal of the day, whatever the time, has 20 g of carbs or less.",
+      "Aucun aliment noté de 20 h à 4 h. Ce qui ne coupe pas le jeûne est permis.": "No food logged from 20h00 to 4h00. Anything that does not break the fast is allowed.",
+      "Au moins 2 repas notés et un total du jour qui ne dépasse pas la cible.": "At least 2 meals logged and a daily total that does not exceed the target.",
+      "Votre moyenne des 30 derniers jours, plus environ 1 000 pas.": "Your average for the last 30 days, plus about 1,000 steps.", "Vous cochez vous-même chaque jour réussi.": "You check off each successful day yourself.",
+      "Montée après le souper": "Rise after supper", "Montée après le dîner": "Rise after lunch", "Montée après le premier repas": "Rise after the first meal",
+      "Glycémie de 4 h à 7 h le lendemain": "Glucose from 4h00 to 7h00 the next day", "Glycémie moyenne du jour": "Average glucose for the day",
+      "Pas assez de journées mesurées par le capteur pour conclure.": "Not enough days measured by the sensor to conclude.", "Pas de différence nette avec la semaine d'avant.": "No clear difference from the week before.",
+      "Si vous prenez un médicament qui peut faire baisser la glycémie, gardez de quoi vous resucrer et arrêtez le défi en cas de baisse. Ne changez pas un traitement pour un défi.": "If you take medication that can lower your glucose, keep something sweet on hand and stop the challenge if you go low. Do not change a treatment for a challenge.",
+      "Plus de passages sous 3,9 pendant ce défi : parlez-en à votre équipe de soins avant de le refaire.": "More time below 3.9 during this challenge: talk to your care team before doing it again.",
+      "Une seule semaine ne prouve pas la cause : les repas, le sommeil et le stress changent aussi. Refaites le défi pour confirmer.": "A single week does not prove the cause: meals, sleep and stress change too. Repeat the challenge to confirm.",
+      "Un seul changement pendant 7 jours, puis son effet sur votre glycémie, comparé à la semaine d'avant.": "One single change for 7 days, then its effect on your glucose, compared with the week before.",
+      "🏋️ Gym et glycémie": "🏋️ Gym and glucose", "Effet du gym": "Effect of the gym", "Pendant": "During", "2 h après": "2 h after", "À la fin": "At the end",
+      "Séance trop courte ou notée d'un coup : effet non mesuré.": "Session too short or logged all at once: effect not measured.", "Suite à venir, jusqu'à 2 h après": "More to come, up to 2 h after",
+      "Suite non mesurée : repas ou activité trop proche": "Aftermath not measured: meal or activity too close", "Suite : pas assez de lectures": "Aftermath: not enough readings",
+      "🍽️ repas dans les 3 h avant": "🍽️ meal in the 3 h before", "🚶 avec marche ou cardio": "🚶 with walking or cardio", "🏋️ gym dans les 2 h": "🏋️ gym within 2 h",
+      "Variation moyenne depuis le départ · 30 jours": "Average change from the start · 30 days", "Sans repas dans les 3 h avant": "No meal in the 3 h before", "Avec repas dans les 3 h avant": "With a meal in the 3 h before",
+      "La musculation peut faire monter la glycémie pendant l'effort, puis la faire baisser. Une moyenne ne prouve pas à elle seule l'effet du gym.": "Strength training can raise glucose during the effort, then lower it. An average alone does not prove the effect of the gym.",
+      "Il faut au moins 3 séances suivies pendant 2 h pour conclure.": "At least 3 sessions followed for 2 h are needed to conclude.", "Dernières séances": "Latest sessions",
+      "Départ → fin de séance → 2 h après, ou juste avant le repas ou l'activité qui suit. Touchez une séance pour voir sa journée.": "Start → end of session → 2 h after, or just before the next meal or activity. Tap a session to see its day.",
+      "Effet des marches et du cardio": "Effect of walking and cardio", "💓 Pour voir le rythme cardiaque, installez l'app Android 1.3 par-dessus celle-ci.": "💓 To see your heart rate, install the Android app 1.3 over this one.",
+      "💓 Le rythme cardiaque n'est pas encore autorisé.": "💓 Heart rate is not authorized yet.",
+      "💓 Rythme cardiaque non reçu de Health Connect. Il faut une montre ou un capteur pendant l'activité, et le partage du rythme cardiaque permis à Samsung Health dans Health Connect.": "💓 No heart rate received from Health Connect. You need a watch or sensor during the activity, and Samsung Health must be allowed to share heart rate in Health Connect.",
+      "Pas assez de lectures.": "Not enough readings.", "sous 3,9": "below 3.9", "🚶 Montée moyenne après un repas": "🚶 Average rise after a meal", "Avec marche ou cardio dans les 2 h": "With walking or cardio within 2 h",
+      "Sans activité notée": "No activity logged",
+      "Repas de 20 g de glucides et plus. Comparez aussi les glucides moyens : une différence ne prouve pas à elle seule l'effet de la marche.": "Meals with 20 g of carbs or more. Compare the average carbs too: a difference alone does not prove the effect of walking.",
+      "Il faut au moins 3 repas de chaque côté pour comparer.": "At least 3 meals on each side are needed to compare.",
+      "🚶 = repas suivi d'une marche ou de cardio, classé à part du même repas sans activité.": "🚶 = meal followed by a walk or cardio, listed separately from the same meal without activity.",
+      "Glycémie en continu et activité": "Continuous glucose and activity", "Période à importer": "Period to import", "3 derniers mois": "Last 3 months", "12 derniers mois": "Last 12 months",
+      "🩸 Fichier LibreView": "🩸 LibreView file", "👟 Fichiers Samsung Health": "👟 Samsung Health files", "⚠️ Health Connect n'est pas disponible sur ce téléphone.": "⚠️ Health Connect is not available on this phone.",
+      "👟 Pas automatiques : accès non autorisé": "👟 Automatic steps: access not granted", "⚠️ Health Connect ne répond pas. Réessayez plus tard.": "⚠️ Health Connect is not responding. Try again later.",
+      "👟 Pas automatiques : activés": "👟 Automatic steps: on", "🚶 Marches : accès non autorisé": "🚶 Walks: access not granted",
+      "⚠️ Marches : lecture impossible. Réessayez plus tard.": "⚠️ Walks: could not be read. Try again later.", "🚶 Aucune marche enregistrée aujourd'hui dans Health Connect": "🚶 No walk recorded today in Health Connect",
+      "Autoriser l'accès aux marches": "Allow access to walks", "Autoriser le rythme cardiaque et la distance": "Allow heart rate and distance", "💓 Rythme cardiaque et distance : activés": "💓 Heart rate and distance: on",
+      "💓 Accès non autorisé : le rythme cardiaque et la distance": "💓 Access not granted: heart rate and distance", "💓 Accès non autorisé : le rythme cardiaque": "💓 Access not granted: heart rate",
+      "💓 Accès non autorisé : la distance": "💓 Access not granted: distance",
+      "Repérage automatique : inscrivez votre année de naissance dans votre profil, ou un seuil ci-dessous.": "Automatic detection: enter your year of birth in your profile, or a threshold below.",
+      "Repérage automatique : en attente d'un rythme cardiaque lu par l'app Android.": "Automatic detection: waiting for a heart rate read by the Android app.",
+      "Seuil en battements par minute (vide : selon l'âge)": "Threshold in beats per minute (empty: based on age)",
+      "Certains médicaments, comme les bêtabloquants, gardent le cœur plus lent : demandez alors un seuil à votre médecin.": "Some medications, such as beta blockers, keep the heart rate lower: in that case, ask your doctor for a threshold.",
+      "Entrez un seuil entre 80 et 200": "Enter a threshold between 80 and 200", "Autoriser l'accès aux pas": "Allow access to steps", "Actualiser les pas": "Refresh steps", "Importer": "Import",
+      "Samsung Health : choisissez les fichiers dont le nom contient « step_daily_trend » et « exercise ». Vous pouvez aussi tous les choisir, les autres sont ignorés.": "Samsung Health: choose the files whose names contain “step_daily_trend” and “exercise”. You can also choose them all; the others are ignored.",
+      "📈 Glycémie en continu": "📈 Continuous glucose",
+      "Bande verte : 3,9 à 10,0 mmol/L. La marche, le stress et les médicaments jouent aussi sur la courbe. Ne changez pas un traitement à partir de cet écran : fiez-vous à l'app Libre et à votre équipe de soins.": "Green band: 3.9 to 10.0 mmol/L. Walking, stress and medication also affect the curve. Do not change a treatment based on this screen: rely on the Libre app and your care team.",
+      "🌙 Mes jeûnes de nuit": "🌙 My overnight fasts", "📦 Code-barres": "📦 Barcode", "Code-barres": "Barcode", "Numéro du code-barres": "Barcode number", "Chercher": "Search",
+      "Portion mangée (g ou ml)": "Portion eaten (g or ml)", "Remplir le repas": "Fill in the meal",
+      "Source : Open Food Facts, une base remplie par le public. Comparez avec l'étiquette.": "Source: Open Food Facts, a database filled in by the public. Compare with the label.", "Journée complète": "Full day",
+      "Agrandir la courbe": "Zoom in on the curve", "Réduire la courbe": "Zoom out of the curve", "Pincez ou touchez + pour agrandir": "Pinch or tap + to zoom in", "Aucune lecture pour cette journée.": "No readings for this day.",
+      "Aucune lecture de glucose pour l'instant. Importez un fichier LibreView dans Paramètres ou touchez « + Glucose ».": "No glucose readings yet. Import a LibreView file in Settings or tap “+ Glucose”.", "Analyse": "Analysis",
+      "Mon poids": "My weight", "Passez la souris sur la courbe pour voir la glycémie": "Hover over the curve to see the glucose",
+      "Touchez la courbe pour voir la glycémie, pincez pour agrandir": "Tap the curve to see the glucose, pinch to zoom in", "+ Glucose": "+ Glucose", "+ Poids": "+ Weight", "🍽️ Analyser mes repas": "🍽️ Analyze my meals",
+      "Objectif et projections": "Goal and projections", "Nouvelle pesée": "New weigh-in", "🩺 Mesures": "🩺 Vitals", "⚖️ Poids": "⚖️ Weight", "Mesures du jour": "Vitals of the day", "Gluc. nets": "Net carbs",
+      "À jour": "Up to date", "Liste vide": "Empty list", "Pas de lecture à cette heure.": "No reading at this time.", "🩸 Mesure notée": "🩸 Logged reading", "🍽️ Repas": "🍽️ Meals",
+      "🚶 Marche ou cardio": "🚶 Walking or cardio", "Dans la bande": "In range", "Analyser mes repas": "Analyze my meals", "Analyse des repas": "Meal analysis", "Semaine": "Week", "Classement": "Ranking", "Comparer": "Compare",
+      "Repas étalés sur plus de 4 h : effet non mesuré.": "Meals spread over more than 4 h: effect not measured.", "Aucune lecture du capteur pour l'instant.": "No sensor readings yet.", "Note sur 10": "Score out of 10",
+      "7j": "7 d", "30j": "30 d", "Note des repas": "Meal score", "Plus fortes montées": "Biggest rises", "sans activité notée": "no activity logged", "aucun repas noté dans les 3 h avant": "no meal logged in the 3 h before",
+      "Aucune montée de 2 mmol/L ou plus en 2 h cette semaine.": "No rise of 2 mmol/L or more within 2 h this week.",
+      "Touchez une montée pour voir sa journée sur la courbe. Le repas qui précède n'en est pas toujours la cause.": "Tap a rise to see its day on the curve. The meal before it is not always the cause.",
+      "Meilleures notes": "Best scores", "Notes les plus basses": "Lowest scores",
+      "Note sur 10 : niveau atteint (idéalement sous 7,8), hauteur, vitesse et durée de la montée. C'est un repère de cette app pour comparer vos repas, pas un seuil médical.": "Score out of 10: level reached (ideally below 7.8), height, speed and duration of the rise. This is this app's own guide for comparing your meals, not a medical threshold.",
+      "×1 = mesuré une seule fois, à confirmer.": "×1 = measured only once, to be confirmed.", "Premier repas": "First meal", "Deuxième repas": "Second meal",
+      "Variation depuis le début du repas, en mmol/L": "Change since the start of the meal, in mmol/L", "Aliment": "Food", "Montée": "Rise", "Pic après": "Peak after", "Glycémie au départ": "Glucose at the start",
+      "Marche ou cardio": "Walking or cardio",
+      "Un seul essai de chaque repas ne suffit pas pour conclure : le sommeil, le stress et la glycémie de départ comptent aussi.": "A single try of each meal is not enough to conclude: sleep, stress and starting glucose count too.",
+      "Chercher, ex. : pain": "Search, e.g., bread", "Chercher un aliment": "Search for a food",
+      "Votre liste se remplira avec vos repas notés à une heure précise et mesurés par le capteur.": "Your list will fill up with meals logged at a specific time and measured by the sensor.",
+      "Aucun aliment mesuré ne correspond, sur 30 jours.": "No measured food matches, over 30 days.", "Du plus fort effet au plus faible · 30 jours": "From strongest to weakest effect · 30 days",
+      "Mesurés une seule fois, à confirmer": "Measured only once, to be confirmed",
+      "Touchez un aliment pour voir le détail. Estimation : la montée du repas est partagée entre les aliments selon leurs glucides. Le gras et les protéines jouent aussi, mais ne sont pas comptés.": "Tap a food to see the details. Estimate: the rise of the meal is shared between the foods according to their carbs. Fat and protein also play a part, but are not counted.",
+      "Presque sans glucides (moins de 5 g)": "Almost no carbs (less than 5 g)", "repas entier": "whole meal", "Part de cet aliment": "This food's share", "Repas entiers avec cet aliment": "Whole meals with this food",
+      "dont pris seul": "of which eaten alone", "Note moyenne": "Average score", "dont avec marche ou cardio": "of which with walking or cardio", "dont sans activité notée": "of which with no activity logged",
+      "Montée de vos autres repas": "Rise of your other meals", "Meilleure note :": "Best score:", "Note la plus basse :": "Lowest score:", "Effet des repas": "Effect of meals",
+      "Pas assez de lectures autour de ce repas.": "Not enough readings around this meal.", "🚶 avec marche": "🚶 with a walk",
+      "Il faut au moins deux repas avec une heure et des lectures avant et après.": "At least two meals with a time and readings before and after are needed.", "Glycémie moyenne du matin": "Average morning glucose",
+      "Après vos nuits les plus courtes": "After your shortest nights", "Après vos nuits les plus longues": "After your longest nights",
+      "Une différence ne prouve pas que le jeûne en est la cause.": "A difference does not prove that fasting is the cause.",
+      "Du dernier aliment noté au premier du matin. Une nuit n'apparaît pas si une heure manque.": "From the last food logged to the first one in the morning. A night does not appear if a time is missing.",
+      "🔗 Lien LibreLinkUp : non installé": "🔗 LibreLinkUp link: not installed", "Ce fichier n'est pas un export de LibreView.": "This file is not a LibreView export.",
+      "Aucune date reconnue dans ce fichier.": "No recognizable date in this file.", "Aucune lecture de glucose dans ce fichier.": "No glucose readings in this file.",
+      "Dates incohérentes dans ce fichier.": "Inconsistent dates in this file.", "Aucune lecture dans la période choisie.": "No readings in the chosen period.",
+      "Aucun fichier de pas ou d'exercice reconnu.": "No step or exercise file recognized.", "Rien de nouveau dans la période choisie.": "Nothing new in the chosen period.",
+      "Mettez d'abord Code.gs à jour, puis synchronisez.": "Update Code.gs first, then sync.",
+      "Vérifiez que ces dates sont exactes. Les lectures déjà présentes ne seront pas doublées.": "Check that these dates are correct. Readings already present will not be duplicated.",
+      "Marche, course, vélo, randonnée et natation. Les autres activités sont ignorées, dont la musculation.": "Walking, running, cycling, hiking and swimming. Other activities are ignored, including strength training.",
+      "Importation terminée !": "Import complete!", "Ce navigateur ne lit pas les codes-barres : tapez les chiffres sous le code.": "This browser cannot read barcodes: type the digits printed below the code.",
+      "Ouverture de la caméra...": "Opening the camera...", "Placez le code-barres devant la caméra, ou tapez les chiffres.": "Place the barcode in front of the camera, or type the digits.",
+      "Caméra non disponible : tapez les chiffres sous le code.": "Camera not available: type the digits printed below the code.", "Ce numéro est incomplet ou mal tapé.": "This number is incomplete or mistyped.",
+      "Recherche du produit...": "Looking up the product...", "Produit introuvable. Essayez plutôt une photo du produit ou de son étiquette.": "Product not found. Try a photo of the product or its label instead.",
+      "Produit trouvé, mais sans valeurs nutritives. Essayez une photo de l'étiquette.": "Product found, but without nutrition facts. Try a photo of the label.", "Produit trouvé.": "Product found.",
+      "Recherche impossible. Vérifiez la connexion.": "Search failed. Check your connection.", "Vérifiez les valeurs, puis ajoutez.": "Check the values, then add.", "Capteur en continu": "Continuous sensor",
+      "Jours avec lectures": "Days with readings", "3,9 à 10,0": "3.9 to 10.0", "Sous 3,9": "Below 3.9", "Au-dessus de 10,0": "Above 10.0", "Fibres": "Fibre", "Gras": "Fat", "Fibres (g)": "Fibre (g)", "Gras (g)": "Fat (g)",
+      "Non noté": "Not logged", "Glucides nets": "Net carbs", "Glucides totaux": "Total carbs", "✨ Compléter": "✨ Fill in", "✨ Recalculer": "✨ Recalculate", "✨ Calculer les nutriments": "✨ Calculate nutrients",
+      "⏳ Calcul en cours...": "⏳ Calculating...", "⏳ Calcul des nutriments...": "⏳ Calculating nutrients...",
+      "Cases laissées vides : calculées automatiquement à l'ajout.": "Boxes left empty: calculated automatically when you add the meal.", "Écrivez d'abord l'aliment ou le repas.": "Write the food or meal first.",
+      "Entrer les valeurs à la main": "Enter the values by hand", "Portion supposée": "Assumed portion", "Diviser la portion par deux": "Halve the portion", "Doubler la portion": "Double the portion",
+      "Votre portion": "Your portion", "Changez-la : les valeurs suivent.": "Change it: the values follow.", "g ou ml": "g or ml", "Pas de lecture": "No reading",
+      "Aucun repas dans les 3 heures avant.": "No meal in the 3 hours before.", "Nutriments calculés !": "Nutrients calculated!", "Non calculé : touchez le crayon du menu": "Not calculated: tap the pencil on the menu",
+      "Non calculé : touchez ✨ Compléter": "Not calculated: tap ✨ Fill in", "Glucides = total, fibres incluses, comme sur les étiquettes canadiennes.": "Carbs = total, fibre included, as on Canadian labels.",
+      "Fibres et gras gardés sur cet appareil seulement : mettez Code.gs à jour dans Google Sheets.": "Fibre and fat kept on this device only: update Code.gs in Google Sheets.",
+      "Fibres et gras estimés !": "Fibre and fat estimated!", "Écrivez d'abord une précision.": "Write a detail first.", "Précision sur la photo": "Detail about the photo",
+      "Précision (ex : 200 g de poulet, cuit dans le beurre)": "Detail (e.g., 200 g of chicken, cooked in butter)",
+      "Compter ma cible en glucides nets (glucides moins les fibres)": "Count my target in net carbs (carbs minus fibre)", "📋 Mes séances": "📋 My workouts", "+ Créer": "+ Create", "Terminer": "Finish", "+ 1 série": "+ 1 set",
+      "Répétitions": "Reps", "Créez une séance (ex : Push) pour noter chaque série d'un seul toucher.": "Create a workout (e.g., Push) to log each set with a single tap.", "⏱️ Repos après chaque série": "⏱️ Rest after each set",
+      "⏱️ Repos": "⏱️ Rest", "Repos": "Rest", "Désactivé": "Off", "Arrêter le minuteur": "Stop the timer", "⏱️ Repos terminé, série suivante !": "⏱️ Rest is over, next set!", "15 secondes de moins": "15 seconds less",
+      "15 secondes de plus": "15 seconds more", "Nombre de séries à noter": "Number of sets to log", "⏱️ Chronométrer": "⏱️ Time it", "+ Effort": "+ Effort", "Séance type": "Workout template", "Nom de la séance": "Workout name",
+      "ex : Push": "e.g., Push", "Remplir avec le jour affiché dans Gym": "Fill with the day shown in Gym", "Choisissez au moins un exercice.": "Choose at least one exercise.", "Séance enregistrée !": "Workout saved!",
+      "Séance retirée, historique gardé": "Workout removed, history kept", "Volume par semaine, du lundi au dimanche": "Volume per week, Monday to Sunday",
+      "Aucun volume enregistré sur 8 semaines.": "No volume recorded over 8 weeks.", "📏 Tour de taille": "📏 Waist measurement", "Tour de taille": "Waist measurement", "Mesure": "Measurement",
+      "Tour de taille enregistré !": "Waist measurement saved!", "Vérifiez la mesure et son unité.": "Check the measurement and its unit.", "💾 Sauvegarder": "💾 Back up", "📂 Restaurer": "📂 Restore", "Rajouter": "Add back",
+      "Rien n'est effacé ni remplacé. Les entrées supprimées depuis la sauvegarde reviendront.": "Nothing is deleted or replaced. Entries deleted since the backup will come back.", "Sauvegarde téléchargée !": "Backup downloaded!",
+      "Sauvegarde restaurée !": "Backup restored!", "Ce fichier n'est pas une sauvegarde de Mon Suivi.": "This file is not a Mon Suivi backup.",
+      "Synchronisez d'abord avec Google Sheets, puis réessayez.": "Sync with Google Sheets first, then try again.", "🌙 Soir": "🌙 Evening", "🧴 Soins de la peau": "🧴 Skin care", "📋 Coller ma routine": "📋 Paste my routine",
+      "📋 Coller une routine": "📋 Paste a routine", "+ Ajouter un produit": "+ Add a product",
+      "Notez vos produits du matin et du soir, puis cochez toute la routine d'un seul toucher.": "Log your morning and evening products, then check off the whole routine with a single tap.", "Tout cocher": "Check all",
+      "✓ Fait": "✓ Done", "Aucun produit prévu.": "No product planned.", "au besoin": "as needed", "Au besoin seulement": "Only as needed", "nouveau": "new", "tous les jours": "every day",
+      "Début de chaque produit": "Start of each product", "Le plus récent en premier : si votre peau réagit, regardez d'abord en haut.": "Most recent first: if your skin reacts, look at the top first.",
+      "Produits arrêtés": "Stopped products",
+      "Dans l'ordre d'application. Touchez un produit pour changer ses jours ou sa date de début (vide = déjà utilisé avant le suivi).": "In the order of application. Tap a product to change its days or its start date (empty = already used before tracking).",
+      "avant le suivi": "before tracking", "Produit": "Product", "Usage (ex : hydratant)": "Use (e.g., moisturizer)", "Utilisé depuis": "Used since", "Monter": "Move up", "Descendre": "Move down",
+      "Collez votre routine, même en texte libre. Vous vérifierez la liste avant de l'enregistrer.": "Paste your routine, even as free text. You will check the list before saving it.", "Lire ma routine": "Read my routine",
+      "Lecture de la routine en cours...": "Reading the routine...", "Vérifiez la liste, puis enregistrez": "Check the list, then save", "Routine enregistrée !": "Routine saved!", "🔋 Repos des muscles": "🔋 Muscle rest",
+      "Tous vos muscles sont reposés": "All your muscles are rested", "Reposé": "Rested", "Pas encore noté": "Not logged yet", "de repos conseillé": "of rest advised",
+      "Estimation selon le muscle, le nombre de séries, l'effort et vos séances passées. Un muscle qui aide ou une position tenue compte pour une demi-série. La marche ne compte pas. Fiez-vous d'abord à ce que vous ressentez.": "Estimate based on the muscle, the number of sets, the effort and your past workouts. A muscle that assists or a held position counts as half a set. Walking does not count. Trust how you feel first.",
+      "Marge de repos en plus": "Extra rest margin", "Selon mon âge": "Based on my age", "Sans marge": "No margin", "Comment c'était ?": "How was it?", "Facile": "Easy", "Correct": "Just right", "À bout": "All out",
+      "effort facile": "easy effort", "effort à bout": "all-out effort", "ajusté selon vos séances": "adjusted to your workouts", "a aidé un autre exercice": "assisted another exercise",
+      "🎯 Proposé aujourd'hui": "🎯 Suggested today", "🎯 Proposé :": "🎯 Suggested:", "Utiliser": "Use", "D'après votre note, restez au même niveau.": "Based on your note, stay at the same level.",
+      "Vous étiez à bout la dernière fois : allégez un peu.": "You were all out last time: ease off a little.", "Vous étiez à bout la dernière fois : restez au même niveau.": "You were all out last time: stay at the same level.",
+      "C'était facile la dernière fois : tenez plus longtemps.": "It was easy last time: hold longer.", "C'était facile la dernière fois : ajoutez des répétitions.": "It was easy last time: add reps.",
+      "C'était facile la dernière fois : réduisez l'aide.": "It was easy last time: reduce the assistance.", "C'était facile la dernière fois : montez le poids.": "It was easy last time: add weight.",
+      "D'après votre note, vous pouvez monter le poids.": "Based on your note, you can add weight.", "D'après votre note, vous pouvez réduire l'aide.": "Based on your note, you can reduce the assistance.",
+      "Une répétition de plus que la dernière fois.": "One more rep than last time.", "Même poids, une répétition de plus.": "Same weight, one more rep.", "Développé couché à la barre": "Barbell bench press",
+      "Développé couché aux haltères": "Dumbbell bench press", "Développé incliné à la barre": "Incline barbell bench press", "Développé incliné aux haltères": "Incline dumbbell bench press",
+      "Développé incliné à la machine": "Incline machine press", "Écarté couché aux haltères": "Dumbbell fly", "Écarté à la poulie": "Cable fly", "Pompes inclinées": "Incline push-ups", "Pompes sur les genoux": "Knee push-ups",
+      "Pull-over à l'haltère": "Dumbbell pullover", "Tirage vertical prise serrée": "Close-grip lat pulldown", "Tractions": "Pull-ups", "Tractions supination": "Chin-ups", "Tractions assistées": "Assisted pull-ups",
+      "Tirage horizontal à la poulie": "Seated cable row", "Rowing penché à la barre": "Bent-over barbell row", "Rowing à un bras à l'haltère": "One-arm dumbbell row", "Rowing T-bar": "T-bar row", "Rowing inversé": "Inverted row",
+      "Rowing à l'élastique": "Band row", "Soulevé de terre": "Deadlift", "Haussement d'épaules": "Shrugs", "Pull-over à la poulie": "Cable pullover", "Extension lombaire au banc": "Back extension on bench",
+      "Superman": "Superman", "Développé militaire à la barre": "Barbell overhead press", "Développé épaules aux haltères": "Dumbbell shoulder press", "Élévations latérales aux haltères": "Dumbbell lateral raises",
+      "Élévations latérales à la poulie": "Cable lateral raises", "Élévations latérales à la machine": "Machine lateral raises", "Élévations frontales aux haltères": "Dumbbell front raises", "Pompes piquées": "Pike push-ups",
+      "Oiseau aux haltères": "Dumbbell reverse fly", "Tirage au visage": "Face pull", "Écarté à l'élastique": "Band pull-apart", "Curl à la barre": "Barbell curl", "Curl aux haltères": "Dumbbell curl",
+      "Curl marteau": "Hammer curl", "Curl à la poulie": "Cable curl", "Curl au pupitre": "Preacher curl", "Curl incliné aux haltères": "Incline dumbbell curl", "Curl concentré": "Concentration curl",
+      "Curl à l'élastique": "Band curl", "Dips aux barres parallèles": "Parallel bar dips", "Dips sur banc": "Bench dips", "Extension à la poulie": "Cable pushdown",
+      "Extension à la corde au-dessus de la tête": "Overhead rope extension", "Extension derrière la tête à l'haltère": "Overhead dumbbell extension", "Barre au front": "Skull crushers",
+      "Kickback à l'haltère": "Dumbbell kickback", "Pompes serrées": "Close-grip push-ups", "Presse à cuisses": "Leg press", "Hack squat": "Hack squat", "Squat à la barre": "Barbell squat",
+      "Squat avant à la barre": "Barbell front squat", "Squat à la machine Smith": "Smith machine squat", "Squat gobelet": "Goblet squat", "Fentes": "Lunges", "Fentes aux haltères": "Dumbbell lunges",
+      "Squat bulgare": "Bulgarian split squat", "Montée sur banc": "Step-ups", "Chaise au mur": "Wall sit", "Flexion des jambes couché": "Lying leg curl", "Soulevé de terre roumain à la barre": "Barbell Romanian deadlift",
+      "Soulevé de terre roumain aux haltères": "Dumbbell Romanian deadlift", "Hip thrust à la barre": "Barbell hip thrust", "Pont fessier": "Glute bridge", "Extension de la hanche à la poulie": "Cable hip extension",
+      "Extension de la hanche à la machine": "Machine hip extension", "Balancé kettlebell": "Kettlebell swing", "Marche latérale à l'élastique": "Band lateral walk", "Squat sumo à l'haltère": "Dumbbell sumo squat",
+      "Mollets debout à la machine": "Machine standing calf raise", "Mollets assis à la machine": "Machine seated calf raise", "Mollets debout aux haltères": "Dumbbell standing calf raise", "Mollets debout": "Standing calf raise",
+      "Planche": "Plank", "Planche latérale": "Side plank", "Redressement assis": "Sit-ups", "Crunch à la machine": "Machine crunch", "Crunch à la poulie": "Cable crunch", "Relevé de jambes suspendu": "Hanging leg raise",
+      "Relevé de jambes au sol": "Lying leg raise", "Rotation russe": "Russian twist", "💓 Cardio soutenu": "💓 Vigorous cardio", "Cardio soutenu": "Vigorous cardio", "+ Noter une séance": "+ Log a session",
+      "+ Soutenu": "+ Vigorous", "💓 Soutenu": "💓 Vigorous", "Compter comme cardio soutenu": "Count as vigorous cardio", "Cardio soutenu (parler devient difficile)": "Vigorous cardio (talking becomes difficult)",
+      "Aucune séance cette semaine.": "No session this week.",
+      "Un effort où parler devient difficile, environ 20 minutes : vélo, marche en pente, natation. Vos marches habituelles ne comptent pas. Une séance déjà importée ? Touchez « + Soutenu » dans le journal du jour. Touchez « 💓 Soutenu » pour l'enlever : votre choix est gardé. Un jour compte une seule fois.": "An effort where talking becomes difficult, about 20 minutes: cycling, uphill walking, swimming. Your usual walks do not count. Session already imported? Tap “+ Vigorous” in the daily log. Tap “💓 Vigorous” to remove it: your choice is kept. A day counts only once.",
+      "Un repère, pas une obligation : parlez-en d'abord à votre médecin. Mesurez votre glycémie avant l'effort et gardez du sucre rapide sur vous.": "A guide, not an obligation: talk to your doctor first. Check your glucose before the effort and keep fast-acting sugar with you.",
+      "🟣 Divers": "🟣 Other", "Divers": "Other", "Durée": "Duration", "Secondes": "Seconds", "Position tenue (notée en secondes)": "Held position (logged in seconds)",
+      "Jour léger pour récupérer : 20 à 30 minutes, sans charge lourde. Respirez normalement pendant les positions tenues, notées en secondes.": "Light day to recover: 20 to 30 minutes, with no heavy weight. Breathe normally during held positions, logged in seconds.",
+      "Quelques secondes de plus que la dernière fois.": "A few seconds more than last time.", "Une minute ou plus : gardez cette durée.": "A minute or more: keep this duration.", "Chaise contre le mur": "Wall sit",
+      "Mollets tenus sur la pointe": "Calf raise hold on tiptoes", "Suspension à la barre": "Dead hang", "Étirement des ischio-jambiers": "Hamstring stretch", "Étirement des fléchisseurs de la hanche": "Hip flexor stretch",
+      "Étirement des mollets": "Calf stretch", "Chat-vache": "Cat-cow", "Grimpeur": "Mountain climber", "Insecte mort": "Dead bug", "Chien d'arrêt": "Bird dog", "Pression Pallof": "Pallof press", "Pectoraux": "Chest",
+      "Dos": "Back", "Épaules": "Shoulders", "Biceps": "Biceps", "Triceps": "Triceps", "Quadriceps": "Quadriceps", "Ischio-jambiers": "Hamstrings", "Fessiers": "Glutes", "Adducteurs": "Adductors", "Mollets": "Calves",
+      "Abdominaux": "Abs", "Machine": "Machine", "Poulie": "Cable", "Haltères": "Dumbbells", "Barre": "Barbell", "Kettlebell": "Kettlebell", "Élastique": "Band", "Tous les muscles": "All muscles",
+      "Tout équipement": "All equipment", "Muscle": "Muscle", "Équipement": "Equipment", "Ajouter un exercice": "Add an exercise", "Créer mon exercice": "Create my exercise", "Chercher un exercice": "Search for an exercise",
+      "+ Créer le mien": "+ Create my own", "Terminé": "Done", "← Retour à la liste": "← Back to the list", "Exercices ajoutés": "Added exercises", "✓ Ajouté": "✓ Added", "✓ Dans ma liste": "✓ On my list", "+ Ajouter": "+ Add",
+      "Aucun exercice trouvé. Changez les filtres ou créez le vôtre.": "No exercise found. Change the filters or create your own.", "Mes exercices": "My exercises", "Mon exercice": "My exercise", "Retirer": "Remove",
+      "Groupe": "Group", "Nom de l'exercice": "Exercise name", "Au poids du corps": "Body weight", "Cet exercice existe déjà.": "This exercise already exists.",
+      "Exercice retiré, historique gardé": "Exercise removed, history kept", "⏰ Heures des prises": "⏰ Dose times",
+      "Ces heures servent au bouton « Tout prendre » et associent chaque prise au bon moment.": "These times are used by the “Take all” button and match each dose to the right time of day.", "Tout voir": "See all",
+      "Voir moins": "See less", "📄 Rapport pour le médecin": "📄 Report for the doctor", "Imprimer / PDF": "Print / PDF", "Rapport de suivi de santé": "Health tracking report", "Période": "Period",
+      "Autres informations": "Other information", "Données saisies par le patient, non vérifiées.": "Data entered by the patient, not verified.", "Aucune donnée pour cette période.": "No data for this period.",
+      "Pression artérielle": "Blood pressure", "Glycémie (mmol/L)": "Glucose (mmol/L)", "Détail des mesures": "Reading details", "Mesures": "Readings", "Moyenne (mm Hg)": "Average (mm Hg)", "Moyenne": "Average", "Nb": "No.",
+      "Min – Max": "Min – Max", "Toutes": "All", "Avant midi": "Before noon", "Après midi": "Afternoon", "Pesée": "Weigh-in", "Première": "First", "Dernière": "Latest", "Variation": "Change", "Jours notés": "Days logged",
+      "Jours notés : jours où la prise a été cochée, depuis la première prise saisie dans la période.": "Days logged: days when the dose was checked off, since the first dose entered in the period.",
+      "🕒 Heure (opt.) :": "🕒 Time (opt.):", "📊 Bilan de ma semaine": "📊 My week in review", "🌓 Mode clair / sombre": "🌓 Light / dark mode", "⬇️ Exporter en CSV": "⬇️ Export to CSV",
+      "📴 Ouverture hors ligne : activée": "📴 Offline opening: on", "📴 Ouverture hors ligne : inactive (fichier sw.js absent)": "📴 Offline opening: off (sw.js file missing)", "Dips assis à la machine": "Seated machine dips",
+      "Le conseiller réfléchit…": "The advisor is thinking…", "Aucun entraînement ce jour-là.": "No workout that day.", "Aucune mesure ce jour-là.": "No readings that day.", "Constantes du jour": "Vitals of the day",
+      "Modèle de la discussion": "Conversation model", "Rapide (Flash-Lite)": "Fast (Flash-Lite)", "Équilibré (Helium, réflexion légère)": "Balanced (Helium, light reasoning)",
+      "Avancé (Pro, réflexion moyenne, plus lent)": "Advanced (Pro, medium reasoning, slower)",
+      "Plus le modèle est avancé, plus les réponses sont fouillées, mais plus elles sont lentes et coûteuses. Le modèle Pro peut exiger la facturation activée sur votre clé ; sinon l'app utilise automatiquement le modèle Flash.": "The more advanced the model, the more thorough the answers, but also the slower and more expensive. The Pro model may require billing to be enabled on your key; otherwise the app automatically uses the Flash model.",
+      "Modèle de la discussion enregistré": "Conversation model saved", "🏋️ Volume du jour": "🏋️ Volume of the day", "Aucune musculation ce jour-là.": "No strength training that day.",
+      "Le poids du corps compte dans les reps, pas dans le volume.": "Body weight counts in the reps, not in the volume.", "Volume = charge × séries × répétitions.": "Volume = weight × sets × reps.",
+      "📌 Dernière fois sur": "📌 Last time on", "Liste classique vide": "My list is empty", "Accueil": "Home", "Repas": "Meals", "Gym": "Gym", "Santé": "Health", "Discuter": "Chat", "Discussion": "Conversation",
+      "Nourriture": "Food", "Entraînement": "Workout", "Poids": "Weight", "Mon profil": "My profile", "Mon profil (âge, taille, conditions...)": "My profile (age, height, conditions...)", "Synchroniser": "Sync",
+      "Synchroniser maintenant": "Sync now", "Paramètres de synchronisation": "Sync settings", "Paramètres Google Sheets": "Google Sheets settings", "Changer de thème": "Change theme", "Mode clair / sombre": "Light / dark mode",
+      "Exporter en CSV": "Export to CSV", "État de la synchronisation": "Sync status", "Local": "Local", "Synchronisé": "Synced", "Synchro...": "Syncing...", "Erreur": "Error", "Aujourd'hui": "Today", "Hier": "Yesterday",
+      "Demain": "Tomorrow", "Suivi du poids": "Weight tracking", "Dernier": "Latest", "7 jours": "7 days", "Total": "Total", "Tendances & Projection": "Trends & projection", "Baisse (%)": "Loss (%)",
+      "depuis le début": "since the start", "Moy. / jour": "Avg. / day", "-- / sem.": "-- / wk.", "Au 1 mars": "By March 1", "Date atteinte": "Date reached",
+      "Ajoutez au moins 2 pesées sur des jours différents pour calculer le % de baisse, la moyenne par jour et la projection d'ici le 1er mars.": "Add at least 2 weigh-ins on different days to calculate the % lost, the average per day and the projection to March 1.",
+      "Objectif de poids": "Weight goal", "Modifier": "Edit", "Définir": "Set", "Aucun objectif défini. Touchez": "No goal set. Tap",
+      "pour fixer votre poids cible et votre date dans le profil.": "to set your target weight and date in your profile.", "Cible :": "Target:", "Ajoutez une pesée": "Add a weigh-in", "✨ Générer": "✨ Generate",
+      "Cliquez sur": "Click",
+      "pour obtenir un bilan personnalisé de vos 7 derniers jours (poids, macros, entraînement, glucose) et 2 pistes concrètes.": "to get a personalized review of your last 7 days (weight, macros, workouts, glucose) and 2 concrete suggestions.",
+      "Analyse...": "Analyzing...", "Aucune pesée": "No weigh-ins", "Évolution & Tendance": "Progress & trend", "Tout": "All", "🎯 Objectif": "🎯 Goal",
+      "Ajoutez au moins 2 pesées pour voir la courbe.": "Add at least 2 weigh-ins to see the curve.",
+      "Ajoutez au moins 2 pesées dans cette période pour voir la courbe.": "Add at least 2 weigh-ins in this period to see the curve.", "Pesées": "Weigh-ins", "Extrapolation (-0.25 lbs/j)": "Extrapolation (-0.25 lbs/d)",
+      "Trajectoire objectif": "Path to goal", "Historique": "History", "0 entrée": "0 entries", "Aucune pesée enregistrée.": "No weigh-ins recorded.", "Ajouter": "Add", "Note (opt.)": "Note (opt.)", "Activité": "Activity",
+      "Prises": "Doses", "Pression": "Blood pressure", "Glucose": "Glucose", "Rien de saisi": "Nothing entered", "Aucune mesure": "No readings", "Tout est pris": "All taken", "À jour pour l'instant": "Up to date for now",
+      "cette semaine": "this week", "Jeûne": "Fasting", "Jour précédent": "Previous day", "Jour suivant": "Next day", "Cibles macros": "Macro targets", "Glucides": "Carbs", "Protéines": "Protein", "Calories": "Calories",
+      "0 kcal": "0 kcal", "🍽️ Mangé": "🍽️ Eaten", "📋 Menu prévu": "📋 Planned menu", "Heure du repas (auto si vide)": "Time of the meal (automatic if empty)", "Moment du repas": "Meal type", "Moment (opt.)": "Meal type (opt.)",
+      "☀️ Déjeuner": "☀️ Breakfast", "🌤️ Dîner": "🌤️ Lunch", "🌙 Souper": "🌙 Supper", "🍎 Collation": "🍎 Snack", "Déjeuner": "Breakfast", "Dîner": "Lunch", "Souper": "Supper", "Collation": "Snack", "Caméra": "Camera",
+      "Galerie": "Gallery", "Prendre une photo avec la caméra (IA)": "Take a photo with the camera (AI)", "Choisir une photo déjà prise dans la galerie (IA)": "Choose an existing photo from the gallery (AI)",
+      "Aperçu du repas": "Meal preview", "Analyse de la photo en cours...": "Analyzing the photo...", "Compression et analyse de la photo en cours...": "Compressing and analyzing the photo...",
+      "Vérifiez les valeurs puis cliquez sur Ajouter.": "Check the values, then click Add.", "Fermer l'aperçu": "Close the preview", "Aliment ou repas (ex: 3 œufs + avocat)": "Food or meal (e.g., 3 eggs + avocado)",
+      "Glucides g": "Carbs g", "Protéines g": "Protein g", "Ajouter au journal": "Add to the log", "Ajouter au menu prévu": "Add to the planned menu", "⏳ Marquer journée de jeûne": "⏳ Mark as a fasting day",
+      "📋 Menus prévus": "📋 Planned menus", "(3 jours, non comptés)": "(3 days, not counted)", "Planificateur de menus (Matin / Midi / Soir)": "Menu planner (Morning / Noon / Evening)",
+      "Afficher ou masquer le planificateur": "Show or hide the planner", "Ouvrir": "Open", "Fermer": "Close", "Journal du jour": "Daily log", "Rien d'enregistré pour cette journée.": "Nothing recorded for this day.",
+      "↻ Copier vers aujourd'hui": "↻ Copy to today", "↻ Copier dans les menus d'aujourd'hui": "↻ Copy to today's menus", "☀️ Matin (Déjeuner)": "☀️ Morning (Breakfast)", "🌤️ Midi (Dîner)": "🌤️ Noon (Lunch)",
+      "🌙 Soir (Souper)": "🌙 Evening (Supper)", "Ajouter un repas prévu...": "Add a planned meal...", "Marquer mangé": "Mark as eaten", "✓ Mangé": "✓ Eaten", "Supprimer": "Delete", "Mettre en favori": "Add to favourites",
+      "Retirer des favoris": "Remove from favourites", "Favori": "Favourite", "Refaire aujourd'hui": "Repeat today", "Jeûne enregistré": "Fast recorded",
+      "Ne coupe pas le jeûne (ex. : boisson zéro)": "Does not break the fast (e.g., zero-calorie drink)", "Ne coupe pas le jeûne (tous les ajouts de cet aliment)": "Does not break the fast (every time this food is added)",
+      "jeûne maintenu": "fast maintained", "⏳ Journée de jeûne": "⏳ Fasting day", "Journée de jeûne": "Fasting day", "Séances (sem.)": "Sessions (wk.)", "Séries (sem.)": "Sets (wk.)", "Minutes": "Minutes", "Pas": "Steps",
+      "Auj. : 0": "Today: 0", "🏋️ Musculation": "🏋️ Strength", "🚶 Marche": "🚶 Walking", "🏃 Cardio": "🏃 Cardio", "🧘 Mobilité": "🧘 Mobility", "⚡ Autre": "⚡ Other", "Musculation": "Strength training", "Marche": "Walking",
+      "Cardio": "Cardio", "Mobilité": "Mobility", "Autre": "Other", "🔴 Push": "🔴 Push", "🔵 Pull": "🔵 Pull", "🟢 Leg": "🟢 Leg", "🏆 Record : --": "🏆 Record: --", "Poids max": "Max weight", "Volume": "Volume",
+      "Ajoutez une autre séance sur cette machine pour voir la courbe.": "Add another session on this machine to see the curve.", "Reps": "Reps", "rep": "reps", "sér.": "sets", "Séries": "Sets",
+      "Heure de l'exercice": "Time of the exercise", "Durée (opt.)": "Duration (opt.)", "Pas (opt.)": "Steps (opt.)", "Note (opt. ex: facile, augmenter, douleur...)": "Note (opt., e.g., easy, go up, pain...)",
+      "🩹 Douleurs": "🩹 Pain", "Douleurs": "Pain", "+ Noter une douleur": "+ Log a pain", "🩹 Une douleur ?": "🩹 Any pain?", "Où ?": "Where?", "Intensité": "Intensity", "Quand ?": "When?", "En mouvement": "During movement",
+      "Au repos": "At rest", "en mouvement": "during movement", "au repos": "at rest", "Choisir la zone": "Choose the area",
+      "Exercices en cause : l'app cessera de les proposer": "Exercises involved: the app will stop suggesting them",
+      "Douleur à la poitrine : arrêtez et appelez le 911. Après un choc, ou avec un engourdissement ou une perte de force : consultez sans attendre.": "Chest pain: stop and call 911. After an impact, or with numbness or loss of strength: get medical help without delay.",
+      "Cou": "Neck", "Épaule droite": "Right shoulder", "Épaule gauche": "Left shoulder", "Coude droit": "Right elbow", "Coude gauche": "Left elbow", "Poignet ou main, à droite": "Right wrist or hand",
+      "Poignet ou main, à gauche": "Left wrist or hand", "Haut du dos": "Upper back", "Bas du dos": "Lower back", "Hanche droite": "Right hip", "Hanche gauche": "Left hip", "Cuisse droite": "Right thigh",
+      "Cuisse gauche": "Left thigh", "Genou droit": "Right knee", "Genou gauche": "Left knee", "Mollet droit": "Right calf", "Mollet gauche": "Left calf", "Cheville ou pied, à droite": "Right ankle or foot",
+      "Cheville ou pied, à gauche": "Left ankle or foot", "Autre endroit": "Another area", "À éviter tant que la douleur dure. Touchez pour la mettre à jour.": "Avoid while the pain lasts. Tap to update it.",
+      "À éviter :": "Avoid:", "Aucune douleur en cours": "No current pain", "Évolution": "Progress",
+      "Elle dure depuis 2 semaines ou plus : parlez-en à votre médecin ou à un physiothérapeute.": "It has lasted 2 weeks or more: talk to your doctor or a physiotherapist.", "Mettre à jour": "Update",
+      "Plus de douleur": "No more pain", "Terminées": "Resolved", "Choisissez d'abord la zone.": "Choose the area first.", "Choisissez une intensité de 1 à 10.": "Choose an intensity from 1 to 10.",
+      "Douleur enregistrée": "Pain saved", "Bonne nouvelle, douleur terminée": "Good news, pain resolved", "Douleur supprimée": "Pain deleted", "Début": "Start", "Zone": "Area", "Plus forte": "Strongest",
+      "Dernière note": "Latest score", "Exercices en cause": "Exercises involved", "+ Réglages de la machine": "+ Machine settings", "Réglages de la machine": "Machine settings", "Modifier les réglages": "Edit the settings",
+      "ex : siège 4, dossier 2, poignées larges": "e.g., seat 4, backrest 2, wide handles", "Repris de votre note : vérifiez, puis enregistrez.": "Taken from your note: check, then save.",
+      "Réglages enregistrés !": "Settings saved!", "Réglages effacés": "Settings cleared", "Filtrer par type": "Filter by type", "Tout afficher": "Show all", "Aucun entraînement enregistré.": "No workouts recorded.",
+      "Nouveau": "New", "Poids corps": "Body weight", "Enregistré": "Saved", "↻ Refaire la séance": "↻ Repeat the workout", "Développé assis": "Seated chest press", "Développé épaules": "Shoulder press",
+      "Écarté au pec deck": "Pec deck fly", "Pompes": "Push-ups", "Tirage vertical": "Lat pulldown", "Tirage horizontal": "Seated row", "Oiseau machine": "Reverse fly machine", "Extension des jambes": "Leg extension",
+      "Flexion des jambes assis": "Seated leg curl", "Abduction des hanches": "Hip abduction", "Adduction des hanches": "Hip adduction", "Bodyweight Squat": "Bodyweight squat", "Pectoraux · Butterfly": "Chest · Butterfly",
+      "Poids du corps": "Body weight", "Rowing assis": "Seated machine row", "Arrière épaules · Pec Deck inv.": "Rear delts · Reverse pec deck", "Écarter les jambes": "Push the legs apart",
+      "Rapprocher les jambes": "Bring the legs together", "Squat poids du corps": "Bodyweight squat", "Entrez le poids ou les répétitions.": "Enter the weight or the reps.", "Entraînement enregistré !": "Workout saved!",
+      "Médicaments": "Medications", "Suppléments": "Supplements", "Méd.": "Meds", "Supp.": "Supp.", "🩺 Constantes": "🩺 Vitals", "Ma liste classique": "My usual list",
+      "Touchez un élément pour le cocher, son heure pour la corriger": "Tap an item to check it off, its time to correct it", "Autres prises": "Other doses", "+ Autre prise": "+ Other dose", "+ Autre dose": "+ Another dose",
+      "Corriger l'heure": "Correct the time", "✓ Pris · ajouter l'heure": "✓ Taken · add the time", "Dose supplémentaire": "Extra dose", "✓ Tout prendre": "✓ Take all", "+ Ajouter à la liste": "+ Add to the list",
+      "Nom (ex: Magnésium, Vitamine D...)": "Name (e.g., Magnesium, Vitamin D...)", "Dose (ex: 400 mg, 1 comprimé)": "Dose (e.g., 400 mg, 1 tablet)",
+      "Apport par dose (opt., ex : whey) — compté dans vos repas quand vous le prenez": "Nutrition per dose (opt., e.g., whey) — counted in your meals when you take it", "Moment habituel": "Usual time", "☀️ Matin": "☀️ Morning",
+      "🌤️ Midi": "🌤️ Noon", "🍽️ Souper": "🍽️ Supper", "🌙 Soir / Coucher": "🌙 Evening / Bedtime", "⚡ Au besoin": "⚡ As needed", "Matin": "Morning", "Midi": "Noon", "Soir": "Evening", "Au besoin": "As needed",
+      "Enregistrer dans la liste": "Save to the list", "Aucun élément classique configuré.": "No usual items set up.", "Aucun élément dans votre liste classique. Cliquez sur": "No items on your usual list. Click",
+      "pour préparer vos prises habituelles.": "to set up your usual doses.", "Nom (ex: Vitamine D, Magnésium...)": "Name (e.g., Vitamin D, Magnesium...)", "Dose (opt.)": "Dose (opt.)",
+      "Note (opt. ex: avec repas)": "Note (opt., e.g., with a meal)", "Prendre maintenant": "Take now", "Ajouter aussi à ma liste classique pour les prochaines fois": "Also add to my usual list for next time",
+      "0 prise": "0 doses", "💊 Mes médicaments classiques": "💊 My usual medications", "🌿 Mes suppléments classiques": "🌿 My usual supplements", "Nom (ex: Traitement quotidien...)": "Name (e.g., Daily treatment...)",
+      "Nom (ex: Magnésium, Vitamine D, Oméga-3...)": "Name (e.g., Magnesium, Vitamin D, Omega-3...)", "Médicament (ex: Prise ponctuelle...)": "Medication (e.g., One-time dose...)",
+      "Supplément (ex: Magnésium, Créatine...)": "Supplement (e.g., Magnesium, Creatine...)", "Retirer de la liste classique": "Remove from the usual list", "Classique": "Usual", "Médicament enregistré !": "Medication saved!",
+      "Supplément enregistré !": "Supplement saved!", "Ajouté à votre liste classique !": "Added to your usual list!", "Tout est déjà pris !": "Everything is already taken!", "💊 Médicament": "💊 Medication",
+      "🌿 Supplément": "🌿 Supplement", "médicament": "medication", "supplément": "supplement", "Glucose moy. 7 j": "Avg. glucose 7 d", "0 mesure": "0 readings", "Pression · 30 derniers jours": "Blood pressure · last 30 days",
+      "Systolique": "Systolic", "Diastolique": "Diastolic",
+      "Lignes pointillées : seuil de 130/80 (Hypertension Canada). Couleurs indicatives : vert = sous le seuil, orange = au-dessus, rouge = très élevé ou trop bas.": "Dotted lines: 130/80 threshold (Hypertension Canada). Colours are a guide: green = below the threshold, orange = above, red = very high or too low.",
+      "Ajoutez au moins 2 mesures de pression pour voir la courbe.": "Add at least 2 blood pressure readings to see the curve.", "🩺 Nouvelle mesure (Pression et/ou Glucose)": "🩺 New reading (blood pressure and/or glucose)",
+      "Auto-horodaté": "Time added automatically", "Heure de la mesure": "Time of the reading", "Heure de la pesée": "Time of the weigh-in",
+      "Nouvelle version prête : toucher pour mettre à jour": "New version ready: tap to update", "Pouls": "Pulse", "Contexte du glucose": "Glucose context", "À jeun": "Fasting", "Avant repas": "Before a meal",
+      "Après repas (2h)": "After a meal (2h)", "Au coucher": "At bedtime", "Note (opt. ex: bras gauche, repos 5 min)": "Note (opt., e.g., left arm, 5 min rest)", "Enregistrer": "Save",
+      "Historique des constantes": "Vitals history", "Aucune constante enregistrée.": "No vitals recorded.", "Sous 130/80": "Below 130/80", "Au-dessus de 130/80": "Above 130/80", "Très élevée": "Very high", "Basse": "Low",
+      "Dans la cible": "On target", "Au-dessus de la cible": "Above target", "Élevée": "High", "Normale": "Normal", "Zone de prédiabète": "Prediabetes range", "Basse (< 4,0)": "Low (< 4.0)",
+      "Entrez au moins une mesure.": "Enter at least one reading.", "Cétones au souffle": "Breath ketones", "🌬️ Cétones": "🌬️ Ketones", "Cétones au souffle (ppm)": "Breath ketones (ppm)",
+      "Cétones au souffle (mmol/L)": "Breath ketones (mmol/L)", "Un chiffre au souffle, même bas, n'écarte pas une acidocétose.": "A breath reading, even a low one, does not rule out ketoacidosis.",
+      "Avec la dapagliflozine ou un médicament semblable (SGLT2), elle peut survenir même si la glycémie est presque normale, surtout quand on mange peu.": "With dapagliflozin or a similar medication (SGLT2), it can happen even when glucose is almost normal, especially when eating little.",
+      "Nausées, vomissements, mal de ventre, grande fatigue, confusion ou respiration difficile : allez à l'urgence ou appelez le 911, quel que soit le chiffre, et nommez ce médicament.": "Nausea, vomiting, stomach pain, severe fatigue, confusion or trouble breathing: go to the emergency room or call 911, whatever the number, and name this medication.",
+      "Mesure enregistrée !": "Reading saved!", "Profil enregistré": "Profile saved", "Conseiller santé IA": "AI health advisor", "Effacer": "Clear", "Envoyer": "Send",
+      "Ex : Comment trouves-tu ma pression cette semaine ?": "E.g., How does my blood pressure look this week?", "Dicter": "Dictate", "Dicter en français (fr-CA)": "Dictate in English (en-CA)",
+      "Ctrl+Entrée pour envoyer": "Ctrl+Enter to send",
+      "Le conseiller lit vos données de l'app. Il ne remplace pas votre médecin. Urgence : 911. Info-Santé : 811.": "The advisor reads your data in the app. It does not replace your doctor. Emergency: 911. Info-Santé: 811.",
+      "Comment trouves-tu ma pression cette semaine ?": "How does my blood pressure look this week?", "Ma glycémie est-elle bien contrôlée ?": "Is my glucose well controlled?",
+      "Est-ce que je perds du poids au bon rythme ?": "Am I losing weight at the right pace?", "Que pourrais-je manger ce soir selon mes macros ?": "What could I eat tonight based on my macros?",
+      "Mes entraînements de la semaine sont-ils suffisants ?": "Are my workouts this week enough?", "Analyse de vos données…": "Analyzing your data…", "Discussion effacée": "Conversation deleted",
+      "Astuce : remplissez votre profil (icône du bonhomme, en haut) pour des conseils mieux adaptés.": "Tip: fill in your profile (person icon, at the top) for better-suited advice.",
+      "Réponse bloquée par le filtre de sécurité de Gemini. Reformulez la question.": "Answer blocked by Gemini's safety filter. Rephrase the question.", "Réponse vide du serveur IA": "Empty response from the AI server",
+      "Réponse vide": "Empty response", "Écoute en cours (fr-CA)...": "Listening (en-CA)...", "👤 Profil & objectifs": "👤 Profile & goals",
+      "Ces informations servent au conseiller IA. Votre poids actuel est pris automatiquement dans vos pesées.": "This information is used by the AI advisor. Your current weight is taken automatically from your weigh-ins.",
+      "Prénom (opt.)": "First name (opt.)", "Sexe": "Sex", "Non précisé": "Not specified", "Homme": "Male", "Femme": "Female", "Année de naissance": "Year of birth", "ex : 1971": "e.g., 1971", "Taille": "Height",
+      "Unité de taille": "Height unit", "pi/po": "ft/in", "pi": "ft", "po": "in", "Diabète": "Diabetes", "Non": "No", "Prédiabète": "Prediabetes", "Type 2": "Type 2", "Type 1": "Type 1", "Hypertension": "Hypertension",
+      "Oui, traitée": "Yes, treated", "Oui, non traitée": "Yes, not treated", "Je ne sais pas": "I don't know", "Niveau d'activité": "Activity level", "Sédentaire": "Sedentary", "Légèrement actif": "Lightly active",
+      "Modérément actif": "Moderately active", "Actif": "Active", "Très actif": "Very active", "Objectif principal": "Main goal", "Perte de poids": "Weight loss", "Maintien": "Maintenance",
+      "Prise de masse musculaire": "Muscle gain", "Améliorer mes constantes": "Improve my vitals", "Améliorer ses constantes": "Improve vitals", "🎯 Objectifs": "🎯 Goals", "Poids cible (": "Target weight (",
+      "ex : 185": "e.g., 185", "Date cible": "Target date", "Glucides max (g)": "Max carbs (g)", "Protéines min (g)": "Min protein (g)", "ex : 50": "e.g., 50", "ex : 140": "e.g., 140", "ex : 1900": "e.g., 1900",
+      "Laissez le poids cible vide pour retirer l'objectif.": "Leave the target weight empty to remove the goal.",
+      "Autres conditions, allergies, consignes du médecin (opt.)": "Other conditions, allergies, doctor's instructions (opt.)",
+      "ex : cholestérol, apnée du sommeil, allergie aux noix, cible de pression donnée par le médecin...": "e.g., cholesterol, sleep apnea, nut allergy, blood pressure target set by the doctor...", "Annuler": "Cancel",
+      "Profil et objectifs enregistrés !": "Profile and goals saved!", "Non diabétique": "No diabetes", "Diabète de type 1": "Type 1 diabetes", "Diabète de type 2": "Type 2 diabetes",
+      "Hypertension traitée": "Treated hypertension", "Hypertension non traitée": "Untreated hypertension", "Hypertension : ne sait pas": "Hypertension: does not know", "Pas d'hypertension connue": "No known hypertension",
+      "⚖️ Poids actuel :": "⚖️ Current weight:", "⚖️ Aucune pesée : ajoutez-en une dans l'onglet Poids pour que le conseiller connaisse votre poids.": "⚖️ No weigh-ins: add one in the Weight tab so the advisor knows your weight.",
+      "Paramètres & Synchronisation": "Settings & sync", "Synchronisation Google Sheets": "Google Sheets sync", "Collez l'URL de votre déploiement Google Apps Script (": "Paste the URL of your Google Apps Script deployment (",
+      "Clé API Gemini (optionnelle)": "Gemini API key (optional)", "Pour la Saisie Intelligente, la Discussion et l'analyse photo sur": "For Smart Entry, Chat and photo analysis on",
+      "GitHub Pages / cellulaire": "GitHub Pages / mobile", ", collez une clé depuis Google AI Studio (stockée uniquement sur cet appareil).": ", paste a key from Google AI Studio (stored only on this device).",
+      "AIzaSy... (laisser vide dans l'aperçu)": "AIzaSy... (leave empty in the preview)", "Enregistrer & Tester": "Save & test", "Synchronisation en cours...": "Syncing...", "Synchronisation réussie !": "Sync successful!",
+      "Impossible de contacter l'URL /exec.": "Could not reach the /exec URL.", "Veuillez d'abord entrer une URL /exec.": "Please enter an /exec URL first.", "Paramètres enregistrés (mode local).": "Settings saved (local mode).",
+      "Test de connexion au Sheet en cours...": "Testing the connection to the Sheet...", "Paramètres enregistrés et Sheet synchronisé !": "Settings saved and Sheet synced!",
+      "Clé sauvegardée, mais impossible de joindre l'URL du Sheet (/exec).": "Key saved, but the Sheet URL (/exec) could not be reached.",
+      "Ajoutez votre URL Google Apps Script pour activer la synchronisation.": "Add your Google Apps Script URL to turn on sync.", "Données synchronisées !": "Data synced!",
+      "Erreur de synchro Google Sheets": "Google Sheets sync error", "Fichier CSV téléchargé !": "CSV file downloaded!", "Saisie Intelligente (IA)": "Smart Entry (AI)", "Saisie intelligente (IA)": "Smart entry (AI)",
+      "Poids, repas, machines, pression, glucose, médicaments : écrivez ou dictez, l'IA trie tout.": "Weight, meals, machines, blood pressure, glucose, medications: write or dictate, and AI sorts it all.",
+      "Ex: 205 lbs, 3 œufs, développé assis 120 lbs 10 reps, pression 122/78, glucose 5.6...": "E.g., 205 lbs, 3 eggs, chest press 120 lbs 10 reps, blood pressure 122/78, glucose 5.6...", "Analyser": "Analyze",
+      "📅 Enregistrer à la date :": "📅 Save to this date:", "Éléments détectés (décochez pour ignorer) :": "Items detected (uncheck to ignore):", "Tout enregistrer": "Save all", "📋 Prévu": "📋 Planned", "⚡ Gym": "⚡ Gym",
+      "💊 Méd.": "💊 Meds", "🌿 Supp.": "🌿 Supp.", "🩺 Const.": "🩺 Vitals",
+      "Aucun élément reconnu dans cette phrase. Essayez de préciser (ex: « Développé assis 120 lbs 10 reps » ou « Pression 122/78 »).": "Nothing recognized in this sentence. Try to be more specific (e.g., “Chest press 120 lbs 10 reps” or “Blood pressure 122/78”).",
+      "Ajoutez votre clé API Gemini dans Paramètres (⚙️)": "Add your Gemini API key in Settings (⚙️)", "Délai dépassé (serveur lent)": "Timed out (slow server)", "Erreur inconnue": "Unknown error",
+      "Modifier l'entrée": "Edit the entry", "Modifier la pesée": "Edit the weigh-in", "Modifier le repas": "Edit the meal", "Modifier l'entraînement": "Edit the workout", "Modifier la liste classique": "Edit the usual list",
+      "Modifier la prise": "Edit the dose", "Modifier la constante": "Edit the reading", "Date": "Date", "Unité": "Unit", "Note": "Note", "Heure": "Time", "Aliment / Repas": "Food / Meal", "Statut": "Status",
+      "Moment": "Time of day", "Aucun": "None", "Aucune": "None", "Glucides (g)": "Carbs (g)", "Protéines (g)": "Protein (g)", "Type": "Type", "Machine / Exercice": "Machine / Exercise", "Durée (min)": "Duration (min)",
+      "Catégorie": "Category", "Nom": "Name", "Dose": "Dose", "Pouls (bpm)": "Pulse (bpm)", "Glucose (mmol/L)": "Glucose (mmol/L)", "Contexte": "Context",
+      "Apport par dose (compté dans les repas)": "Nutrition per dose (counted in meals)", "Pesée enregistrée !": "Weigh-in saved!", "Repas enregistré !": "Meal saved!", "Ajouté aux menus prévus !": "Added to the planned menus!",
+      "Journée de jeûne enregistrée !": "Fasting day saved!", "Ajouté au planificateur !": "Added to the planner!", "Erreur d'estimation IA": "AI estimate error", "Ajouté aux favoris ⭐": "Added to favourites ⭐",
+      "Retiré des favoris": "Removed from favourites", "Modifié !": "Updated!", "Élément supprimé": "Item deleted",
+      "Réponse non JSON du script (vérifiez le déploiement « Tout le monde »)": "Non-JSON response from the script (check that the deployment is set to “Anyone”)", "Erreur inconnue du script": "Unknown script error",
+      "🔄 Pour monter moins": "🔄 For a smaller rise", "Repas proches, déjà mesurés": "Similar meals, already measured", "Échanges proposés : touchez pour choisir": "Suggested swaps: tap to choose",
+      "✨ Proposer des échanges": "✨ Suggest swaps", "⏳ Recherche en cours...": "⏳ Searching...", "montée inconnue": "rise unknown", "Aucun échange utile trouvé pour ce repas.": "No useful swap found for this meal.",
+      "Échanges non reçus. Réessayez dans un instant.": "Swaps not received. Try again in a moment.", "Échange mis dans le formulaire.": "Swap added to the form.",
+      "D'après votre repas de départ et vos repas moins riches en glucides.": "Based on your original meal and your lower-carb meals.", "📈 Prévision de la glycémie": "📈 Glucose forecast", "peu de données": "limited data",
+      "(peu de données)": "(limited data)", "mmol/L environ": "mmol/L approx.", "montée prévue": "expected rise", "montée prévue, repas complet": "expected rise, whole meal",
+      "Pas encore assez de données pour prévoir.": "Not enough data yet for a forecast.", "Il faut un des deux, mesuré par le capteur :": "One of these is needed, measured by the sensor:",
+      "Touchez « Calculer les nutriments » pour voir la prévision.": "Tap “Calculate nutrients” to see the forecast.", "Entrez les glucides pour voir la prévision.": "Enter the carbs to see the forecast.",
+      "Glycémie sous 4,0 : pas de prévision. Traitez d'abord l'hypoglycémie.": "Glucose below 4.0: no forecast. Treat the low blood sugar first.",
+      "Sans activité dans les 2 h. Estimation seulement : ne vous en servez pas pour décider d'un traitement ou d'une dose.": "With no activity within 2 h. Estimate only: do not use it to decide on a treatment or a dose.",
+      "Format d’image non supporté": "Image format not supported", "Impossible de lire la photo": "Could not read the photo", "Impossible de contacter Gemini": "Could not reach Gemini",
+      "Format JSON invalide retourné par Gemini": "Invalid JSON format returned by Gemini", "Clé API Gemini manquante": "Gemini API key missing", "Délai dépassé": "Timed out", "Rythme requis :": "Required pace:",
+      "contexte non précisé": "context not specified", "Langue de l'interface": "Interface language", "pas": "steps", "min": "min", "🗓️ Glycémie et poids, 12 semaines": "🗓️ Glucose and weight, 12 weeks",
+      "Poids moyen": "Average weight", "Pas assez de mesures cette semaine-là.": "Not enough readings that week.",
+      "Il faut 2 semaines avec au moins 3 journées complètes de capteur.": "2 weeks with at least 3 full sensor days are needed.",
+      "Il faut 2 semaines avec au moins 2 jours de pesée.": "2 weeks with at least 2 weigh-in days are needed.", "Il y a 12 semaines": "12 weeks ago",
+      "Chaque point est la moyenne de 7 jours. Touchez une semaine pour voir ses valeurs.": "Each point is a 7-day average. Tap a week to see its values.", "🚦 Mon seuil avant de manger": "🚦 My threshold before eating",
+      "Seuil en mmol/L": "Threshold in mmol/L",
+      "Attendre que la glycémie redescende sous votre seuil avant le prochain repas, si vous n'avez pas faim plus tôt.": "Wait for your glucose to come back below your threshold before the next meal, if you are not hungry sooner.",
+      "En savoir plus": "Learn more", "Activer": "Turn on", "Désactiver": "Turn off",
+      "Sous 4,0 ou avec des symptômes, mangez ou traitez tout de suite. Insuline ou médicament à risque d'hypoglycémie : parlez-en d'abord à votre médecin ou pharmacien.": "Below 4.0 or with symptoms, eat or treat right away. Insulin or medication with a risk of low blood sugar: talk to your doctor or pharmacist first.",
+      "Ne changez pas vos médicaments pour atteindre le seuil.": "Do not change your medication to reach the threshold.",
+      "Le matin, la glycémie est souvent plus haute : ne sautez pas de repas seulement pour atteindre le seuil.": "In the morning, glucose is often higher: do not skip a meal just to reach the threshold.",
+      "Sous 4,0 : mangez ou traitez l'hypoglycémie maintenant, seuil ou pas.": "Below 4.0: eat or treat the low blood sugar now, threshold or not.",
+      "Sous votre seuil : vous pouvez manger si vous avez faim.": "Below your threshold: you can eat if you are hungry.",
+      "Au-dessus de votre seuil : attendez ou marchez un peu, puis revérifiez. Avec des symptômes, mangez.": "Above your threshold: wait or walk a little, then check again. If you have symptoms, eat.",
+      "Glycémie très élevée : suivez les consignes de votre équipe de soins.": "Very high glucose: follow your care team's instructions.",
+      "Aucune lecture depuis 30 minutes : pas de conseil pour le moment.": "No reading in the last 30 minutes: no advice for now.", "Repas commencés": "Meals started", "Sous le seuil": "Below the threshold", "Au-dessus": "Above",
+      "Sommet": "Peak", "Moyennes en mmol/L. Le contenu des repas compte aussi dans cet écart.": "Averages in mmol/L. What is in the meals also counts in this gap.",
+      "Une lecture sous 4,0 depuis 7 jours : ne baissez pas votre seuil et parlez-en à votre équipe de soins.": "A reading below 4.0 in the last 7 days: do not lower your threshold, and talk to your care team.",
+      "Une bonne semaine à ce seuil.": "A good week at this threshold.", "Choisissez un seuil entre 5,0 et 12,0.": "Choose a threshold between 5.0 and 12.0.", "Seuil enregistré.": "Threshold saved.",
+      "Seuil désactivé.": "Threshold turned off.", "⚖️ Mon poids": "⚖️ My weight", "Activités et détails de la journée": "Activities and details of the day", "Fibres, gras et nets": "Fibre, fat and net carbs",
+      "Mes cibles": "My targets", "Plus d'options": "More options", "Maintenant": "Now", "Sans heure": "No time", "Sans date": "No date", "ne coupe pas le jeûne": "does not break the fast", "Changer": "Change",
+      "+ Ajouter une note": "+ Add a note", "🩺 Nouvelle mesure": "🩺 New reading", "Haut (systolique)": "High (systolic)", "Bas (diastolique)": "Low (diastolic)", "Votre question": "Your question",
+      "Plus de questions": "More questions", "Paramètres": "Settings", "Sections affichées": "Sections shown",
+      "Une section masquée garde ses données. Vous pouvez la remettre en tout temps.": "A hidden section keeps its data. You can bring it back at any time.", "Langue et apparence": "Language and appearance",
+      "Français ou espagnol, clair ou sombre": "French, English or Spanish, light or dark", "Rapport pour le médecin": "Report for the doctor", "Imprimer ou partager": "Print or share", "Sauvegarde et export": "Backup and export",
+      "Sauvegarder, restaurer, CSV": "Back up, restore, CSV", "LibreView, Samsung Health, téléphone": "LibreView, Samsung Health, phone", "Connexions": "Connections", "Google Sheets et Gemini": "Google Sheets and Gemini",
+      "🚶 Marcher après manger": "🚶 Walking after eating", "Meilleur repère": "Best guide", "40 min et plus": "40 min or more", "Dans les 30 min": "Within 30 min", "De 30 à 59 min après": "30 to 59 min after",
+      "De 1 h à 2 h après": "1 h to 2 h after", "Combien de temps marcher ?": "How long to walk?", "Montée moyenne après le repas, en mmol/L": "Average rise after the meal, in mmol/L", "Quand partir ?": "When to leave?",
+      "Repas suivis d'au moins 10 minutes de marche": "Meals followed by at least 10 minutes of walking",
+      "Pas encore de conclusion : il faut 5 repas comparables dans au moins deux durées.": "No conclusion yet: 5 comparable meals in at least two durations are needed.",
+      "Pas encore de conclusion : il faut 5 repas comparables dans au moins deux délais.": "No conclusion yet: 5 comparable meals in at least two time slots are needed.", "Jusqu'ici": "So far",
+      "Piste à vérifier": "A lead to check", "pas d'effet net de la marche sur vos montées.": "no clear effect of walking on your rises.",
+      "le moment de la marche change peu la montée.": "the timing of the walk changes the rise very little.",
+      "90 derniers jours, repas de 20 g de glucides et plus, marche ou cardio dans les 2 h, sans musculation. « Repas semblables » : vos repas sans marche, aux glucides proches. L'intensité, le contenu du repas et l'heure jouent aussi : ce n'est pas une preuve.": "Last 90 days, meals with 20 g of carbs or more, walking or cardio within 2 h, no strength training. “Similar meals”: your meals without a walk, with similar carbs. Intensity, what is in the meal and the time also play a part: this is not proof.",
+      "💪 Force et palier": "💪 Strength and plateau", "Est-ce un vrai palier ?": "Is this a real plateau?", "Force en hausse": "Strength is up", "Force maintenue": "Strength maintained", "Force en baisse": "Strength is down",
+      "Vous maigrissez et votre force monte : très bon signe.": "You are losing weight and getting stronger: a very good sign.",
+      "Vous maigrissez et votre force tient : bon signe pour vos muscles.": "You are losing weight and your strength is holding: a good sign for your muscles.",
+      "Votre force baisse en même temps que votre poids. À surveiller : assez de protéines, de repos, et un rythme de perte modéré.": "Your strength is dropping along with your weight. Keep an eye on it: enough protein, enough rest, and a moderate pace of loss.",
+      "Votre force monte.": "Your strength is going up.", "Votre force est stable.": "Your strength is stable.",
+      "Votre force baisse. Quelques mauvaises séances ou une pause suffisent : regardez les deux prochaines semaines.": "Your strength is down. A few bad workouts or a break can be enough: watch the next two weeks.",
+      "Pas encore assez de pesées": "Not enough weigh-ins yet", "Il faut au moins deux pesées cette semaine et deux il y a deux semaines.": "You need at least two weigh-ins this week and two from two weeks ago.",
+      "Pas de palier": "No plateau", "Votre poids moyen baisse encore.": "Your average weight is still going down.",
+      "Votre poids moyen monte depuis deux semaines. Quelques jours salés ou un début de gym peuvent suffire : l'eau pèse.": "Your average weight has been rising for two weeks. A few salty days or starting at the gym can be enough: water has weight.",
+      "Pas un vrai palier": "Not a real plateau", "La balance ne bouge pas, mais votre tour de taille diminue.": "The scale isn't moving, but your waist is getting smaller.", "Trop tôt pour le dire": "Too early to tell",
+      "Deux semaines sans changement, cela peut être seulement de l'eau. Attendez une semaine de plus avant de conclure.": "Two weeks without change may be only water. Wait one more week before drawing a conclusion.",
+      "Probablement un vrai palier": "Probably a real plateau", "Votre poids moyen ne bouge plus depuis au moins trois semaines.": "Your average weight hasn't moved for at least three weeks.",
+      "Vous mangez plus qu'avant, d'après vos repas notés.": "You are eating more than before, based on your logged meals.", "Vous marchez moins qu'avant.": "You are walking less than before.",
+      "Trop peu de jours de repas complets pour juger les calories.": "Too few days with complete meals to judge calories.",
+      "Mesurez votre tour de taille : c'est le meilleur moyen de trancher.": "Measure your waist: it's the best way to settle it.",
+      "Ni les calories ni les pas n'expliquent ce palier. Un corps plus léger dépense aussi un peu moins : comparez avec « Ma vraie dépense ».": "Neither calories nor steps explain this plateau. A lighter body also burns a little less: compare with “My true energy use”.",
+      "Ma force": "My strength",
+      "Il faut trois exercices avec poids, faits ces 14 derniers jours et aussi il y a trois semaines ou plus.": "You need three weighted exercises done in the last 14 days and also three weeks ago or more.",
+      "Exercices maintenus ou en hausse": "Exercises maintained or improving", "Poids, même période": "Weight, same period", "Voir les exercices": "See the exercises",
+      "Vos meilleures séries des 14 derniers jours, comparées à celles d'il y a trois semaines ou plus.": "Your best sets from the last 14 days, compared with those from three weeks ago or more.",
+      "Un bon signe, pas une mesure du muscle.": "A good sign, not a measurement of muscle.", "Poids moyen, sur 2 semaines": "Average weight, over 2 weeks", "Semaines sans changement": "Weeks without change",
+      "Calories par jour": "Calories per day", "Mon poids stagne-t-il ?": "Is my weight stuck?", "Pistes": "Clues", "🔥 Voir ma vraie dépense": "🔥 See my true energy use",
+      "Calories et pas : 14 derniers jours, comparés aux 14 d'avant. Des pistes, pas des preuves.": "Calories and steps: last 14 days, compared with the 14 before. Clues, not proof.", "📅 Bilan de la semaine": "📅 Week in review",
+      "Victoire": "Win", "À surveiller": "To watch", "Ce qui a le mieux marché": "What worked best", "Peu de résultat pour le temps": "Little result for the time", "Expérience à essayer": "Experiment to try",
+      "Temps entre 3,9 et 7,8": "Time between 3.9 and 7.8", "Montée après les repas": "Rise after meals", "Protéines par jour": "Protein per day", "Record au gym": "Gym record",
+      "Un bon niveau, maintenu.": "A good level, maintained.", "Un bon rythme, maintenu.": "A good pace, maintained.", "Pas d'écart net avec la semaine d'avant.": "No clear difference from the week before.",
+      "Regardez ces moments sur la courbe et parlez-en à votre équipe de soins si cela se répète.": "Look at these moments on the curve and talk to your care team if it happens again.",
+      "Perte rapide : plus de 1 % en une semaine. Gardez assez de protéines et parlez-en à votre médecin si cela continue.": "Fast loss: more than 1% in one week. Keep eating enough protein and talk to your doctor if it continues.",
+      "Au-dessus de 130/80. À montrer à votre médecin si cela dure.": "Above 130/80. Show this to your doctor if it lasts.", "Plus forte montée": "Biggest rise", "Rien à signaler.": "Nothing to report.",
+      "Marcher après manger": "Walking after eating", "Repas bien toléré": "Well-tolerated meal", "Pas encore assez de données pour le dire.": "Not enough data yet to say.",
+      "Presque pas d'effet de plus sur la glycémie. Elles restent bonnes pour le cœur et la dépense.": "Almost no extra effect on glucose. They are still good for your heart and energy use.",
+      "Exercice sans progrès depuis 3 semaines": "Exercise with no progress for 3 weeks",
+      "Essayez une autre charge, une autre plage de répétitions ou un exercice voisin.": "Try another weight, another rep range or a similar exercise.", "Rien de net cette semaine.": "Nothing clear this week.",
+      "Défi en cours": "Challenge in progress", "Pas d'expérience pour l'instant : comprenez d'abord vos passages sous 3,9.": "No experiment for now: first understand your time below 3.9.",
+      "Soirs avec un aliment après 20 h": "Evenings with food after 20h00", "Rien à changer : gardez vos habitudes une semaine de plus.": "Nothing to change: keep your habits for one more week.",
+      "Voir le défi": "See the challenge", "Essayer une semaine": "Try it for a week", "Aucune donnée pour cette semaine.": "No data for this week.", "Rédaction…": "Writing…", "✨ Résumer en phrases": "✨ Summarize in sentences",
+      "Les chiffres": "The numbers", "🏋️ Détail du gym et objectifs": "🏋️ Gym details and goals", "📅 Bilan de toute la santé": "📅 Full health review",
+      "Une ligne manque s'il y a trop peu de données. Une semaine ne prouve pas une cause.": "A line is missing if there is too little data. One week does not prove a cause.",
+      "Réponse vide. Réessayez.": "Empty response. Try again.", "Texte refusé : il contenait un chiffre absent de votre bilan. Réessayez.": "Text rejected: it contained a number that is not in your review. Try again.",
+      "Gemini ne répond pas. Réessayez plus tard.": "Gemini is not responding. Try again later.", "🕐 Ma journée type": "🕐 My typical day", "Période de la journée type": "Typical day period",
+      "entre 3,9 et 7,8": "between 3.9 and 7.8", "variabilité": "variability", "Entre 3,9 et 7,8": "Between 3.9 and 7.8", "Entre 3,9 et 10,0": "Between 3.9 and 10.0", "Variabilité (CV)": "Variability (CV)",
+      "3,9 à 7,8": "3.9 to 7.8", "stable (36 % ou moins)": "steady (36% or less)", "au-dessus de 36 %": "above 36%", "Médiane": "Median", "La moitié des jours": "Half of the days", "9 jours sur 10": "9 days out of 10",
+      "Moment le plus haut": "Highest time", "Moment le plus variable": "Most variable time", "Touchez la courbe pour lire une heure.": "Tap the curve to read a time.",
+      "Il faut au moins 5 jours de lectures du capteur dans cette période.": "At least 5 days of sensor readings are needed in this period.",
+      "Peu de données : 10 jours et plus donnent une image plus fiable.": "Limited data: 10 days or more give a more reliable picture.",
+      "Lignes vertes : 3,9, 7,8 et 10,0 mmol/L. Ne changez pas un traitement à partir de cet écran.": "Green lines: 3.9, 7.8 and 10.0 mmol/L. Do not change a treatment based on this screen.", "Journée type": "Typical day",
+      "Tous les jours de la période superposés sur 24 heures. Lignes vertes : 3,9, 7,8 et 10,0 mmol/L.": "All the days in the period overlaid on 24 hours. Green lines: 3.9, 7.8 and 10.0 mmol/L.",
+      "Variabilité (CV) : écart type divisé par la moyenne ; 36 % ou moins est le repère du consensus international. La bande 3,9 à 7,8 est comprise dans 3,9 à 10,0.": "Variability (CV): standard deviation divided by the average; 36% or less is the international consensus reference. The 3.9 to 7.8 band is included in 3.9 to 10.0.",
+      "Aucun défi en cours": "No challenge in progress", "Aucun repas mesuré cette semaine": "No meals measured this week", "en 7 jours": "in 7 days", "1 résultat": "1 result"
+    };
+    const I18N_EN_RULES = [
+      [/^😴 (\d+ h \d\d) de sommeil, levé à (\d\dh\d\d)$/, (m) => `😴 ${m[1]} of sleep, up at ${m[2]}`],
+      [/^de (\d\dh\d\d) à (\d\dh\d\d)$/, (m) => `from ${m[1]} to ${m[2]}`],
+      [/^\((\d+) nuits\)$/, (m) => `(${m[1]} nights)`],
+      [/^Moins de (\d+ h \d\d)$/, (m) => `Under ${m[1]}`],
+      [/^(\d+ h \d\d) et plus$/, (m) => `${m[1]} or more`],
+      [/^([\d.]+) de plus après une nuit courte\.$/, (m) => `${m[1]} higher after a short night.`],
+      [/^([\d.]+) de moins après une nuit courte\.$/, (m) => `${m[1]} lower after a short night.`],
+      [/^Encore (\d+) nuits avec le capteur avant de comparer\.$/, (m) => `${m[1]} more nights with the sensor needed to compare.`],
+      [/^90 derniers jours, en (mmol\/L|mg\/dL)\. C'est une association, pas une preuve\.$/, (m) => `Last 90 days, in ${m[1]}. This is an association, not proof.`],
+      [/^gras ([\d.,]+ %)$/, (m) => `fat ${m[1]}`],
+      [/^moyenne 7 jours : ([\d.,]+ %)$/, (m) => `7-day average: ${m[1]}`],
+      [/^4 semaines avant : ([\d.,]+ %)$/, (m) => `4 weeks earlier: ${m[1]}`],
+      [/^(\d+) pesées reçues de votre balance$/, (m) => `${m[1]} weigh-ins received from your scale`],
+      [/^😴 Accès non autorisé : (.+)$/, (m) => `😴 Access not allowed: ${m[1]}`],
+      [/^😴 Reçu sur 30 jours : (\d+) nuits, (\d+) pesées, (\d+) mesures de gras$/, (m) => `😴 Received over 30 days: ${m[1]} nights, ${m[2]} weigh-ins, ${m[3]} body fat readings`],
+      [/^(Rougeur|Sécheresse|Bouton)((?:, (?:Rougeur|Sécheresse|Bouton))+)$/, (m) => m[0].split(', ').map(tr).join(', ')],
+      [/^jour (\d+)$/, (m) => `day ${m[1]}`],
+      [/^pas : (.+)$/, (m) => `steps: ${tr(m[1])}`],
+      [/^⚠️ Google Sheets n'a pas été lu depuis le (.+)$/, (m) => `⚠️ Google Sheets has not been read since ${m[1]}`],
+      [/^⚠️ Capteur : aucune lecture depuis le (.+)$/, (m) => `⚠️ Sensor: no readings since ${m[1]}`],
+      [/^⚠️ Capteur : (.+)$/, (m) => `⚠️ Sensor: ${tr(m[1])}`],
+      [/^⚠️ Aucun pas reçu depuis le (.+) : ouvrez Mon Suivi sur votre téléphone$/, (m) => `⚠️ No steps received since ${m[1]}: open Mon Suivi on your phone`],
+      [/^⚠️ Aucune copie de la feuille depuis le (.+)$/, (m) => `⚠️ No backup of the sheet since ${m[1]}`],
+      [/^(\d+) repas, comparés à vos repas semblables sans marche\.$/, (m) => `${m[1]} ${pl(m[1], 'meal', 'meals')}, compared with your similar meals without a walk.`],
+      [/^(\d+) g de glucides, note (\d+)\/10$/, (m) => `${m[1]} g of carbs, score ${m[2]}/10`],
+      [/^Pour l'instant : (\d+) sur (\d+)$/, (m) => `So far: ${m[1]} of ${m[2]}`],
+      [/^Marches de plus de (\d+) min après les repas$/, (m) => `Walks of more than ${m[1]} min after meals`],
+      [/^dans (\d+) jours$/, (m) => `in ${m[1]} days`],
+      [/^(\d+) questions?$/, (m) => `${m[1]} ${pl(m[1], 'question', 'questions')}`],
+      [/^(\d+) dates? passées?$/, (m) => `${m[1]} past ${pl(m[1], 'date', 'dates')}`],
+      [/^Impossible de proposer des questions \((.+)\)\.$/, (m) => `Could not suggest questions (${tr(m[1])}).`],
+      [/^(Jusqu'ici|Piste à vérifier) : (pas d'effet net .+|le moment de la marche .+)$/, (m) => `${tr(m[1])}: ${tr(m[2])}`],
+      [/^(Jusqu'ici|Piste à vérifier) : la montée est la plus basse quand vous partez à ce moment : (.+)\.$/, (m) => `${tr(m[1])}: the rise is lowest when you leave at this time: ${tr(m[2][0].toUpperCase() + m[2].slice(1)).toLowerCase()}.`],
+      [/^(Jusqu'ici|Piste à vérifier) : plus la marche est longue, plus la montée baisse\. Meilleur résultat : (.+)\.$/, (m) => `${tr(m[1])}: the longer the walk, the lower the rise. Best result: ${tr(m[2])}.`],
+      [/^(Jusqu'ici|Piste à vérifier) : (.+) semblent suffire\. Marcher plus longtemps n'a presque rien ajouté\.$/, (m) => `${tr(m[1])}: ${tr(m[2])} seems to be enough. Walking longer added almost nothing.`],
+      [/^(\d+) à (\d+) min$/, (m) => `${m[1]} to ${m[2]} min`],
+      [/^(\d+) repas avec marche$/, (m) => `${m[1]} ${pl(m[1], 'meal', 'meals')} with a walk`],
+      [/^(\d+) min de marche$/, (m) => `${m[1]} min walk`],
+      [/^([+−]?[\d.]+) comparé à vos repas semblables$/, (m) => `${m[1]} compared with your similar meals`],
+      [/^✓ repas (\d+)g P$/, (m) => `✓ meal ${m[1]}g P`],
+      [/^Repère : moins de 0\.50, soit moins de ([\d.]+) (po|cm) pour vous\. Ce n'est pas un diagnostic\.$/, (m) => `Guide: less than 0.50, meaning less than ${m[1]} ${m[2] === 'po' ? 'in' : 'cm'} for you. This is not a diagnosis.`],
+      [/^vers (\d\dh\d\d)$/, (m) => `around ${m[1]}`],
+      [/^la moitié des jours entre ([\d.]+) et ([\d.]+)$/, (m) => `half of the days between ${m[1]} and ${m[2]}`],
+      [/^(\d+) jours? avec lectures sur (\d+)\.$/, (m) => `${m[1]} ${pl(m[1], 'day', 'days')} with readings out of ${m[2]}.`],
+      [/^(\d+) résultats$/, (m) => `${m[1]} results`],
+      [/^(\d+) sur (\d+)$/, (m) => `${m[1]} of ${m[2]}`],
+      [/^Semaine du (.+) au (.+)$/, (m) => `Week of ${m[1]} to ${m[2]}`],
+      [/^(\d+) jours? de musculation$/, (m) => `${m[1]} strength training ${pl(m[1], 'day', 'days')}`],
+      [/^(\d+) jours de cardio soutenu$/, (m) => `${m[1]} vigorous cardio days`],
+      [/^([\d\s\u00a0\u202f,.]+) pas par jour en moyenne$/, (m) => `${m[1]} steps per day on average`],
+      [/^(\d+) exercices? en progrès$/, (m) => `${m[1]} ${pl(m[1], 'exercise', 'exercises')} progressing`],
+      [/^En progrès sur (\d+) exercices?\. Continuez comme ça\.$/, (m) => `Progressing on ${m[1]} ${pl(m[1], 'exercise', 'exercises')}. Keep it up.`],
+      [/^🏆 (?:(\d+) records|Un record) : (.+)\.$/, (m) => `🏆 ${m[1] ? `${m[1]} records` : 'One record'}: ${m[2].split(', ').map(trCore).join(', ')}.`],
+      [/^En baisse : (.+)\. Une seule semaine ne veut rien dire : suivez la charge proposée\.$/, (m) => `Down: ${m[1].split(', ').map(trCore).join(', ')}. A single week means nothing: follow the suggested weight.`],
+      [/^(\d) jours de musculation : gardez au moins un jour de repos complet\.$/, (m) => `${m[1]} strength training days: keep at least one full rest day.`],
+      [/^Charges proposées atteintes : (\d+) sur (\d+)$/, (m) => `Suggested weights reached: ${m[1]} of ${m[2]}`],
+      [/^Dernière fois, (.+)$/, (m) => `Last time, ${m[1]}`],
+      [/^avant : ([\d.]+)$/, (m) => `before: ${m[1]}`],
+      [/^([+−]?[\d.]+) en (\d+) semaines?$/, (m) => `${m[1]} in ${m[2]} ${pl(m[2], 'week', 'weeks')}`],
+      [/^Du (.+) au (.+)$/, (m) => `From ${tr(m[1])} to ${tr(m[2])}`],
+      [/^Seuil : ([\d.]+)$/, (m) => `Threshold: ${m[1]}`],
+      [/^Baisser à ([\d.]+)$/, (m) => `Lower to ${m[1]}`],
+      [/^Votre moyenne avant les repas, sur 3 jours : ([\d.]+)$/, (m) => `Your average before meals, over 3 days: ${m[1]}`],
+      [/^(\d+) % des repas commencés sous le seuil, sur 7 jours$/, (m) => `${m[1]}% of meals started below the threshold, over 7 days`],
+      [/^7 derniers jours : matin (\d+), soir (\d+)$/, (m) => `Last 7 days: morning ${m[1]}, evening ${m[2]}`],
+      [/^nouveau, jour (\d+)$/, (m) => `new, day ${m[1]}`],
+      [/^Impossible de lire cette routine \((.+)\)\.$/, (m) => `Could not read this routine (${tr(m[1])}).`],
+      [/^💓 Séances des 30 derniers jours : (\d+) avec rythme cardiaque, (\d+) avec distance, sur (\d+)$/, (m) => `💓 Sessions in the last 30 days: ${m[1]} with heart rate, ${m[2]} with distance, out of ${m[3]}`],
+      [/^Repérage automatique : (\d+) minutes ou plus à (\d+) battements par minute\.$/, (m) => `Automatic detection: ${m[1]} minutes or more at ${m[2]} beats per minute.`],
+      [/^Noter la série (\d+)$/, (m) => `Log set ${m[1]}`],
+      [/^Noter (\d+) séries$/, (m) => `Log ${m[1]} sets`],
+      [/^(✓ )?([Ss])érie (\d+)$/, (m) => `${m[1] || ''}${m[2] === 'S' ? 'Set' : 'set'} ${m[3]}`],
+      [/^Placez-vous : (\d+)$/, (m) => `Get in position: ${m[1]}`],
+      [/^■ Arrêter : ([\d:]+)$/, (m) => `■ Stop: ${m[1]}`],
+      [/^✓ (\d+) séries?$/, (m) => `✓ ${m[1]} ${pl(m[1], 'set', 'sets')}`],
+      [/^(\d+) résultats?$/, (m) => `${m[1]} ${pl(m[1], 'result', 'results')}`],
+      [/^Vérifiez (.+) : valeur attendue en (.+)$/, (m) => `Check ${tr(m[1])}: value expected in ${m[2]}`],
+      [/^✓ Résultats lus : (\d+)\. Comparez-les à la feuille avant d'enregistrer\.$/, (m) => `✓ Results read: ${m[1]}. Compare them with the sheet before saving.`],
+      [/^✓ Résultats lus : (\d+)\. Date introuvable : entrez-la, puis comparez les valeurs à la feuille\.$/, (m) => `✓ Results read: ${m[1]}. Date not found: enter it, then compare the values with the sheet.`],
+      [/^Impossible de lire cette feuille \((.+)\)\.$/, (m) => `Could not read this sheet (${tr(m[1])}).`],
+      [/^(\d+) jours complets sur (\d+)$/, (m) => `${m[1]} complete days out of ${m[2]}`],
+      [/^Prochaine proposition le (.+)\.$/, (m) => `Next suggestion on ${m[1]}.`],
+      [/^Vers votre objectif, à environ (.+) par semaine(?:\. Atteint vers le (.+))?\.$/, (m) => `Toward your goal, at about ${m[1]} per week${m[2] ? `. Reached around ${m[2]}` : ''}.`],
+      [/^au lieu de (.+)$/, (m) => `instead of ${m[1]}`],
+      [/^Garder ([\d\s\u00a0\u202f,.]+)$/, (m) => `Keep ${m[1]}`],
+      [/^À reposer : (.+)$/, (m) => `To rest: ${m[1].split(', ').map(x => tr(x)).join(', ')}`],
+      [/^il y a (\d+) min$/, (m) => `${m[1]} min ago`],
+      [/^il y a (\d+) jours?$/, (m) => `${m[1]} ${pl(m[1], 'day', 'days')} ago`],
+      [/^repos conseillé : (\d+) h$/, (m) => `advised rest: ${m[1]} h`],
+      [/^encore environ (\d+) h$/, (m) => `about ${m[1]} h more`],
+      [/^Non comptés, car leur muscle n'est pas indiqué : (.+)$/, (m) => `Not counted, because their muscle is not specified: ${m[1]}`],
+      [/^Pas fait depuis (\d+) jours : reprenez plus léger\.$/, (m) => `Not done for ${m[1]} days: start again lighter.`],
+      [/^Deux séances de suite sous (\d+) reps : allégez pour mieux repartir\.$/, (m) => `Two sessions in a row under ${m[1]} reps: go lighter for a fresh start.`],
+      [/^Vous avez fait (\d+) reps ou plus à chaque série : montez le poids\.$/, (m) => `You did ${m[1]} reps or more in every set: add weight.`],
+      [/^Vous avez fait (\d+) reps ou plus à chaque série : réduisez l'aide\.$/, (m) => `You did ${m[1]} reps or more in every set: reduce the assistance.`],
+      [/^Même poids\. À (\d+) reps à chaque série, vous passerez à ([\d.]+ \w+)\.$/, (m) => `Same weight. At ${m[1]} reps in every set, you will move up to ${m[2]}.`],
+      [/^(\d+) g de glucides au lieu de (\d+)$/, (m) => `${m[1]} g of carbs instead of ${m[2]}`],
+      [/^(\d+) exercices?$/, (m) => `${m[1]} ${pl(m[1], 'exercise', 'exercises')}`],
+      [/^Terminé \((\d+) ajoutés?\)$/, (m) => `Done (${m[1]} added)`],
+      [/^\+ Créer « (.+) »$/, (m) => `+ Create “${m[1]}”`],
+      [/^entre ([\d.]+) et ([\d.]+)$/, (m) => `between ${m[1]} and ${m[2]}`],
+      [/^le même repas : (\d+) sur (\d+)$/, (m) => `the same meal: ${m[1]} of ${m[2]}`],
+      [/^des repas de (\d+) à (\d+) g de glucides : (\d+) sur (\d+)$/, (m) => `meals with ${m[1]} to ${m[2]} g of carbs: ${m[3]} of ${m[4]}`],
+      [/^(\d+) repas suivis? d'une activité, non comptés?\.$/, (m) => `${m[1]} ${pl(m[1], 'meal', 'meals')} followed by an activity, not counted.`],
+      [/^D'après les (\d+) fois où vous avez pris ce repas\.$/, (m) => `Based on the ${m[1]} times you had this meal.`],
+      [/^D'après (\d+) de vos repas aux glucides semblables\.$/, (m) => `Based on ${m[1]} of your meals with similar carbs.`],
+      [/^D'après (\d+) de vos repas du matin aux glucides semblables\.$/, (m) => `Based on ${m[1]} of your morning meals with similar carbs.`],
+      [/^D'après (\d+) de vos repas aux glucides semblables, après 10h30\.$/, (m) => `Based on ${m[1]} of your meals with similar carbs, after 10h30.`],
+      [/^Pour l'ensemble, avec les (\d+) g de glucides déjà notés depuis moins de 90 min\.$/, (m) => `For the whole meal, including the ${m[1]} g of carbs already logged in the last 90 min.`],
+      [/^Maintenant ([\d.]+) : sommet vers ([\d.]+)(?:, environ (\d+) min après)?$/, (m) => `Now ${m[1]}: peak around ${m[2]}${m[3] ? `, about ${m[3]} min later` : ''}`],
+      [/^Sommet environ (\d+) min après\.$/, (m) => `Peak about ${m[1]} min later.`],
+      [/^Pour votre quantité habituelle, (\d+) g de glucides\.$/, (m) => `For your usual amount, ${m[1]} g of carbs.`],
+      [/^Essayée sur (\d+) repas déjà mesurés : erreur moyenne de ([\d.]+)\.$/, (m) => `Tried on ${m[1]} meals already measured: average error of ${m[2]}.`],
+      [/^: montée plus basse de ([\d.]+) (mmol\/L|mg\/dL)$/, (m) => `: rise lower by ${m[1]} ${m[2]}`],
+      [/^Ma liste \((\d+)\)$/, (m) => `My list (${m[1]})`],
+      [/^testé (\d+) fois$/, (m) => `tested ${m[1]} times`],
+      [/^(\d+) valables?$/, (m) => `${m[1]} valid`],
+      [/^dernier : (.+)$/, (m) => `latest: ${tr(m[1])}`],
+      [/^retour (\d+) min$/, (m) => `back in ${m[1]} min`],
+      [/^(\d+) tests cette semaine\.$/, (m) => `${m[1]} tests this week.`],
+      [/^premier test (\S+), dernier (\S+)$/, (m) => `first test ${m[1]}, latest ${m[2]}`],
+      [/^Réveil depuis moins d'une heure : attendez (\d+h\d+)\.$/, (m) => `Awake for less than an hour: wait until ${m[1]}.`],
+      [/^Vous avez mangé à (\d+h\d+) : gardez le test pour un autre matin\.$/, (m) => `You ate at ${m[1]}: save the test for another morning.`],
+      [/^À jeun depuis (\d+h\d+)$/, (m) => `Fasting for ${m[1]}`],
+      [/^Activité dans la dernière heure : attendez (\d+h\d+)\.$/, (m) => `Activity in the last hour: wait until ${m[1]}.`],
+      [/^Glycémie à ([\d.]+) : gardez le test pour un autre matin\.$/, (m) => `Glucose at ${m[1]}: save the test for another morning.`],
+      [/^Courbe stable : ([\d.]+), écart de ([\d.]+) en 1 h$/, (m) => `Steady curve: ${m[1]}, change of ${m[2]} in 1 h`],
+      [/^La courbe bouge encore : écart de ([\d.]+) en 1 h$/, (m) => `The curve is still moving: change of ${m[1]} in 1 h`],
+      [/^Attendez au moins jusqu'à (\d+h\d+)\.$/, (m) => `Wait until at least ${m[1]}.`],
+      [/^autre aliment à (\d+h\d+)$/, (m) => `other food at ${m[1]}`],
+      [/^activité à (\d+h\d+)$/, (m) => `activity at ${m[1]}`],
+      [/^départ ([\d.]+)$/, (m) => `start ${m[1]}`],
+      [/^(\d+h\d+) sur 3h00$/, (m) => `${m[1]} of 3h00`],
+      [/^Fin à (\d+h\d+)$/, (m) => `Ends at ${m[1]}`],
+      [/^(\d+) tests valables$/, (m) => `${m[1]} valid tests`],
+      [/^sur ([\d\s.,\u202f\u00a0]+)( g)?$/, (m) => `of ${m[1]}${m[2] || ''}`],
+      [/^(\d+) à faire$/, (m) => `${m[1]} to do`],
+      [/^Nutriments calculés \((\d+) (g|ml)\)$/, (m) => `Nutrients calculated (${m[1]} ${m[2]})`],
+      [/^(\d+) min après$/, (m) => `${m[1]} min after`],
+      [/^(\d+) min avant$/, (m) => `${m[1]} min before`],
+      [/^7 jours jusqu'au (.+)$/, (m) => `7 days up to ${m[1]}`],
+      [/^Afficher les (\d+) aliments$/, (m) => `Show all ${m[1]} foods`],
+      [/^\(avant : (\d+)\)$/, (m) => `(before: ${m[1]})`],
+      [/^avant : (.+)$/, (m) => `before: ${m[1]}`],
+      [/^🚶 Marches et exercices reçus aujourd'hui : (\d+)$/, (m) => `🚶 Walks and exercises received today: ${m[1]}`],
+      [/^(\d+) % de votre moyenne sur 30 jours$/, (m) => `${m[1]}% of your 30-day average`],
+      [/^👟 Aucun pas reçu aujourd'hui \(lu à (.+)\)$/, (m) => `👟 No steps received today (read at ${m[1]})`],
+      [/^👟 Aujourd'hui : (\d+) pas de (Samsung Health|Health Connect) \(lu à (.+)\)$/, (m) => `👟 Today: ${m[1]} steps from ${m[2]} (read at ${m[3]})`],
+      [/^Afficher les anciennes questions \((\d+)\)$/, (m) => `Show older questions (${m[1]})`],
+      [/^(\d+) pesées?$/, (m) => `${m[1]} ${pl(m[1], 'weigh-in', 'weigh-ins')}`],
+      [/^(\S+) \/jour$/, (m) => `${m[1]} /day`],
+      [/^entre (.+) et (.+)$/, (m) => `between ${m[1]} and ${m[2]}`],
+      [/^À ce rythme, la cible arriverait (\d+) jours (après|avant) votre date\.$/, (m) => `At this pace, you would reach the target ${m[1]} days ${m[2] === 'avant' ? 'before' : 'after'} your date.`],
+      [/^À -0\.25 lbs\/j, au (.+)$/, (m) => `At -0.25 lbs/d, by ${m[1]}`],
+      [/^🚶 (\d+) min dans les 2 h$/, (m) => `🚶 ${m[1]} min within 2 h`],
+      [/^(Aujourd'hui|Hier) : ([\d\s.,\u202f\u00a0-]+)$/, (m) => `${m[1] === 'Hier' ? 'Yesterday' : 'Today'}: ${m[2]}`],
+      [/^Cette semaine \((.+) au (.+)\) : (.+)$/, (m) => `This week (${m[1]} to ${m[2]}): ${tr(m[3])}`],
+      [/^([\d.]+) · (Aujourd'hui|Hier) (\d{2}h\d{2})$/, (m) => `${m[1]} · ${m[2] === 'Hier' ? 'Yesterday' : 'Today'} ${m[3]}`],
+      [/^pic ([\d.]+) après (\d+) min$/, (m) => `peak ${m[1]} after ${m[2]} min`],
+      [/^retour après (\d+) min$/, (m) => `back after ${m[1]} min`],
+      [/^Moyenne · (\d+) nuits?$/, (m) => `Average · ${m[1]} ${pl(m[1], 'night', 'nights')}`],
+      [/^(\d+) lectures, du (\S+) au (\S+)\.$/, (m) => `${m[1]} readings, from ${m[2]} to ${m[3]}.`],
+      [/^(\d+) jours de pas et (\d+) activités à ajouter\.$/, (m) => `${m[1]} days of steps and ${m[2]} activities to add.`],
+      [/^🔗 Lien LibreLinkUp : actif, reçu le (.+)$/, (m) => `🔗 LibreLinkUp link: active, received ${m[1]}`],
+      [/^⚠️ Lien LibreLinkUp : (.+)$/, (m) => `⚠️ LibreLinkUp link: ${tr(m[1])}`],
+      [/^Absent de la base : (.+)\.$/, (m) => `Missing from the database: ${m[1]}.`],
+      [/^Capteur · (.+)$/, (m) => `Sensor · ${m[1].replace("Aujourd'hui", 'Today').replace('Hier', 'Yesterday')}`],
+      [/^(\d+)g fibres$/, (m) => `${m[1]}g fibre`],
+      [/^(\d+)g gras$/, (m) => `${m[1]}g fat`],
+      [/^(\d+) aliments? sans fibres ou gras notés$/, (m) => `${m[1]} ${pl(m[1], 'food', 'foods')} without fibre or fat logged`],
+      [/^(\d+) g G nets(.*)$/, (m) => `${m[1]} g net C${m[2]}`],
+      [/^🍽️ (\S+) avant :$/, (m) => `🍽️ ${m[1]} before:`],
+      [/^([\d.]+) po$/, (m) => `${m[1]} in`],
+      [/^(\d+) entrées manquantes à rajouter, plus les réglages absents\.$/, (m) => `${m[1]} missing entries to add back, plus missing settings.`],
+      [/^([+-]?\d+) % vs (.+)$/, (m) => `${m[1]}% vs ${tr(m[2])}`],
+      [/^(\d+) entrées?$/, (m) => `${m[1]} ${pl(m[1], 'entry', 'entries')}`],
+      [/^(\d+) mesures? \(mmol\/L\)$/, (m) => `${m[1]} ${pl(m[1], 'reading', 'readings')} (mmol/L)`],
+      [/^(\d+) mesures? depuis (.+)$/, (m) => `${m[1]} ${pl(m[1], 'reading', 'readings')} since ${tr(m[2])}`],
+      [/^(\d+) mesures?$/, (m) => `${m[1]} ${pl(m[1], 'reading', 'readings')}`],
+      [/^(\d+) prises? enregistrées? !$/, (m) => `${m[1]} ${pl(m[1], 'dose', 'doses')} saved!`],
+      [/^(\d+) prises?$/, (m) => `${m[1]} ${pl(m[1], 'dose', 'doses')}`],
+      [/^(\d+) prévus?$/, (m) => `${m[1]} planned`],
+      [/^(\d+) repas$/, (m) => `${m[1]} ${pl(m[1], 'meal', 'meals')}`],
+      [/^(\d) sur (\d) cette semaine( ✓)?$/, (m) => `${m[1]} of ${m[2]} this week${m[3] || ''}`],
+      [/^(\d) cette semaine ✓$/, (m) => `${m[1]} this week ✓`],
+      [/^Semaine dernière : (\d) sur (\d)$/, (m) => `Last week: ${m[1]} of ${m[2]}`],
+      [/^(\d+) séances?$/, (m) => `${m[1]} ${pl(m[1], 'session', 'sessions')}`],
+      [/^(\d+) séries?$/, (m) => `${m[1]} ${pl(m[1], 'set', 'sets')}`],
+      [/^(\d+) sér\.$/, (m) => `${m[1]} ${pl(m[1], 'set', 'sets')}`],
+      [/^(\d+) jours?$/, (m) => `${m[1]} ${pl(m[1], 'day', 'days')}`],
+      [/^(\d+) ans$/, (m) => `${m[1]} years old`],
+      [/^≈ (\d+) ans$/, (m) => `≈ ${m[1]} years old`],
+      [/^(\d+) à prendre maintenant$/, (m) => `${m[1]} to take now`],
+      [/^(\d+) éléments? enregistrés?(.*) !$/, (m) => `${m[1]} ${pl(m[1], 'item', 'items')} saved${m[2] ? ' ' + trParen(m[2].trim()) : ''}!`],
+      [/^(\d+) envois? en attente synchronisés? !$/, (m) => `${m[1]} pending ${pl(m[1], 'upload', 'uploads')} synced!`],
+      [/^⚠️ (\d+) envois? refusés? par Google Sheets : (.*)$/, (m) => `⚠️ ${m[1]} ${pl(m[1], 'upload', 'uploads')} rejected by Google Sheets: ${m[2]}`],
+      [/^Synchro reportée : (\d+) envoi\(s\) en attente$/, (m) => `Sync postponed: ${m[1]} pending ${pl(m[1], 'upload', 'uploads')}`],
+      [/^En attente \((\d+)\)$/, (m) => `Pending (${m[1]})`],
+      [/^(.+) % accompli$/, (m) => `${m[1]}% complete`],
+      [/^Séance de (\d+) exercices recopiée à aujourd'hui ✓$/, (m) => `Workout with ${m[1]} exercises copied to today ✓`],
+      [/^Séance · (.+) · (\d+) exercices$/, (m) => `Workout · ${trDots(m[1])} · ${m[2]} exercises`],
+      [/^(.+) ajouté aux menus prévus d'aujourd'hui ✓$/, (m) => `${tr(m[1])} added to today's planned menus ✓`],
+      [/^(.+) ajouté à aujourd'hui ✓$/, (m) => `${tr(m[1])} added to today ✓`],
+      [/^(.+) pris aujourd'hui à (.+) ✓$/, (m) => `${m[1]} taken today at ${m[2]} ✓`],
+      [/^(.+) marqué comme mangé !$/, (m) => `${m[1]} marked as eaten!`],
+      [/^(.+) marqué pris !$/, (m) => `${m[1]} marked as taken!`],
+      [/^(.+) ajouté !$/, (m) => `${m[1]} added!`],
+      [/^(.+) enregistré !$/, (m) => `${tr(m[1])} saved!`],
+      [/^🏆 Nouveau record sur (.+) !$/, (m) => `🏆 New record on ${tr(m[1])}!`],
+      [/^🏆 Record volume : (.+)$/, (m) => `🏆 Volume record: ${m[1]}`],
+      [/^🏆 Record : (.+)$/, (m) => `🏆 Record: ${m[1]}`],
+      [/^🎉 Objectif atteint ! \((.+)\)$/, (m) => `🎉 Goal reached! (${m[1]})`],
+      [/^Reste ([+-].+)$/, (m) => `${m[1]} to go`],
+      [/^Départ : (.+)$/, (m) => `Start: ${m[1]}`],
+      [/^Date cible : (.+)$/, (m) => `Target date: ${m[1]}`],
+      [/^pour le (.+)$/, (m) => `by ${m[1]}`],
+      [/^depuis (.+)$/, (m) => `since ${tr(m[1])}`],
+      [/^dans (\d+)j \((.+)\)$/, (m) => `in ${m[1]} d (${m[2]})`],
+      [/^Au (\d.+)$/, (m) => `By ${m[1]}`],
+      [/^Auj\. : (\d+)$/, (m) => `Today: ${m[1]}`],
+      [/^auj\. (\d+)$/, (m) => `today ${m[1]}`],
+      [/^moy\. 7 j (.+)$/, (m) => `7-day avg. ${m[1]}`],
+      [/^(.+) sur 7 j$/, (m) => `${m[1]} over 7 d`],
+      [/^Classique · (.+)$/, (m) => `Usual · ${tr(m[1])}`],
+      [/^Est: (.+)$/, (m) => `Est.: ${m[1]}`],
+      [/^Obj: (.+)$/, (m) => `Goal: ${m[1]}`],
+      [/^Objectif : (.+) \((.+)\)$/, (m) => `Goal: ${m[1]} (${tr(m[2])})`],
+      [/^Extrapolation \(-0\.25 lbs\/j\) : (.+) \((.+)\)$/, (m) => `Extrapolation (-0.25 lbs/d): ${m[1]} (${tr(m[2])})`],
+      [/^Extrapolation calculée à (.+?) à partir du dernier relevé \((.+?) · (.+)\)\.$/, (m) => `Extrapolation at ${trRate(m[1])} from the latest reading (${tr(m[2])} · ${m[3]}).`],
+      [/^noté à (\d\dh\d\d)$/, (m) => `logged at ${m[1]}`],
+      [/^Poids \((.+)\)$/, (m) => `Weight (${m[1]})`],
+      [/^(.+)\/jour \((.+)\/sem\.\) sur$/, (m) => `${m[1]}/day (${m[2]}/wk.) over`],
+      [/^⏱️ La date cible \((.+)\) est dépassée — modifiez la date pour recalculer le rythme par jour\.$/, (m) => `⏱️ The target date (${m[1]}) has passed: change the date to recalculate the daily pace.`],
+      [/^⏳ À jeun depuis (\d+)h (\d+)m$/, (m) => `⏳ Fasting for ${m[1]}h ${m[2]}m`],
+      [/^(\d+) aliments?$/, (m) => `${m[1]} ${pl(m[1], 'food', 'foods')}`],
+      [/^✓ Détecté : (.+)$/, (m) => `✓ Detected: ${m[1]}`],
+      [/^Jour (\d) sur 7$/, (m) => `Day ${m[1]} of 7`],
+      [/^Objectif : ([\d\s\u00a0\u202f,.]+) pas par jour$/, (m) => `Goal: ${m[1]} steps per day`],
+      [/^Objectif : (\d+) g de glucides au plus$/, (m) => `Goal: ${m[1]} g of carbs at most`],
+      [/^Défi réussi (\d) jours? sur 7 : trop peu pour juger de son effet\.$/, (m) => `Challenge met on ${m[1]} ${pl(m[1], 'day', 'days')} out of 7: too few to judge its effect.`],
+      [/^Plus basse de (.+) (mmol\/L|mg\/dL) que la semaine d'avant\.$/, (m) => `${m[1]} ${m[2]} lower than the week before.`],
+      [/^Plus haute de (.+) (mmol\/L|mg\/dL) que la semaine d'avant\.$/, (m) => `${m[1]} ${m[2]} higher than the week before.`],
+      [/^(.+) : (\d+)\/100$/, (m) => `${tr(m[1])}: ${m[2]}/100`],
+      [/^(.+) : (réussi|manqué|à venir)$/, (m) => `${tr(m[1])}: ${{ 'réussi': 'met', 'manqué': 'missed', 'à venir': 'upcoming' }[m[2]]}`],
+      [/^Voir : (.+)$/, (m) => `See: ${tr(m[1])}`],
+      [/^✓ Pris à (.+)$/, (m) => `✓ Taken at ${m[1]}`],
+      [/^\((.+) kg\) · dernière pesée : (.+?)( · IMC .+)?$/, (m) => `(${m[1]} kg) · latest weigh-in: ${tr(m[2])}${m[3] ? m[3].replace('IMC', 'BMI') : ''}`],
+      [/^\((.+?)\) : (.+)$/, (m) => `(${tr(m[1])}): ${trDots(m[2])}`],
+      [/^Impossible d'analyser cette photo \((.*)\)\.$/, (m) => `Could not analyze this photo (${tr(m[1])}).`],
+      [/^Impossible d'analyser le texte \((.*)\)\. Vérifiez votre connexion ou votre clé API dans Paramètres \(⚙️\)\.$/, (m) => `Could not analyze the text (${tr(m[1])}). Check your connection or your API key in Settings (⚙️).`],
+      [/^Impossible d'obtenir une réponse \((.*)\)\.$/, (m) => `Could not get an answer (${tr(m[1])}).`],
+      [/^Impossible de générer le bilan \((.*)\)\.$/, (m) => `Could not generate the review (${tr(m[1])}).`],
+      [/^Bonjour(.*) ! Posez-moi une question/, (m) => `Hello${m[1]}! Ask me a question about your blood pressure, glucose, weight, meals or workouts. I read the data in the app to answer you.`],
+      [/^(.*)\((\d+) pesées?\)$/, (m) => `${m[1]}(${m[2]} ${pl(m[2], 'weigh-in', 'weigh-ins')})`],
+      [/^🏋️ (\d+) séan\. · (\d+) sér\.$/, (m) => `🏋️ ${m[1]} sess. · ${m[2]} sets`],
+      [/^(.*?)(\d+) ?g G · (\d+) ?g P · (\d+) kcal(\/j)?(\)?)$/, (m) => `${m[1]}${m[2]}g C · ${m[3]}g P · ${m[4]} kcal${m[5] ? '/d' : ''}${m[6]}`],
+      [/^(\d+) g G(\/\d+)?$/, (m) => `${m[1]} g C${m[2] || ''}`],
+      [/^(\d+)g G$/, (m) => `${m[1]}g C`],
+      [/^(\d+)G·(\d+)P$/, (m) => `${m[1]}C·${m[2]}P`],
+      [/^\/ (\d+) g max$/, (m) => `/ ${m[1]} g max`],
+      [/^\/ (\d+) g min$/, (m) => `/ ${m[1]} g min`],
+      [/^👟 (.+) pas$/, (m) => `👟 ${m[1]} steps`],
+      [/^([\d\s\u00a0\u202f,.]+) pas$/, (m) => `${m[1]} ${pl(m[1], 'step', 'steps')}`],
+      [/^(🚶|🏃|⚡) (Marche|Cardio|Mobilité|Autre)(.*)$/, (m) => `${m[1]} ${tr(m[2])}${m[3]}`],
+      [/^(⚖️|🍽️|💊|❤️|🩸|🏋️) (Poids|Repas|Prises|Pression|Glucose|Activité)$/, (m) => `${m[1]} ${tr(m[2])}`],
+    ];
+
     function pl(n, sing, plur) {
       return Math.abs(Number(String(n).replace(',', '.'))) === 1 ? sing : plur;
     }
@@ -3777,8 +4635,8 @@
 
     const i18nCache = new Map();
     let i18nDepth = 0;
-    const I18N_DICT = APP_LANG === 'es' ? I18N_ES : {};
-    const I18N_RULES = APP_LANG === 'es' ? I18N_ES_RULES : [];
+    const I18N_DICT = byLang({}, I18N_EN, I18N_ES);
+    const I18N_RULES = byLang([], I18N_EN_RULES, I18N_ES_RULES);
     const I18N_ON = APP_LANG !== 'fr' || GLU_MG;
     function trCore(n) {
       if (isGluText(n)) return gluText(Object.hasOwn(I18N_DICT, n) ? I18N_DICT[n] : n);
@@ -3820,7 +4678,7 @@
       const m = String(s).match(/^\((.*)\)$/);
       return m ? `(${tr(m[1])})` : tr(s);
     }
-    function trRate(s) { return String(s).replace(/\/jour/g, '/día').replace(/kg\/j\)/g, 'kg/d)'); }
+    function trRate(s) { return String(s).replace(/\/jour/g, byLang('', '/day', '/día')).replace(/kg\/j\)/g, 'kg/d)'); }
 
     const I18N_ATTRS = ['placeholder', 'title', 'aria-label'];
     function i18nSkip(el) {
@@ -3837,7 +4695,8 @@
     }
     function i18nText(node) {
       if (i18nSkip(node.parentElement)) return;
-      const t = tr(node.data);
+      let t = tr(node.data);
+      if (APP_LANG !== 'fr') t = t.replace(/^\s+:(?=\s|$)/, ':'); // pas d'espace avant le deux-points
       if (t !== node.data) node.data = t;
     }
     function i18nTree(root) {
@@ -4898,7 +5757,7 @@
     const langSelectEl = document.getElementById('input-lang');
     langSelectEl.value = APP_LANG;
     langSelectEl.addEventListener('change', () => {
-      localStorage.setItem(STORAGE_LANG_KEY, langSelectEl.value === 'es' ? 'es' : 'fr');
+      localStorage.setItem(STORAGE_LANG_KEY, langSelectEl.value);
       location.reload();
     });
     const gluUnitEl = document.getElementById('input-glu-unit');
@@ -11426,7 +12285,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     function renderWalkCompare() {
       const { yes, no } = compareWalks();
       if (!yes.n && !no.n) return '';
-      const row = (label, x) => `<div class="flex justify-between gap-2"><span>${label}</span><span class="text-right"><strong>${x.n ? `+${glu(x.rise)}` : '--'}</strong> <span class="text-slate-400" data-noi18n>${x.n ? `${x.carbs}g G · ` : ''}×${x.n}</span></span></div>`;
+      const row = (label, x) => `<div class="flex justify-between gap-2"><span>${label}</span><span class="text-right"><strong>${x.n ? `+${glu(x.rise)}` : '--'}</strong> <span class="text-slate-400" data-noi18n>${x.n ? `${x.carbs}${CARB_G} · ` : ''}×${x.n}</span></span></div>`;
       const enough = yes.n >= 3 && no.n >= 3;
       return `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-600 dark:text-slate-300 space-y-1">
         <div class="font-bold">🚶 Montée moyenne après un repas</div>
@@ -11491,7 +12350,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
           <div class="flex items-baseline justify-between gap-2"><span class="text-sm ${on ? 'font-bold' : 'font-semibold'} text-slate-800 dark:text-slate-100">${on ? '<span aria-hidden="true">★ </span>' : ''}<span>${g.label}</span></span>
             <strong class="text-slate-900 dark:text-white shrink-0" data-noi18n>${g.n ? `+${glu(g.rise)}` : '--'}</strong></div>
           ${g.n ? `<div class="h-2 rounded-r ${calm ? 'bg-slate-400 dark:bg-slate-500' : 'bg-blue-600 dark:bg-blue-400'}" style="width:${Math.max(1, g.rise / top * 100).toFixed(1)}%"></div>` : ''}
-          <div class="flex flex-wrap gap-x-2 text-xs text-slate-500 dark:text-slate-400"><span>${g.n} repas</span>${g.n ? `<span data-noi18n>${Math.round(g.carbs)}g G</span>` : ''}${g.n && minutes ? `<span>${Math.round(g.min)} min de marche</span>` : ''}${g.nGain ? `<span class="font-semibold text-slate-700 dark:text-slate-200">${gluSigned(g.gain)} comparé à vos repas semblables</span>` : ''}${g.low ? lowTag : ''}</div></li>`;
+          <div class="flex flex-wrap gap-x-2 text-xs text-slate-500 dark:text-slate-400"><span>${g.n} repas</span>${g.n ? `<span data-noi18n>${Math.round(g.carbs)}${CARB_G}</span>` : ''}${g.n && minutes ? `<span>${Math.round(g.min)} min de marche</span>` : ''}${g.nGain ? `<span class="font-semibold text-slate-700 dark:text-slate-200">${gluSigned(g.gain)} comparé à vos repas semblables</span>` : ''}${g.low ? lowTag : ''}</div></li>`;
       const part = (title, sub, verdict, rows) => `<div class="space-y-2"><div><div class="font-bold text-slate-900 dark:text-white">${title}</div><div class="text-xs text-slate-500 dark:text-slate-400">${sub}</div></div>
           <p class="rounded-xl p-2.5 bg-blue-50 dark:bg-blue-950/40 text-slate-800 dark:text-slate-100">${verdict.text}</p>
           <ul class="space-y-3">${rows}</ul></div>`;
@@ -11674,7 +12533,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
         <div class="min-w-0 flex-1 pl-3 border-l border-slate-200 dark:border-slate-700">
         ${meal ? `<div data-tip-meal><div class="truncate font-bold text-slate-800 dark:text-slate-100"><span data-noi18n>🍽️ ${hhmm(meal.t)}</span>${after >= 5 ? ` <span class="font-medium text-slate-500 dark:text-slate-400">${after} min avant</span>` : ''}</div>
           <div class="break-words ${act ? 'truncate' : 'line-clamp-2'}" data-noi18n>${meal.items.map(f => escapeHTML(f.aliment)).join(', ')}</div>
-          <div class="truncate text-slate-500 dark:text-slate-400" data-noi18n>${Math.round(meal.carbs)}g G · ${Math.round(meal.cals)} kcal</div></div>` : (act ? '' : '<div class="text-slate-500 dark:text-slate-400">Aucun repas dans les 3 heures avant.</div>')}
+          <div class="truncate text-slate-500 dark:text-slate-400" data-noi18n>${Math.round(meal.carbs)}${CARB_G} · ${Math.round(meal.cals)} kcal</div></div>` : (act ? '' : '<div class="text-slate-500 dark:text-slate-400">Aucun repas dans les 3 heures avant.</div>')}
         ${act ? `<div class="truncate" data-noi18n>${actText}</div>` : ''}</div>`;
       const x = 24 + (((reading ? reading.t : t) - from) / (to - from)) * (W - 30);
       if (reading && reading.t >= from && reading.t <= to) {
@@ -11868,7 +12727,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       }
       const half = Math.min(5, Math.floor(all.length / 2));
       const list = (title, rows) => `<div><div class="text-xs font-bold text-slate-500 dark:text-slate-400">${title}</div><ul>${rows.map(m =>
-        `<li class="flex items-start justify-between gap-2 py-1"><span class="min-w-0 break-words text-slate-700 dark:text-slate-200" data-noi18n>${escapeHTML(m.name)} <span class="text-xs text-slate-400">+${glu(m.rise)} · ${m.carbs}g G · ×${m.n}</span></span>${noteChip(m.note)}</li>`).join('')}</ul></div>`;
+        `<li class="flex items-start justify-between gap-2 py-1"><span class="min-w-0 break-words text-slate-700 dark:text-slate-200" data-noi18n>${escapeHTML(m.name)} <span class="text-xs text-slate-400">+${glu(m.rise)} · ${m.carbs}${CARB_G} · ×${m.n}</span></span>${noteChip(m.note)}</li>`).join('')}</ul></div>`;
       body.innerHTML = list('Meilleures notes · 30 jours', all.slice(0, half)) + list('Notes les plus basses · 30 jours', all.slice(-half).reverse()) + renderWalkCompare()
         + hint(NOTE_HELP) + hint('×1 = mesuré une seule fois, à confirmer.') + hint('🚶 = repas suivi d\'une marche ou de cardio, classé à part du même repas sans activité.');
     }
@@ -11923,7 +12782,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       body.innerHTML = `<div class="space-y-2">${select(0)}${select(1)}</div>
         <div><div class="text-xs text-slate-500 dark:text-slate-400">Variation depuis le début du repas, en mmol/L</div><div id="meal-pair-chart" class="w-full h-40"></div></div>
         <table class="w-full text-xs"><thead><tr><td></td>${dot(0)}${dot(1)}</tr></thead><tbody>
-          ${row('Note', x => (x.e.note === null ? '--' : `${x.e.note}/10`))}${row('Montée', x => riseText(x.e))}${row('Pic après', x => `${x.e.peakAt} min`)}${row('Glycémie au départ', x => glu(x.e.base))}${row('Glucides', x => `${x.p.carbs} g`)}${row('Marche ou cardio', x => (x.e.walkMin >= 5 ? `${x.e.walkMin} min` : x.e.walked ? '🚶' : '--'))}
+          ${row('Note sur 10', x => (x.e.note === null ? '--' : `${x.e.note}/10`))}${row('Montée', x => riseText(x.e))}${row('Pic après', x => `${x.e.peakAt} min`)}${row('Glycémie au départ', x => glu(x.e.base))}${row('Glucides', x => `${x.p.carbs} g`)}${row('Marche ou cardio', x => (x.e.walkMin >= 5 ? `${x.e.walkMin} min` : x.e.walked ? '🚶' : '--'))}
         </tbody></table>
         ${hint('Un seul essai de chaque repas ne suffit pas pour conclure : le sommeil, le stress et la glycémie de départ comptent aussi.')}`;
       drawPairChart(document.getElementById('meal-pair-chart'), pair.map(x => x.e.pts.map(q => ({ t: Math.max(0, q.t), v: q.v - x.e.base }))));
@@ -12015,7 +12874,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       const row = (x) => {
         const open = x.key === mealFoodOpen;
         return `<li><button type="button" data-food="${escapeHTML(x.key)}" aria-expanded="${open}" class="w-full min-h-[44px] py-1.5 flex items-center justify-between gap-2 text-left">
-            <span class="min-w-0 break-words text-slate-700 dark:text-slate-200" data-noi18n>${escapeHTML(x.name)} <span class="text-xs text-slate-400 whitespace-nowrap">${x.carbs}g G · ×${x.n}</span></span>
+            <span class="min-w-0 break-words text-slate-700 dark:text-slate-200" data-noi18n>${escapeHTML(x.name)} <span class="text-xs text-slate-400 whitespace-nowrap">${x.carbs}${CARB_G} · ×${x.n}</span></span>
             <span class="flex items-center gap-2 shrink-0"><span class="px-2 py-0.5 rounded-md text-sm font-bold whitespace-nowrap ${LEVEL_STYLES[x.rise === null ? 'none' : riseLevel(x.rise)].chip}" data-noi18n>${x.rise === null ? '--' : riseText(x)}</span></span></button>${open ? foodDetail(all, x) : ''}</li>`;
       };
       const list = (title, rows) => (rows.length ? `<div>${title ? `<div class="text-xs font-bold text-slate-500 dark:text-slate-400">${title}</div>` : ''}<ul class="divide-y divide-slate-100 dark:divide-slate-800">${rows.map(row).join('')}</ul></div>` : '');
@@ -12032,13 +12891,13 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     }
     function foodDetail(all, food) {
       const { meals } = food;
-      const row = (label, l) => (l.length ? `<div class="flex justify-between gap-2"><span>${label}</span><span class="text-right" data-noi18n><strong>${riseText({ rise: avgOf(l.map(x => x.e.rise)) })}</strong> <span class="text-slate-400">${Math.round(avgOf(l.map(x => x.p.carbs)))}g G · ×${l.length}</span></span></div>` : '');
+      const row = (label, l) => (l.length ? `<div class="flex justify-between gap-2"><span>${label}</span><span class="text-right" data-noi18n><strong>${riseText({ rise: avgOf(l.map(x => x.e.rise)) })}</strong> <span class="text-slate-400">${Math.round(avgOf(l.map(x => x.p.carbs)))}${CARB_G} · ×${l.length}</span></span></div>` : '');
       const alone = meals.filter(x => x.alone);
       const walk = meals.filter(x => x.e.walkMin >= 10), still = meals.filter(x => !x.e.walked && !x.e.gym);
       const noted = meals.filter(x => x.e.note !== null).sort((a, b) => b.e.note - a.e.note || a.e.rise - b.e.rise);
       const line = (label, x) => `<div class="flex items-start justify-between gap-2 pt-1"><span class="min-w-0 break-words"><span class="text-slate-400">${label}</span> <span data-noi18n>${x.e.walked ? '🚶 ' : ''}${escapeHTML(x.p.name)}</span></span>${noteChip(x.e.note)}</div>`;
       return `<div data-food-detail class="mb-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-600 dark:text-slate-300 space-y-1">
-        ${food.rise === null ? '' : `<div class="flex justify-between gap-2"><span>Part de cet aliment</span><span class="text-right" data-noi18n><strong>${riseText(food)}</strong> <span class="text-slate-400">${food.carbs}g G</span></span></div>`}${row('Repas entiers avec cet aliment', meals)}${alone.length < meals.length ? row('dont pris seul', alone) : ''}${walk.length && still.length ? row('dont avec marche ou cardio', walk) + row('dont sans activité notée', still) : ''}${row('Montée de vos autres repas', all.filter(x => !meals.some(m => m.p === x.p)))}
+        ${food.rise === null ? '' : `<div class="flex justify-between gap-2"><span>Part de cet aliment</span><span class="text-right" data-noi18n><strong>${riseText(food)}</strong> <span class="text-slate-400">${food.carbs}${CARB_G}</span></span></div>`}${row('Repas entiers avec cet aliment', meals)}${alone.length < meals.length ? row('dont pris seul', alone) : ''}${walk.length && still.length ? row('dont avec marche ou cardio', walk) + row('dont sans activité notée', still) : ''}${row('Montée de vos autres repas', all.filter(x => !meals.some(m => m.p === x.p)))}
         ${noted.length > 1 ? line('Meilleure note :', noted[0]) + line('Note la plus basse :', noted.at(-1)) : ''}</div>`;
     }
 
@@ -12719,7 +13578,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       if (Math.abs(a.carbs - b.carbs) > Math.max(5, 0.15 * Math.max(a.carbs, b.carbs))) notes.push('Les glucides diffèrent : une partie de l\'écart peut venir de là.');
       box.innerHTML = `${title}<div class="space-y-2">${select(0)}${select(1)}</div>${verdict}
         <div><div class="text-xs text-slate-500 dark:text-slate-400">Variation moyenne depuis le départ, en mmol/L</div><div id="test-pair-chart" class="w-full h-40"></div></div>
-        <table class="w-full text-xs"><tbody>${row('Tests valables', g => g.n)}${row('Montée', g => riseText(g))}${row('Pic après', g => `${Math.round(avgOf(good(g).map(x => x.e.peakAt)))} min`)}${row('Glucides', g => `${g.carbs} g`)}${row('Marche ou cardio', g => (g.walk ? `${Math.round(avgOf(good(g).map(x => x.walkMin)))} min` : '--'))}${row('Note', g => (g.note === null ? '--' : `${g.note.toFixed(1)}/10`))}</tbody></table>
+        <table class="w-full text-xs"><tbody>${row('Tests valables', g => g.n)}${row('Montée', g => riseText(g))}${row('Pic après', g => `${Math.round(avgOf(good(g).map(x => x.e.peakAt)))} min`)}${row('Glucides', g => `${g.carbs} g`)}${row('Marche ou cardio', g => (g.walk ? `${Math.round(avgOf(good(g).map(x => x.walkMin)))} min` : '--'))}${row('Note sur 10', g => (g.note === null ? '--' : `${g.note.toFixed(1)}/10`))}</tbody></table>
         ${notes.map(hint).join('')}`;
       drawPairChart(document.getElementById('test-pair-chart'), pair.map(meanTestCurve));
       box.querySelectorAll('[data-test-pick]').forEach(sel => sel.addEventListener('change', () => {
@@ -12857,7 +13716,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
         const before = bestSet(gymRows(shiftDateISO(monday, -42), shiftDateISO(monday, -21)).filter(w => w.machine === x.machine));
         return before && Boolean(before.weight) === Boolean(x.now.weight) && x.now.score <= before.score + 0.001;
       });
-      const low = extra.length >= 2 && extraMin >= 30 ? { label: `Marches de plus de ${top} min après les repas`, val: `${extraMin} min de plus`, key: 'long', sub: 'Presque pas d\'effet de plus sur la glycémie. Elles restent bonnes pour le cœur et la dépense.' }
+      const low = extra.length >= 2 && extraMin >= 30 ? { label: `Marches de plus de ${top} min après les repas`, val: `+${extraMin} min`, key: 'long', sub: 'Presque pas d\'effet de plus sur la glycémie. Elles restent bonnes pour le cœur et la dépense.' }
         : flat ? { label: 'Exercice sans progrès depuis 3 semaines', val: `${flat.machine} · ${flat.sets} séries`, key: 'flat', sub: 'Essayez une autre charge, une autre plage de répétitions ou un exercice voisin.' }
         : { text: 'Rien de net cette semaine.' };
       return { monday, n, rows, now, win, watch, best, low, next: healthExperiment(now, rows) };
@@ -12898,7 +13757,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       renderHealthWeek();
       let done;
       try {
-        const res = await fetchGeminiWithBackoff({ contents: [{ role: 'user', parts: [{ text: `Voici le bilan santé d'une semaine, calculé par une application. Réécris-le en 3 à 5 phrases simples et chaleureuses, au vouvoiement, en ${APP_LANG === 'es' ? 'espagnol' : 'français du Québec'}.
+        const res = await fetchGeminiWithBackoff({ contents: [{ role: 'user', parts: [{ text: `Voici le bilan santé d'une semaine, calculé par une application. Réécris-le en 3 à 5 phrases simples et chaleureuses, au vouvoiement, en ${byLang('français du Québec', 'anglais du Canada', 'espagnol')}.
 Règles : utilise seulement les nombres donnés, recopiés tels quels, sans en calculer d'autres ; n'ajoute aucun fait, aucune cause certaine, aucun conseil sur un médicament ou un traitement ; pas de liste ni de titre.
 
 ${facts}` }] }] }, 25000);
@@ -16969,7 +17828,7 @@ ${buildHealthContext()}` }] }],
       e.preventDefault();
       const d = { ...prevDraft, nom: cleanLine(prevDraft.nom, 60) }, others = state.prevention.items.filter(y => y.id !== d.id);
       const known = PREV_IDEAS.find(n => tr(n) === d.nom);
-      if (known) d.nom = known; // nom affiché en espagnol : gardé sous sa forme de départ
+      if (known) d.nom = known; // nom affiché dans une autre langue : gardé sous sa forme de départ
       if (!d.nom) { showToast('Donnez un nom à ce suivi.'); return; }
       if (d.faite > getTodayISO()) { showToast("La date « Faite le » n'est pas encore passée."); return; }
       if (d.faite && d.prochaine && d.prochaine <= d.faite) { showToast('La prochaine date doit suivre la date faite.'); return; }
@@ -17057,7 +17916,7 @@ ${buildHealthContext()}` }] }],
           <p class="text-xs text-slate-500">Un seul aliment pris à jeun, glycémie stable au départ, mesure de 3 heures.</p>
         </div>
         ${tests.length ? `<div class="grid grid-cols-3 gap-2 text-center">${box('Tests faits', tests.length)}${box('Tests valables', good)}${box('Aliments testés', groups.length)}</div>
-        <section>${reportHeading('Résultats par aliment')}${reportTable(['Aliment', 'Tests', 'Montée', 'Pic après', 'Note'], rows)}
+        <section>${reportHeading('Résultats par aliment')}${reportTable(['Aliment', 'Tests', 'Montée', 'Pic après', 'Note sur 10'], rows)}
           <p class="text-xs text-slate-500 mt-1">Montée en mmol/L : moyenne des tests valables, puis la plus basse et la plus haute. Un seul test ne suffit pas pour conclure. Comparez aussi les glucides (G) : une plus grosse portion monte plus.</p></section>
         <section>${reportHeading('Au fil du temps')}
           <div class="flex justify-between text-xs text-slate-500"><span>${reportDate(from)}</span><span>${reportDate(today)}</span></div>${timeline}
