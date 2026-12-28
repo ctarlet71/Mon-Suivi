@@ -1444,14 +1444,19 @@
 
         <!-- Historique Constantes -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800 overflow-hidden">
-          <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Mesures du jour</h3>
-            <span id="constantes-count" class="text-xs font-medium text-slate-400">0 mesure</span>
+          <button type="button" data-pli="mesures-jour" data-pli-ouvert aria-expanded="true" aria-controls="pli-mesures-jour" class="w-full px-4 py-3 flex items-center justify-between gap-3 text-left">
+            <span class="min-w-0">
+              <span class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Mesures du jour</span>
+              <span id="constantes-count" class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">0 mesure</span>
+            </span>
+            <span data-pli-label class="text-xs font-semibold text-blue-600 dark:text-blue-400 shrink-0">Masquer</span>
+          </button>
+          <div id="ketone-day-warn" class="hidden px-4 pb-3"></div>
+          <div id="pli-mesures-jour" class="border-t border-slate-100 dark:border-slate-800">
+            <ul id="constantes-list" class="divide-y divide-slate-100 dark:divide-slate-800">
+              <li class="p-6 text-center text-sm text-slate-400">Aucune constante enregistrée.</li>
+            </ul>
           </div>
-          <div id="ketone-day-warn" class="hidden px-4 pt-3"></div>
-          <ul id="constantes-list" class="divide-y divide-slate-100 dark:divide-slate-800">
-            <li class="p-6 text-center text-sm text-slate-400">Aucune constante enregistrée.</li>
-          </ul>
         </div>
       </div>
 
@@ -1712,7 +1717,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.102</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.103</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -4774,7 +4779,9 @@
       const saved = JSON.parse(localStorage.getItem(STORAGE_PLIS_KEY) || 'null');
       if (saved && typeof saved === 'object' && !Array.isArray(saved)) plis = saved;
     } catch (_) { /* réglage illisible : tout reste fermé */ }
-    const pliOpen = (id) => Boolean(plis.tout || plis[id]);
+    // data-pli-ouvert : ouvert au départ, c'est la fermeture qui est retenue (false)
+    const pliStartsOpen = (id) => document.querySelector(`[data-pli="${id}"]`)?.hasAttribute('data-pli-ouvert') || false;
+    const pliOpen = (id) => Boolean(plis.tout || (plis[id] ?? pliStartsOpen(id)));
     function drawPli(id) {
       const btn = document.querySelector(`[data-pli="${id}"]`), on = pliOpen(id);
       document.getElementById(`pli-${id}`).classList.toggle('hidden', !on);
@@ -4783,7 +4790,7 @@
       if (label) label.textContent = on ? (label.dataset.pliLabel ? 'Fermer' : 'Masquer') : label.dataset.pliLabel || 'Afficher';
     }
     function setPli(id, on) {
-      if (on) plis[id] = true; else delete plis[id];
+      if (on === pliStartsOpen(id)) delete plis[id]; else plis[id] = on;
       drawPli(id);
       if (!id.startsWith('p-')) {
         try { localStorage.setItem(STORAGE_PLIS_KEY, JSON.stringify(Object.fromEntries(Object.entries(plis).filter(([k]) => !k.startsWith('p-'))))); } catch (_) { /* stockage plein */ }
