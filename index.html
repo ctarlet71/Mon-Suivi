@@ -144,6 +144,11 @@
   <!-- CONTENU PRINCIPAL                          -->
   <!-- ========================================== -->
   <main id="app-main" class="max-w-[720px] mx-auto px-4 pt-4 pb-28 md:pb-12">
+    <!-- Appareil plein, ou source de données en retard (voir renderDataState) -->
+    <div id="data-alert" role="status" class="hidden mb-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 flex items-center gap-1">
+      <button id="btn-data-alert" type="button" class="flex-1 min-w-0 px-4 py-2.5 text-left text-xs font-semibold text-amber-900 dark:text-amber-200"></button>
+      <button id="btn-data-alert-hide" type="button" aria-label="Masquer jusqu'à demain" class="px-3.5 py-2.5 text-amber-900 dark:text-amber-200 text-base leading-none">×</button>
+    </div>
     <!-- Une version plus récente est en ligne (voir checkNewVersion) -->
     <button id="btn-new-version" type="button" class="hidden w-full mb-4 px-4 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm">Nouvelle version prête : toucher pour mettre à jour</button>
 
@@ -1581,7 +1586,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.84</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.85</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1649,6 +1654,14 @@
         </div>
         <button id="btn-export-csv" type="button" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors">⬇️ Exporter en CSV</button>
           </div>
+        </div>
+        <div>
+          <button type="button" data-pli="p-etat" aria-expanded="false" aria-controls="pli-p-etat" class="w-full min-h-[58px] py-2 flex items-center gap-3 text-left">
+            <span class="text-xl" aria-hidden="true">📡</span>
+            <span class="flex-1 min-w-0"><span class="block text-sm font-semibold text-slate-800 dark:text-slate-100">État des données</span><span id="data-state-summary" class="block text-xs text-slate-500 dark:text-slate-400"></span></span>
+            <span aria-hidden="true" class="pli-fleche text-slate-400">▾</span>
+          </button>
+          <div id="pli-p-etat" class="hidden pb-4"><div id="data-state" class="divide-y divide-slate-100 dark:divide-slate-800"></div></div>
         </div>
         <div>
           <button type="button" data-pli="p-activite" aria-expanded="false" aria-controls="pli-p-activite" class="w-full min-h-[58px] py-2 flex items-center gap-3 text-left">
@@ -2123,6 +2136,40 @@
     const STORAGE_PROFILE_KEY = 'mon_suivi_profile';
     const STORAGE_CHAT_KEY = 'mon_suivi_chat'; // conversation gardée sur cet appareil seulement
     const CHAT_MAX_STORED = 60;
+    const STORAGE_LAST_SYNC_KEY = 'mon_suivi_derniere_synchro'; // { sheets, phone } : moment des dernières lectures réussies
+    const STORAGE_COPY_KEY = 'mon_suivi_copie'; // copie hebdomadaire de la feuille, dite par Code.gs
+    const STORAGE_HELD_KEY = 'mon_suivi_reglages_retenus';
+    const STORAGE_ALERT_KEY = 'mon_suivi_alerte_masquee';
+
+    // Appareil plein : une écriture refusée ne doit ni passer inaperçue, ni arrêter la suite (l'envoi vers
+    // Google Sheets vient souvent juste après). Toutes les écritures de l'app passent donc par ici.
+    const STORAGE_LIMIT = 5 * 1024 * 1024; // caractères, limite habituelle d'un navigateur et de l'app Android
+    const storageFailed = new Set(); // clés dont la dernière écriture a échoué
+    const cgmIsInSheets = () => Boolean(getSyncUrl()) && Number(localStorage.getItem(STORAGE_SCRIPT_V_KEY)) >= 320;
+    if (window.Storage) {
+      const nativeSet = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (this !== window.localStorage) { nativeSet.call(this, key, value); return; }
+        try {
+          nativeSet.call(this, key, value);
+          if (storageFailed.delete(key)) setTimeout(renderDataState);
+          return;
+        } catch (_) { /* plein : on libère le capteur, relu de Google Sheets à chaque synchro */ }
+        if (key !== STORAGE_CGM_KEY && this.getItem(STORAGE_CGM_KEY) && cgmIsInSheets()) {
+          this.removeItem(STORAGE_CGM_KEY);
+          storageFailed.add(STORAGE_CGM_KEY);
+          try {
+            nativeSet.call(this, key, value);
+            storageFailed.delete(key);
+            setTimeout(renderDataState);
+            return;
+          } catch (_) { /* toujours plein */ }
+        }
+        console.error('Stockage plein :', key);
+        storageFailed.add(key);
+        setTimeout(renderDataState);
+      };
+    }
     // Modèles de la discussion : du plus rapide au plus réfléchi ("medium" = réflexion moyenne)
     const STORAGE_CHAT_MODEL_KEY = 'mon_suivi_chat_model';
     const CHAT_MODEL_TIERS = {
@@ -2180,6 +2227,16 @@
     }
 
     const I18N_ES = {
+      "État des données": "Estado de los datos", "Tout est à jour": "Todo está al día", "⚠️ Une source est en retard": "⚠️ Una fuente está atrasada", "⚠️ Place sur l'appareil": "⚠️ Espacio en el dispositivo", "Masquer jusqu'à demain": "Ocultar hasta mañana",
+      "🩸 Capteur Libre": "🩸 Sensor Libre", "🗂️ Copie de la feuille": "🗂️ Copia de la hoja", "📱 Place sur cet appareil": "📱 Espacio en este dispositivo", "non connecté": "no conectado", "pas encore lu": "todavía no leído", "aucune lecture": "ninguna lectura",
+      "accès non autorisé": "acceso no autorizado", "ne répond pas": "no responde", "aucun pas reçu": "ningún paso recibido", "non installée": "no instalada", "demande le nouveau Code.gs": "requiere el nuevo Code.gs", "aujourd'hui": "hoy", "hier": "ayer",
+      "⚠️ Health Connect : les pas ne sont plus lus sur ce téléphone": "⚠️ Health Connect: los pasos ya no se leen en este teléfono", "⚠️ La copie hebdomadaire de la feuille a échoué": "⚠️ La copia semanal de la hoja falló",
+      "⚠️ Cet appareil n'a plus de place : vos saisies partent vers Google Sheets, mais ne restent pas ici.": "⚠️ Este dispositivo no tiene más espacio: sus registros van a Google Sheets, pero no se quedan aquí.",
+      "⚠️ Cet appareil n'a plus de place : vos dernières saisies seront perdues à la fermeture. Faites une sauvegarde.": "⚠️ Este dispositivo no tiene más espacio: sus últimos registros se perderán al cerrar. Haga una copia de seguridad.",
+      "⚠️ Un réglage est trop gros pour Google Sheets : il reste sur cet appareil.": "⚠️ Un ajuste es demasiado grande para Google Sheets: se queda en este dispositivo.",
+      "⚠️ Un réglage est trop gros pour Google Sheets : il reste sur cet appareil, le temps de mettre Code.gs à jour.": "⚠️ Un ajuste es demasiado grande para Google Sheets: se queda en este dispositivo hasta que actualice Code.gs.",
+      "⚠️ Cet appareil est presque plein. Effacez une vieille discussion pour faire de la place.": "⚠️ Este dispositivo está casi lleno. Borre una conversación antigua para liberar espacio.",
+      "Les lectures du capteur ne sont plus gardées ici : elles sont relues de Google Sheets à chaque ouverture.": "Las lecturas del sensor ya no se guardan aquí: se leen de Google Sheets cada vez que abre la aplicación.",
       "🩺 Mon prochain rendez-vous": "🩺 Mi próxima cita médica", "📆 Calendrier de prévention": "📆 Calendario de prevención", "Heure (opt.)": "Hora (opc.)", "Avec (opt.)": "Con (opc.)", "ex : médecin de famille": "ej.: médico de familia", "Dernière visite": "Última visita",
       "✓ Rendez-vous fait": "✓ Cita realizada", "Mes questions": "Mis preguntas", "Nouvelle question": "Nueva pregunta", "Question": "Pregunta", "Question posée": "Pregunta hecha", "Ajouter la question": "Añadir la pregunta", "Notez une question dès qu'elle vous vient": "Anote una pregunta en cuanto se le ocurra",
       "✨ Proposer des questions": "✨ Proponer preguntas", "📄 Voir le rapport pour le médecin": "📄 Ver el informe para el médico", "Fixez les prochaines dates avec votre équipe de soins.": "Fije las próximas fechas con su equipo de salud.",
@@ -3161,6 +3218,12 @@
     // Règles pour les phrases construites avec des valeurs (ordre : du plus précis au plus général)
     // g(i) = groupe i tel quel ; t(i) = groupe i traduit ; pl(n, sing, plur) = accord
     const I18N_ES_RULES = [
+      [/^pas : (.+)$/, (m) => `pasos: ${tr(m[1])}`],
+      [/^⚠️ Google Sheets n'a pas été lu depuis le (.+)$/, (m) => `⚠️ Google Sheets no se ha leído desde el ${m[1]}`],
+      [/^⚠️ Capteur : aucune lecture depuis le (.+)$/, (m) => `⚠️ Sensor: ninguna lectura desde el ${m[1]}`],
+      [/^⚠️ Capteur : (.+)$/, (m) => `⚠️ Sensor: ${tr(m[1])}`],
+      [/^⚠️ Aucun pas reçu depuis le (.+) : ouvrez Mon Suivi sur votre téléphone$/, (m) => `⚠️ Ningún paso recibido desde el ${m[1]}: abra Mon Suivi en su teléfono`],
+      [/^⚠️ Aucune copie de la feuille depuis le (.+)$/, (m) => `⚠️ Ninguna copia de la hoja desde el ${m[1]}`],
       [/^dans (\d+) jours$/, (m) => `en ${m[1]} días`],
       [/^(\d+) questions?$/, (m) => `${m[1]} ${pl(m[1], 'pregunta', 'preguntas')}`],
       [/^(\d+) dates? passées?$/, (m) => `${m[1]} ${pl(m[1], 'fecha pasada', 'fechas pasadas')}`],
@@ -4046,11 +4109,31 @@
       flushOfflineQueue(true);
     }
 
+    // Une cellule de Google Sheets refuse plus de 50 000 caractères. Code.gs 380 répartit un gros réglage sur
+    // quatre colonnes ; avec un script plus ancien, il est retenu ici et envoyé après la mise à jour.
+    const PARAM_CELL = 49000;
+    const PARAM_COLS = ['valeur', 'valeur2', 'valeur3', 'valeur4'];
+    const scriptVersion = () => Number(localStorage.getItem(STORAGE_SCRIPT_V_KEY)) || 0;
+    let heldParams = {}; // id -> texte JSON
+    try { heldParams = JSON.parse(localStorage.getItem(STORAGE_HELD_KEY) || '{}') || {}; } catch (_) { /* illisible : rien n'est retenu */ }
+    function setHeld(id, text) {
+      if (text === undefined ? !(id in heldParams) : heldParams[id] === text) return;
+      if (text === undefined) delete heldParams[id]; else heldParams[id] = text;
+      localStorage.setItem(STORAGE_HELD_KEY, JSON.stringify(heldParams));
+      renderDataState();
+    }
     function syncParamToSheets(id, valueObj) {
       // Toujours 'update' : le script ajoute la ligne si elle n'existe pas encore.
       // Un 'add' créait des doublons, et la valeur relue au rechargement pouvait être l'ancienne.
-      const row = { id, valeur: JSON.stringify(valueObj) };
+      const text = JSON.stringify(valueObj);
       state.syncedParamIds.add(id);
+      if (getSyncUrl() && text.length > PARAM_CELL * (scriptVersion() >= 380 ? PARAM_COLS.length : 1)) {
+        setHeld(id, text);
+        return;
+      }
+      setHeld(id);
+      const row = { id, valeur: text.slice(0, PARAM_CELL) };
+      for (let i = 1; i * PARAM_CELL < text.length; i++) row[PARAM_COLS[i]] = text.slice(i * PARAM_CELL, (i + 1) * PARAM_CELL);
       pushToSheets({ action: 'update', sheet: 'Parametres', row });
     }
 
@@ -4060,7 +4143,8 @@
         const id = String(p.id || '').trim();
         if (!id) return;
         state.syncedParamIds.add(id);
-        let parsed = p.valeur;
+        if (id in heldParams) return; // la feuille a encore l'ancienne valeur
+        let parsed = p.valeur2 ? PARAM_COLS.map(c => p[c] ?? '').join('') : p.valeur;
         if (typeof parsed === 'string') {
           try { parsed = JSON.parse(parsed); } catch (_) {}
         }
@@ -4326,6 +4410,8 @@
           state.constantes = data.constantes.map(NORMALIZE.constantes);
         }
         localStorage.setItem(STORAGE_SCRIPT_V_KEY, String(Number(data.version) || 0));
+        localStorage.setItem(STORAGE_COPY_KEY, JSON.stringify(data.copie || null));
+        noteReading('sheets');
         state.libre = data.libre && typeof data.libre === 'object' ? data.libre : null;
         if (Array.isArray(data.glucose)) setCgm(Object.fromEntries(data.glucose.map(r => [String(r.id), String(r.lectures || '')])));
         if (Array.isArray(data.pas)) setPas(Object.fromEntries(data.pas.map(r => [String(r.id), r.pas])));
@@ -4334,6 +4420,7 @@
         if (Array.isArray(data.parametres)) {
           applyRemoteParametres(data.parametres);
         }
+        if (scriptVersion() >= 380) Object.entries(heldParams).forEach(([id, text]) => syncParamToSheets(id, JSON.parse(text)));
 
         saveLocalData();
         renderAll();
@@ -12312,6 +12399,107 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       else el.textContent = `⚠️ Lien LibreLinkUp : ${l.message || 'erreur'}`;
     }
 
+    // --- État des données : fraîcheur de chaque source et place sur l'appareil ---
+    let lastReadings = {};
+    try { lastReadings = JSON.parse(localStorage.getItem(STORAGE_LAST_SYNC_KEY) || '{}') || {}; } catch (_) { /* illisible : relu à la prochaine synchro */ }
+    function noteReading(source) {
+      lastReadings[source] = Date.now();
+      localStorage.setItem(STORAGE_LAST_SYNC_KEY, JSON.stringify(lastReadings));
+    }
+    // Moment de la dernière lecture du capteur, en millisecondes ; 0 = aucune
+    function lastSensorTime() {
+      const day = Object.keys(state.cgm).sort().at(-1);
+      const m = day && state.cgm[day].match(/(\d{2})(\d{2})=[\d.]+$/);
+      if (!m) return 0;
+      const [y, mo, d] = day.split('-').map(Number);
+      return new Date(y, mo - 1, d, Number(m[1]), Number(m[2])).getTime();
+    }
+    function storageUse() {
+      let all = 0;
+      const by = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i), n = k.length + (localStorage.getItem(k) || '').length;
+        by[k] = n;
+        all += n;
+      }
+      return { all, by, share: all / STORAGE_LIMIT };
+    }
+    const HOUR_MS = 3600000;
+    // [{ id, name, text, late }] ; late = phrase courte de l'alerte, seulement si quelque chose est à faire
+    function dataSources() {
+      const now = Date.now();
+      const when = (ms) => new Date(ms).toLocaleString(APP_LOCALE, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      const dayText = (iso) => (iso === getTodayISO() ? "aujourd'hui" : iso === shiftDateISO(getTodayISO(), -1) ? 'hier' : reportDate(iso));
+      const list = [];
+      const url = getSyncUrl(), read = lastReadings.sheets || 0;
+      const sheetsLate = Boolean(url) && read > 0 && now - read > 24 * HOUR_MS;
+      list.push({ id: 'sheets', name: '📗 Google Sheets', text: !url ? 'non connecté' : read ? when(read) : 'pas encore lu',
+        late: sheetsLate ? `Google Sheets n'a pas été lu depuis le ${when(read)}` : '' });
+
+      // Comparé à la dernière synchro, pas à maintenant : à l'ouverture, l'app n'a pas encore reçu les lectures récentes.
+      // Sans lecture depuis 3 jours, le capteur est probablement retiré : aucune alerte.
+      const sensor = lastSensorTime(), libre = state.libre, gap = read - sensor;
+      list.push({ id: 'capteur', name: '🩸 Capteur Libre', text: sensor ? when(sensor) : 'aucune lecture',
+        late: !url || sheetsLate || !libre || !sensor || gap > 72 * HOUR_MS ? '' : libre.etat !== 'ok' ? `Capteur : ${libre.message || 'erreur'}`
+          : gap > 3 * HOUR_MS ? `Capteur : aucune lecture depuis le ${when(sensor)}` : '' });
+
+      const steps = Object.keys(state.pas).sort().at(-1) || '';
+      const known = steps >= shiftDateISO(getTodayISO(), -30); // sinon les pas ne servent plus
+      const refused = ANDROID && phoneSteps && phoneSteps.etat !== 'ok';
+      list.push({ id: 'telephone', name: '👟 Health Connect', text: refused ? (phoneSteps.etat === 'refuse' ? 'accès non autorisé' : 'ne répond pas') : steps ? `pas : ${dayText(steps)}` : 'aucun pas reçu',
+        late: sheetsLate || !known ? '' : refused ? 'Health Connect : les pas ne sont plus lus sur ce téléphone'
+          : steps < shiftDateISO(getTodayISO(), -2) ? `Aucun pas reçu depuis le ${reportDate(steps)} : ouvrez Mon Suivi sur votre téléphone` : '' });
+
+      let copy = null;
+      try { copy = JSON.parse(localStorage.getItem(STORAGE_COPY_KEY) || 'null'); } catch (_) { /* relu à la prochaine synchro */ }
+      if (url) {
+        const old = copy?.date && copy.date < shiftDateISO(getTodayISO(), -9);
+        list.push({ id: 'copie', name: '🗂️ Copie de la feuille', text: copy?.date ? dayText(copy.date) : scriptVersion() >= 380 ? 'non installée' : 'demande le nouveau Code.gs',
+          late: copy?.erreur ? 'La copie hebdomadaire de la feuille a échoué' : old ? `Aucune copie de la feuille depuis le ${reportDate(copy.date)}` : '' });
+      }
+      return list;
+    }
+    // Ce qui empêche de garder une saisie passe avant une source en retard, et ne se masque pas
+    function storageAlert() {
+      const lost = [...storageFailed].filter(k => k !== STORAGE_CGM_KEY || !cgmIsInSheets());
+      if (lost.length) {
+        return getSyncUrl() && !storageFailed.has(STORAGE_QUEUE_KEY)
+          ? "Cet appareil n'a plus de place : vos saisies partent vers Google Sheets, mais ne restent pas ici."
+          : "Cet appareil n'a plus de place : vos dernières saisies seront perdues à la fermeture. Faites une sauvegarde.";
+      }
+      if (Object.keys(heldParams).length) return scriptVersion() >= 380 ? 'Un réglage est trop gros pour Google Sheets : il reste sur cet appareil.' : 'Un réglage est trop gros pour Google Sheets : il reste sur cet appareil, le temps de mettre Code.gs à jour.';
+      return storageUse().share >= 0.85 ? 'Cet appareil est presque plein. Effacez une vieille discussion pour faire de la place.' : '';
+    }
+    function renderDataState() {
+      const sources = dataSources(), full = storageAlert();
+      const late = sources.filter(x => x.late);
+      let hidden = null;
+      try { hidden = JSON.parse(localStorage.getItem(STORAGE_ALERT_KEY) || 'null'); } catch (_) { /* rien de masqué */ }
+      const first = late.find(x => !(hidden?.day === getTodayISO() && hidden.ids?.includes(x.id)));
+      const text = full || first?.late || '';
+      document.getElementById('data-alert').classList.toggle('hidden', !text);
+      document.getElementById('btn-data-alert').textContent = text ? `⚠️ ${text}` : '';
+      document.getElementById('btn-data-alert-hide').classList.toggle('hidden', Boolean(full));
+      document.getElementById('data-state-summary').textContent = full ? '⚠️ Place sur l\'appareil' : late.length ? '⚠️ Une source est en retard' : 'Tout est à jour';
+
+      const use = storageUse(), pct = Math.min(100, Math.max(1, Math.round(use.share * 100)));
+      const mo = (n) => (n / 1048576).toLocaleString(APP_LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      const row = (name, value, warn) => `<div class="py-2.5 flex items-center justify-between gap-3 text-xs"><span class="font-semibold text-slate-700 dark:text-slate-200">${name}</span><span class="text-right ${warn ? 'font-semibold text-amber-700 dark:text-amber-300' : 'text-slate-500 dark:text-slate-400'}">${escapeHTML(value)}</span></div>`;
+      document.getElementById('data-state').innerHTML = sources.map(x => row(x.name, x.text, x.late)).join('') + `
+        <div class="py-2.5 space-y-1.5 text-xs">
+          <div class="flex items-center justify-between gap-3"><span class="font-semibold text-slate-700 dark:text-slate-200">📱 Place sur cet appareil</span><span data-noi18n class="text-slate-500 dark:text-slate-400">${pct} % · ${mo(use.all)} / ${mo(STORAGE_LIMIT)} Mo</span></div>
+          <div class="h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div class="h-full rounded-full ${use.share >= 0.85 || storageFailed.size ? 'bg-amber-500' : 'bg-emerald-500'}" style="width:${pct}%"></div></div>
+          ${storageFailed.has(STORAGE_CGM_KEY) && cgmIsInSheets() ? "<p class=\"text-slate-500 dark:text-slate-400\">Les lectures du capteur ne sont plus gardées ici : elles sont relues de Google Sheets à chaque ouverture.</p>" : ''}
+        </div>`;
+    }
+    document.getElementById('btn-data-alert').addEventListener('click', () => {
+      openSettingsModal('p-etat');
+    });
+    document.getElementById('btn-data-alert-hide').addEventListener('click', () => {
+      localStorage.setItem(STORAGE_ALERT_KEY, JSON.stringify({ day: getTodayISO(), ids: dataSources().filter(x => x.late).map(x => x.id) }));
+      renderDataState();
+    });
+
     // --- Importations (LibreView et Samsung Health) ---
     function parseCSV(text, sep) {
       const rows = [];
@@ -12560,6 +12748,8 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       phoneSteps = r;
       phoneStepsAt = new Date().toLocaleTimeString(APP_LOCALE, { hour: '2-digit', minute: '2-digit' });
       renderPhoneSteps();
+      if (r.etat === 'ok') noteReading('phone');
+      renderDataState();
       if (r.etat !== 'ok') return;
       if (getSyncUrl() && !(Number(localStorage.getItem(STORAGE_SCRIPT_V_KEY)) >= 320)) return;
       const higher = Object.fromEntries(Object.entries(r.pas)
@@ -16441,6 +16631,7 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
       renderSante();
       renderHome();
       renderCoach();
+      renderDataState();
     }
 
     // Avec le lien Libre, l'app ouverte se met à jour toutes les 5 minutes (jamais pendant une saisie)
