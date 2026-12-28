@@ -729,7 +729,7 @@
           <p id="gate-advice" class="hidden font-semibold"></p>
           <form id="form-gate" class="flex flex-wrap items-center gap-2">
             <input id="input-gate" type="number" inputmode="decimal" step="0.1" min="5" max="12" aria-label="Seuil en mmol/L" class="w-24 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            <span class="text-xs">mmol/L</span>
+            <span class="text-xs" data-glu-unit data-noi18n>mmol/L</span>
             <button id="btn-gate-save" type="submit" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold"></button>
             <button id="btn-gate-off" type="button" class="hidden px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold">Désactiver</button>
           </form>
@@ -1224,7 +1224,7 @@
           <div class="grid grid-cols-2 gap-2">
             <div class="min-w-0"><label for="input-const-glucose" class="block mb-1 text-xs font-semibold text-slate-500 dark:text-slate-400">Glucose</label><div class="relative">
               <input id="input-const-glucose" type="number" inputmode="decimal" min="1" max="35" step="0.1" placeholder="5.8" class="w-full pl-3 pr-14 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500" />
-              <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">mmol/L</span>
+              <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400" data-glu-unit data-noi18n>mmol/L</span>
             </div></div>
             <div class="min-w-0"><label for="input-const-contexte" class="block mb-1 text-xs font-semibold text-slate-500 dark:text-slate-400">Moment</label><select id="input-const-contexte" aria-label="Contexte du glucose" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
               <option value="À jeun">À jeun</option>
@@ -1652,7 +1652,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.89</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.90</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1676,7 +1676,7 @@
         <div>
           <button type="button" data-pli="p-langue" aria-expanded="false" aria-controls="pli-p-langue" class="w-full min-h-[58px] py-2 flex items-center gap-3 text-left">
             <span class="text-xl" aria-hidden="true">🌓</span>
-            <span class="flex-1 min-w-0"><span class="block text-sm font-semibold text-slate-800 dark:text-slate-100">Langue et apparence</span><span class="block text-xs text-slate-500 dark:text-slate-400">Français ou espagnol, clair ou sombre</span></span>
+            <span class="flex-1 min-w-0"><span class="block text-sm font-semibold text-slate-800 dark:text-slate-100">Langue, unité et apparence</span><span class="block text-xs text-slate-500 dark:text-slate-400">Français ou espagnol, mmol/L ou mg/dL, clair ou sombre</span></span>
             <span aria-hidden="true" class="pli-fleche text-slate-400">▾</span>
           </button>
           <div id="pli-p-langue" class="hidden pb-4 space-y-3">
@@ -1685,6 +1685,12 @@
           <option value="fr">Français</option>
           <option value="es">Español</option>
         </select>
+        <label for="input-glu-unit" class="block text-xs font-bold text-slate-700 dark:text-slate-200">Unité de la glycémie</label>
+        <select id="input-glu-unit" data-noi18n aria-describedby="glu-unit-help" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="mmol">mmol/L</option>
+          <option value="mg">mg/dL</option>
+        </select>
+        <p id="glu-unit-help" class="text-xs text-slate-500 dark:text-slate-400">Vaut pour cet appareil. Vos mesures déjà notées ne changent pas : elles sont seulement affichées dans cette unité.</p>
         <button id="btn-theme" type="button" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors">🌓 Mode clair / sombre</button>
           </div>
         </div>
@@ -2286,6 +2292,59 @@
       : window.SpeechRecognition || window.webkitSpeechRecognition;
     document.documentElement.lang = APP_LANG;
 
+    // --- Unité de la glycémie : mmol/L ou mg/dL ---
+    // Les données (appareil, feuille Google, sauvegarde) sont TOUJOURS en mmol/L : seuls l'affichage et la saisie changent.
+    // Afficher : glu (niveau ou écart), gluSigned (écart avec signe), gluChange (de… à…), GLU_UNIT. Saisir : readGlu, jamais Number().
+    // Texte fixe avec un seuil : l'écrire en mmol/L et ajouter son début à GLU_TEXTS, il est converti à l'affichage.
+    // Texte destiné à l'IA : gs(3.9) pour un seuil, gluText(…) pour une phrase fixe. Les cétones ne se convertissent jamais.
+    const STORAGE_GLU_KEY = 'mon_suivi_unite_glycemie';
+    const GLU_MG = localStorage.getItem(STORAGE_GLU_KEY) === 'mg';
+    const GLU_UNIT = GLU_MG ? 'mg/dL' : 'mmol/L';
+    const GLU_K = 18; // 3,9 = 70, 7,8 = 140, 10,0 = 180 : les repères usuels
+    const gluNum = (v) => (GLU_MG && v !== null && v !== undefined ? v * GLU_K : v);
+    const glu = (v) => (GLU_MG ? String(Math.round(v * GLU_K)) : v.toFixed(1));
+    const gluSigned = (d) => { const t = glu(Math.abs(d)); return `${Number(t) === 0 ? '' : d > 0 ? '+' : '−'}${t}`; };
+    // L'écart affiché est celui des deux nombres affichés
+    const gluChange = (from, to) => (GLU_MG ? gluSigned((Math.round(to * GLU_K) - Math.round(from * GLU_K)) / GLU_K) : gluSigned(Math.round((to - from) * 10) / 10));
+    const gluAxis = (v) => (GLU_MG ? Math.round(v * GLU_K) : v);
+    const gs = (v) => (GLU_MG ? String(Math.round(v * GLU_K)) : v.toFixed(1).replace('.', ','));
+    const gluFixed = (t) => (isGluText(t) ? gluText(t) : t); // un texte de GLU_TEXTS destiné à l'IA
+    const gluText = (t) => (GLU_MG ? t.replace(/\d+[.,]\d+|\d+(?= mmol\/L)/g, x => String(Math.round(Number(x.replace(',', '.')) * GLU_K))).replace(/mmol\/L/g, 'mg/dL') : t);
+    // Valeur tapée -> mmol/L. 0 = vide, null = impossible dans l'unité choisie (sans doute l'autre unité).
+    // Deux décimales à partir de mg/dL : la valeur tapée se réaffiche telle quelle.
+    function readGlu(raw) {
+      const n = parseFloat(String(raw).replace(',', '.')) || 0;
+      if (!(n > 0)) return 0;
+      if (GLU_MG) return n >= 20 && n <= 630 ? Math.round(n / GLU_K * 100) / 100 : null;
+      return n >= 1 && n <= 35 ? Math.round(n * 10) / 10 : null;
+    }
+    const gluField = (v) => (!v ? '' : GLU_MG ? String(Math.round(v * GLU_K)) : String(Math.round(v * 10) / 10));
+    // 20 à 39 : possible en mg/dL, mais aussi une valeur en mmol/L tapée par erreur. Il faut enregistrer deux fois.
+    let gluDoubt = '';
+    function checkGlu(el) {
+      const v = readGlu(el.value);
+      const again = gluDoubt === el.value;
+      gluDoubt = '';
+      if (v === null) showToast(GLU_MG ? 'Glucose impossible en mg/dL. Vérifiez la valeur, ou l\'unité dans Paramètres.' : 'Glucose impossible en mmol/L. Vérifiez la valeur, ou l\'unité dans Paramètres.');
+      else if (GLU_MG && v && Number(el.value) < 40 && !again) { gluDoubt = el.value; showToast('Valeur très basse en mg/dL : vérifiez-la, puis enregistrez encore pour confirmer.'); }
+      else return v;
+      el.focus();
+      return null;
+    }
+    // Valeur lue dans une phrase : l'unité dite compte, sauf si elle rend la valeur impossible (plus de 35 mmol/L, moins de 20 mg/dL)
+    function gluFromSpeech(value, unit) {
+      const n = Number(value) || 0;
+      if (!(n >= 1 && n <= 630)) return 0;
+      const mg = n > 35 || (n >= 20 && (/mg/i.test(unit || '') || (!/mmol/i.test(unit || '') && GLU_MG)));
+      return mg ? Math.round(n / GLU_K * 100) / 100 : Math.round(n * 10) / 10;
+    }
+    // Débuts des textes fixes qui contiennent un seuil de glycémie ou son unité
+    const GLU_TEXTS = ['100 = toute la journée entre', '3,9 à ', 'Au-dessus de 10,0', 'Aucune montée de 2 mmol/L', 'Bande verte :', 'Basse (< 4,0)', 'Choisissez un seuil entre', 'Entre 3,9', 'entre 3,9',
+      'Glucose (mmol/L)', 'Glycémie (mmol/L)', 'Glycémie sous 4,0', 'Jours avec passage sous 3,9', 'Lignes vertes :', 'mmol/L environ', 'Montée en mmol/L :', 'Montée moyenne après le repas, en mmol/L', 'Montées semblables :',
+      'Moyennes en mmol/L', 'Note sur 10 : niveau atteint', 'passage sous 4,0', 'Plus de passages sous 3,9', 'Seuil en mmol/L', 'Sous 3,9', 'sous 3,9', 'Sous 4,0', 'Temps de 3,9', 'Temps entre 3,9', 'Pas d\'expérience pour l', 'Temps sous 3,9',
+      'Tous les jours de la période superposés', 'Une lecture sous 4,0', 'Variabilité (CV) :', 'Variation depuis le début du repas, en', 'Variation moyenne depuis le départ, en'];
+    const isGluText = (t) => GLU_MG && GLU_TEXTS.some(x => t.startsWith(x));
+
     // Consigne ajoutée aux demandes envoyées à l'IA
     function aiLangNote(kind) {
       if (APP_LANG !== 'es') return '';
@@ -2296,6 +2355,11 @@
     }
 
     const I18N_ES = {
+      // Unité de la glycémie (v3.90)
+      "Unité de la glycémie": "Unidad de la glucemia", "Langue, unité et apparence": "Idioma, unidad y apariencia", "Français ou espagnol, mmol/L ou mg/dL, clair ou sombre": "Francés o español, mmol/L o mg/dL, claro u oscuro",
+      "Vaut pour cet appareil. Vos mesures déjà notées ne changent pas : elles sont seulement affichées dans cette unité.": "Vale para este dispositivo. Sus mediciones ya anotadas no cambian: solo se muestran en esta unidad.",
+      "Glucose impossible en mg/dL. Vérifiez la valeur, ou l'unité dans Paramètres.": "Glucosa imposible en mg/dL. Verifique el valor o la unidad en Ajustes.", "Glucose impossible en mmol/L. Vérifiez la valeur, ou l'unité dans Paramètres.": "Glucosa imposible en mmol/L. Verifique el valor o la unidad en Ajustes.",
+      "Valeur très basse en mg/dL : vérifiez-la, puis enregistrez encore pour confirmer.": "Valor muy bajo en mg/dL: verifíquelo y guarde otra vez para confirmar.",
       "📝 Journal du jour": "📝 Diario del día", "Trois touchers, une fois par jour": "Tres toques, una vez al día", "Rien de noté ce jour-là": "Nada anotado ese día", "⚡ Énergie": "⚡ Energía", "😣 Stress": "😣 Estrés", "🍽️ Faim": "🍽️ Hambre",
       "énergie": "energía", "stress": "estrés", "faim": "hambre", "peau": "piel", "1 : à plat": "1: agotado", "5 : en forme": "5: en forma", "1 : calme": "1: tranquilo", "5 : très stressé": "5: muy estresado", "1 : aucune": "1: ninguna", "5 : très faim": "5: mucha hambre",
       "🍴 Restaurant": "🍴 Restaurante", "🎉 Fête": "🎉 Fiesta", "✈️ Voyage": "✈️ Viaje", "🤒 Maladie": "🤒 Enfermedad", "💼 Grosse journée": "💼 Día pesado", "🧴 Réaction de la peau": "🧴 Reacción de la piel", "Rougeur": "Enrojecimiento", "Sécheresse": "Sequedad", "Bouton": "Grano",
@@ -3447,7 +3511,7 @@
       [/^Sommet environ (\d+) min après\.$/, (m) => `Pico unos ${m[1]} min después.`],
       [/^Pour votre quantité habituelle, (\d+) g de glucides\.$/, (m) => `Para su cantidad habitual, ${m[1]} g de carbohidratos.`],
       [/^Essayée sur (\d+) repas déjà mesurés : erreur moyenne de ([\d.]+)\.$/, (m) => `Probada con ${m[1]} comidas ya medidas: error medio de ${m[2]}.`],
-      [/^: montée plus basse de ([\d.]+) mmol\/L$/, (m) => `: subida menor en ${m[1]} mmol/L`],
+      [/^: montée plus basse de ([\d.]+) (mmol\/L|mg\/dL)$/, (m) => `: subida menor en ${m[1]} ${m[2]}`],
       [/^Ma liste \((\d+)\)$/, (m) => `Mi lista (${m[1]})`],
       [/^testé (\d+) fois$/, (m) => `probado ${m[1]} veces`],
       [/^(\d+) valables?$/, (m) => `${m[1]} ${m[1] === '1' ? 'válida' : 'válidas'}`],
@@ -3574,8 +3638,8 @@
       [/^Objectif : ([\d\s\u00a0\u202f,.]+) pas par jour$/, (m) => `Objetivo: ${m[1]} pasos al día`],
       [/^Objectif : (\d+) g de glucides au plus$/, (m) => `Objetivo: ${m[1]} g de carbohidratos como máximo`],
       [/^Défi réussi (\d) jours? sur 7 : trop peu pour juger de son effet\.$/, (m) => `Reto logrado ${m[1]} ${pl(m[1], 'día', 'días')} de 7: muy poco para juzgar su efecto.`],
-      [/^Plus basse de (.+) mmol\/L que la semaine d'avant\.$/, (m) => `${m[1]} mmol/L más baja que la semana anterior.`],
-      [/^Plus haute de (.+) mmol\/L que la semaine d'avant\.$/, (m) => `${m[1]} mmol/L más alta que la semana anterior.`],
+      [/^Plus basse de (.+) (mmol\/L|mg\/dL) que la semaine d'avant\.$/, (m) => `${m[1]} ${m[2]} más baja que la semana anterior.`],
+      [/^Plus haute de (.+) (mmol\/L|mg\/dL) que la semaine d'avant\.$/, (m) => `${m[1]} ${m[2]} más alta que la semana anterior.`],
       [/^(.+) : (\d+)\/100$/, (m) => `${tr(m[1])}: ${m[2]}/100`],
       [/^(.+) : (réussi|manqué|à venir)$/, (m) => `${tr(m[1])}: ${{ 'réussi': 'logrado', 'manqué': 'fallado', 'à venir': 'pendiente' }[m[2]]}`],
       [/^Voir : (.+)$/, (m) => `Ver: ${tr(m[1])}`],
@@ -3608,12 +3672,16 @@
 
     const i18nCache = new Map();
     let i18nDepth = 0;
+    const I18N_DICT = APP_LANG === 'es' ? I18N_ES : {};
+    const I18N_RULES = APP_LANG === 'es' ? I18N_ES_RULES : [];
+    const I18N_ON = APP_LANG !== 'fr' || GLU_MG;
     function trCore(n) {
-      if (Object.prototype.hasOwnProperty.call(I18N_ES, n)) return I18N_ES[n];
+      if (isGluText(n)) return gluText(Object.hasOwn(I18N_DICT, n) ? I18N_DICT[n] : n);
+      if (Object.hasOwn(I18N_DICT, n)) return I18N_DICT[n];
       if (i18nDepth > 3) return n;
       i18nDepth++;
       try {
-        for (const [re, fn] of I18N_ES_RULES) {
+        for (const [re, fn] of I18N_RULES) {
           const m = n.match(re);
           if (m) return fn(m);
         }
@@ -3628,7 +3696,7 @@
     }
     // Traduit un texte (renvoie le texte d'origine s'il n'est pas connu)
     function tr(s) {
-      if (APP_LANG !== 'es' || s === undefined || s === null) return s;
+      if (!I18N_ON || s === undefined || s === null) return s;
       const n = i18nNorm(s);
       if (!n || !/[A-Za-zÀ-ÿ]/.test(n)) return s;
       let out = i18nCache.get(n);
@@ -3677,7 +3745,7 @@
       let n;
       while ((n = walker.nextNode())) i18nText(n);
     }
-    if (APP_LANG === 'es') {
+    if (I18N_ON) {
       i18nTree(document.body);
       new MutationObserver(muts => {
         muts.forEach(m => {
@@ -4708,6 +4776,19 @@
       localStorage.setItem(STORAGE_LANG_KEY, langSelectEl.value === 'es' ? 'es' : 'fr');
       location.reload();
     });
+    const gluUnitEl = document.getElementById('input-glu-unit');
+    gluUnitEl.value = GLU_MG ? 'mg' : 'mmol';
+    gluUnitEl.addEventListener('change', () => {
+      localStorage.setItem(STORAGE_GLU_KEY, gluUnitEl.value === 'mg' ? 'mg' : 'mmol');
+      location.reload();
+    });
+    document.querySelectorAll('[data-glu-unit]').forEach(el => { el.textContent = GLU_UNIT; });
+    if (GLU_MG) {
+      Object.assign(document.getElementById('input-const-glucose'), { min: 20, max: 630, step: 1, placeholder: '105', inputMode: 'numeric' });
+      Object.assign(document.getElementById('input-gate'), { min: 90, max: 216, step: 1, inputMode: 'numeric' });
+      const ai = document.getElementById('input-ai-text');
+      ai.placeholder = ai.placeholder.replace('5.6', '101');
+    }
     document.getElementById('sync-indicator').addEventListener('click', () => {
       if (state.offlineQueue.length > 0 && getSyncUrl()) {
         flushOfflineQueue(false);
@@ -5059,7 +5140,7 @@
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="${editLabelCls}">Glucose (mmol/L)</label>
-              <input id="edit-glucose" type="number" inputmode="decimal" step="0.1" min="0" max="35" value="${item.glucose || ''}" class="${editInputCls}" />
+              <input id="edit-glucose" type="number" inputmode="decimal" ${GLU_MG ? 'step="1" min="0" max="630"' : 'step="0.1" min="0" max="35"'} value="${gluField(item.glucose)}" class="${editInputCls}" />
             </div>
             <div>
               <label class="${editLabelCls}">Contexte</label>
@@ -5159,13 +5240,16 @@
         item.dose = document.getElementById('edit-dose').value.trim();
         item.note = document.getElementById('edit-note').value.trim();
       } else if (category === 'constantes') {
+        const gluEl = document.getElementById('edit-glucose');
+        const glucose = gluEl.value === gluField(item.glucose) ? Number(item.glucose) || 0 : checkGlu(gluEl); // inchangée : gardée telle quelle
+        if (glucose === null) return;
         Object.assign(item, ketoneFromForm('edit-cetones', hasKetone(item) ? item.cetonesUnite : 'ppm'));
         item.date = normalizeDate(document.getElementById('edit-date').value);
         item.heure = normalizeTime(document.getElementById('edit-heure').value);
         item.systolique = Math.round(Number(document.getElementById('edit-sys').value) || 0);
         item.diastolique = Math.round(Number(document.getElementById('edit-dia').value) || 0);
         item.pouls = Math.round(Number(document.getElementById('edit-pouls').value) || 0);
-        item.glucose = Number(parseFloat(document.getElementById('edit-glucose').value) || 0);
+        item.glucose = glucose;
         item.contexte = item.glucose ? (document.getElementById('edit-contexte').value || 'À jeun') : '';
         item.note = document.getElementById('edit-note').value.trim();
       }
@@ -6116,8 +6200,9 @@
       const show = count('glucose') >= 2 || count('poids') >= 2;
       document.getElementById('weeks-card').classList.toggle('hidden', !show);
       if (!show) { box.innerHTML = ''; return; }
-      const lastOf = (k, unit) => { const w = weeks.filter(x => x[k] !== null).at(-1); return w ? num(`${w[k].toFixed(1)} ${unit}`) : ''; };
-      setSum('semaines', [lastOf('glucose', 'mmol/L'), lastOf('poids', state.unit)].filter(Boolean).join(' · '));
+      const show1 = (k, v) => (k === 'glucose' ? glu(v) : v.toFixed(1));
+      const lastOf = (k, unit) => { const w = weeks.filter(x => x[k] !== null).at(-1); return w ? num(`${show1(k, w[k])} ${unit}`) : ''; };
+      setSum('semaines', [lastOf('glucose', GLU_UNIT), lastOf('poids', state.unit)].filter(Boolean).join(' · '));
       const W = Math.max(240, box.clientWidth || 330), H = 84, pT = 20, pB = 8;
       const x = (i) => ((i + 0.5) / WEEKS_SHOWN) * W;
       const day = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(APP_LOCALE, { day: 'numeric', month: 'short' }); };
@@ -6135,19 +6220,19 @@
         const big = weekPick === null ? last.v : picked;
         return `<div data-weeks="${k}">
           <div class="flex flex-wrap items-baseline justify-between gap-x-2 text-slate-500 dark:text-slate-400"><span class="font-semibold text-sm text-slate-700 dark:text-slate-200">${title}</span>
-            <span class="text-xs">${big === null ? '<span>Pas assez de mesures cette semaine-là.</span>' : `<strong class="text-base text-slate-900 dark:text-white" data-noi18n>${big.toFixed(1)} ${unit}</strong>${weekPick === null ? ` <span>${signed(round1(last.v) - round1(first.v))} en ${n} semaine${n > 1 ? 's' : ''}</span>` : ''}`}</span></div>
+            <span class="text-xs">${big === null ? '<span>Pas assez de mesures cette semaine-là.</span>' : `<strong class="text-base text-slate-900 dark:text-white" data-noi18n>${show1(k, big)} ${unit}</strong>${weekPick === null ? ` <span>${k === 'glucose' ? gluChange(first.v, last.v) : signed(round1(last.v) - round1(first.v))} en ${n} semaine${n > 1 ? 's' : ''}</span>` : ''}`}</span></div>
           <svg viewBox="0 0 ${W} ${H}" class="block w-full" style="height:${H}px" data-noi18n aria-hidden="true">
             <line x1="0" x2="${W}" y1="${H - 1}" y2="${H - 1}" class="stroke-slate-200 dark:stroke-slate-800"/>
             ${weekPick === null ? '' : `<line x1="${x(weekPick).toFixed(1)}" x2="${x(weekPick).toFixed(1)}" y1="0" y2="${H}" class="stroke-slate-300 dark:stroke-slate-600"/>`}
             ${runs.filter(l => l.length > 1).map(l => `<polyline fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" class="stroke-blue-600 dark:stroke-blue-400" points="${l.map(p => `${x(p.i).toFixed(1)},${y(p.v).toFixed(1)}`).join(' ')}"/>`).join('')}
             ${pts.map(p => `<circle cx="${x(p.i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="${p.i === weekPick ? 5 : 3.5}" stroke-width="2" class="fill-blue-600 dark:fill-blue-400 stroke-white dark:stroke-slate-900"/>`).join('')}
-            ${labels.map(p => `<text x="${Math.min(W - 18, Math.max(18, x(p.i))).toFixed(1)}" y="${(y(p.v) - 9).toFixed(1)}" text-anchor="middle" stroke-width="4" style="paint-order:stroke" class="stroke-white dark:stroke-slate-900 fill-slate-700 dark:fill-slate-200 text-[11px] font-bold">${p.v.toFixed(1)}</text>`).join('')}
+            ${labels.map(p => `<text x="${Math.min(W - 18, Math.max(18, x(p.i))).toFixed(1)}" y="${(y(p.v) - 9).toFixed(1)}" text-anchor="middle" stroke-width="4" style="paint-order:stroke" class="stroke-white dark:stroke-slate-900 fill-slate-700 dark:fill-slate-200 text-[11px] font-bold">${show1(k, p.v)}</text>`).join('')}
           </svg></div>`;
       };
       const w = weekPick === null ? null : weeks[weekPick];
       const focused = document.activeElement?.dataset?.week;
       box.innerHTML = `<div class="relative space-y-3">
-          ${panel('glucose', 'Glycémie moyenne', 'mmol/L', 1, 'Il faut 2 semaines avec au moins 3 journées complètes de capteur.')}
+          ${panel('glucose', 'Glycémie moyenne', GLU_UNIT, 1, 'Il faut 2 semaines avec au moins 3 journées complètes de capteur.')}
           ${panel('poids', 'Poids moyen', state.unit, state.unit === 'kg' ? 2 : 4, 'Il faut 2 semaines avec au moins 2 jours de pesée.')}
           <div class="absolute inset-0 !mt-0 grid grid-cols-12">${weeks.map((q, i) => `<button type="button" data-week="${i}" data-noi18n aria-pressed="${i === weekPick}" aria-label="${day(q.from)} – ${day(q.to)}"></button>`).join('')}</div>
         </div>
@@ -6966,7 +7051,7 @@ ${listStr}` }] }],
     const GATE_MIN = 5, GATE_MAX = 12, GATE_FRESH = 30, GATE_STEP = 0.3;
     const round1 = (n) => Math.round(n * 10) / 10;
     function cleanGate(obj) {
-      const v = round1(Number(obj?.v));
+      const v = Math.round(Number(obj?.v) * 100) / 100;
       const on = v >= GATE_MIN && v <= GATE_MAX;
       return { v: on ? v : null, since: on && ISO_DAY.test(obj.since) ? obj.since : on ? getTodayISO() : '' };
     }
@@ -7026,36 +7111,36 @@ ${listStr}` }] }],
       if (!on) return;
       const [look, text] = GATE_LOOK[a.kind];
       chip.className = `ml-1 px-2 py-0.5 rounded-full border normal-case tracking-normal whitespace-nowrap ${look}`;
-      chip.textContent = a.v ? `${a.v.toFixed(1)} / ${state.gate.v.toFixed(1)}` : `Seuil : ${state.gate.v.toFixed(1)}`;
+      chip.textContent = a.v ? `${glu(a.v)} / ${glu(state.gate.v)}` : `Seuil : ${glu(state.gate.v)}`;
       advice.textContent = text;
-      if (low) top.innerHTML = `<strong data-noi18n>${a.v.toFixed(1)}</strong> <span>${text}</span>`;
+      if (low) top.innerHTML = `<strong data-noi18n>${glu(a.v)}</strong> <span>${text}</span>`;
     }
     function renderGate() {
       renderGateStatus();
       if (!document.getElementById('gate-card').open) return;
       const { v } = state.gate, start = gateStart(), input = document.getElementById('input-gate');
-      document.getElementById('gate-start').textContent = start ? `Votre moyenne avant les repas, sur 3 jours : ${start.avg.toFixed(1)}` : '';
-      if (document.activeElement !== input) input.value = v ?? start?.v ?? '';
+      document.getElementById('gate-start').textContent = start ? `Votre moyenne avant les repas, sur 3 jours : ${glu(start.avg)}` : '';
+      if (document.activeElement !== input) input.value = gluField(v ?? start?.v);
       document.getElementById('btn-gate-save').textContent = v === null ? 'Activer' : 'Enregistrer';
       document.getElementById('btn-gate-off').classList.toggle('hidden', v === null);
       const box = document.getElementById('gate-week'), table = document.getElementById('gate-table');
       if (v === null) { box.innerHTML = table.innerHTML = ''; return; }
       const w = gateWeek(v), lower = gateLower(w);
-      const num = (n, sign) => (n === null ? '--' : `${sign}${n.toFixed(1)}`);
+      const num = (n, sign) => (n === null ? '--' : `${sign}${glu(n)}`);
       const row = (label, g) => `<tr class="border-t border-slate-100 dark:border-slate-800"><td class="py-1.5 pr-2">${label}</td><td class="text-right font-bold" data-noi18n>${g.n}</td><td class="text-right font-bold" data-noi18n>${num(g.rise, '+')}</td><td class="text-right font-bold" data-noi18n>${num(g.peak, '')}</td></tr>`;
       box.innerHTML = w.n ? `<div class="font-bold text-slate-800 dark:text-slate-100">${Math.round((w.under.n / w.n) * 100)} % des repas commencés sous le seuil, sur 7 jours</div>` : '';
       table.innerHTML = w.n ? `<table class="w-full text-xs"><thead><tr class="text-slate-500 dark:text-slate-400"><th class="py-1 text-left font-semibold">Repas commencés</th><th class="text-right font-semibold">Repas</th><th class="text-right font-semibold">Montée</th><th class="text-right font-semibold">Sommet</th></tr></thead><tbody>${row('Sous le seuil', w.under)}${row('Au-dessus', w.over)}</tbody></table>
           <p class="text-slate-500 dark:text-slate-400">Moyennes en mmol/L. Le contenu des repas compte aussi dans cet écart.</p>` : '';
       if (w.low) box.innerHTML += '<p class="text-xs font-semibold text-red-700 dark:text-red-300">Une lecture sous 4,0 depuis 7 jours : ne baissez pas votre seuil et parlez-en à votre équipe de soins.</p>';
-      else if (lower) box.innerHTML += `<div class="flex flex-wrap items-center justify-between gap-2"><span>Une bonne semaine à ce seuil.</span><button type="button" data-gate-lower="${lower}" class="px-3 py-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-xs font-semibold">Baisser à ${lower.toFixed(1)}</button></div>`;
+      else if (lower) box.innerHTML += `<div class="flex flex-wrap items-center justify-between gap-2"><span>Une bonne semaine à ce seuil.</span><button type="button" data-gate-lower="${lower}" class="px-3 py-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-xs font-semibold">Baisser à ${glu(lower)}</button></div>`;
     }
     document.getElementById('gate-card').addEventListener('toggle', renderGate);
     document.getElementById('form-gate').addEventListener('submit', (e) => {
       e.preventDefault();
-      const input = document.getElementById('input-gate'), v = round1(Number(input.value));
+      const input = document.getElementById('input-gate'), v = readGlu(input.value);
       if (!(v >= GATE_MIN && v <= GATE_MAX)) { showToast('Choisissez un seuil entre 5,0 et 12,0.'); return; }
       input.blur();
-      if (v !== state.gate.v) saveGate(v);
+      if (input.value !== gluField(state.gate.v)) saveGate(v);
       showToast('Seuil enregistré.');
     });
     document.getElementById('btn-gate-off').addEventListener('click', () => { saveGate(null); showToast('Seuil désactivé.'); });
@@ -7173,7 +7258,7 @@ ${listStr}` }] }],
         return;
       }
       const err = forecastError();
-      const f1 = (n) => n.toFixed(1);
+      const f1 = glu;
       const basis = p.swapped ? "D'après votre repas de départ et vos repas moins riches en glucides."
         : p.kind === 'same' ? `D'après les ${p.n} fois où vous avez pris ce repas.`
         : p.morning === null ? `D'après ${p.n} de vos repas aux glucides semblables.`
@@ -10687,7 +10772,8 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       const systolique = Math.round(Number(sysEl.value) || 0);
       const diastolique = Math.round(Number(diaEl.value) || 0);
       const pouls = Math.round(Number(poulsEl.value) || 0);
-      const glucose = Number(parseFloat(glucEl.value) || 0);
+      const glucose = checkGlu(glucEl);
+      if (glucose === null) return;
 
       const ketone = ketoneFromForm('input-const-cetones');
       if (!systolique && !diastolique && !pouls && !glucose && !hasKetone(ketone)) {
@@ -10702,7 +10788,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
         systolique,
         diastolique,
         pouls,
-        glucose: glucose ? Number(glucose.toFixed(1)) : 0,
+        glucose,
         contexte: glucose ? (ctxEl.value || 'À jeun') : '',
         ...ketone,
         note: noteEl.value.trim()
@@ -11030,8 +11116,8 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       if (e.short) return '<div class="text-slate-400">Séance trop courte ou notée d\'un coup : effet non mesuré.</div>';
       const line = (label, val) => `<div class="flex justify-between gap-2"><span>${label}</span><span class="font-semibold text-right" data-noi18n>${val}</span></div>`;
       const wait = { soon: 'Suite à venir, jusqu\'à 2 h après', next: 'Suite non mesurée : repas ou activité trop proche', none: 'Suite : pas assez de lectures' };
-      return line('Pendant', `${e.from.toFixed(1)} → ${e.to.toFixed(1)} (${signed(e.change)})`)
-        + (e.after === null ? `<div class="text-slate-400">${wait[e.wait]}</div>` : line(gymAfterLabel(e), `${e.after.toFixed(1)} (${signed(e.afterChange)})`))
+      return line('Pendant', `${glu(e.from)} → ${glu(e.to)} (${gluChange(e.from, e.to)})`)
+        + (e.after === null ? `<div class="text-slate-400">${wait[e.wait]}</div>` : line(gymAfterLabel(e), `${glu(e.after)} (${gluChange(e.from, e.after)})`))
         + (e.low || e.fed || e.active ? `<div class="flex flex-wrap gap-x-2 text-slate-400">${e.low ? lowTag : ''}${e.fed ? '<span>🍽️ repas dans les 3 h avant</span>' : ''}${e.active ? '<span>🚶 avec marche ou cardio</span>' : ''}</div>` : '');
     }
     const gymTitle = (g) => `🏋️ ${hhmm(g.t)}${g.min ? ` – ${hhmm(g.end)}` : ''}`;
@@ -11047,12 +11133,12 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       document.getElementById('gym-glucose').classList.toggle('hidden', !all.length);
       if (!all.length) { document.getElementById('gym-glucose-body').innerHTML = ''; return; }
       const { far, fed } = gymAverages(all);
-      const cell = (v, n) => `<span class="text-right" data-noi18n><strong>${n ? signed(v) : '--'}</strong> <span class="text-slate-400">×${n}</span></span>`;
+      const cell = (v, n) => `<span class="text-right" data-noi18n><strong>${n ? gluSigned(v) : '--'}</strong> <span class="text-slate-400">×${n}</span></span>`;
       const row = (label, x) => `<span>${label}</span>${cell(x.change, x.n)}${cell(x.after, x.nAfter)}`;
       const enough = Math.max(far.nAfter, fed.nAfter) >= 3;
       const body = document.getElementById('gym-glucose-body');
       const main = far.nAfter >= fed.nAfter ? far : fed;
-      setSum('gym', main.nAfter ? `${num(`${signed(main.after)} mmol/L`)} · <span>2 h après</span>` : 'Pas encore assez de données');
+      setSum('gym', main.nAfter ? `${num(`${gluSigned(main.after)} ${GLU_UNIT}`)} · <span>2 h après</span>` : 'Pas encore assez de données');
       body.innerHTML = `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-600 dark:text-slate-300 space-y-1">
           <div class="font-bold">Variation moyenne depuis le départ · 30 jours</div>
           <div class="grid grid-cols-[1fr_auto_auto] gap-x-4 gap-y-1"><span></span><span class="text-right text-slate-400">À la fin</span><span class="text-right text-slate-400">2 h après</span>
@@ -11061,7 +11147,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
         <div><div class="text-xs font-bold text-slate-500 dark:text-slate-400">Dernières séances</div>
         <ul class="divide-y divide-slate-100 dark:divide-slate-800">${all.slice(0, 5).map(({ g, e }) => `<li><button type="button" data-gym-day="${g.date}" class="w-full py-2 text-left flex items-start justify-between gap-2">
           <span class="text-sm font-semibold text-slate-900 dark:text-white"><span>${formatDateFR(g.date)}</span> <span data-noi18n>${hhmm(g.t)}</span></span>
-          <span class="text-xs text-right text-slate-600 dark:text-slate-300"><span class="font-semibold" data-noi18n>${[e.from, e.to, ...(e.after === null ? [] : [e.after])].map(v => v.toFixed(1)).join(' → ')}</span>${e.low ? lowTag : ''}</span></button></li>`).join('')}</ul></div>
+          <span class="text-xs text-right text-slate-600 dark:text-slate-300"><span class="font-semibold" data-noi18n>${[e.from, e.to, ...(e.after === null ? [] : [e.after])].map(glu).join(' → ')}</span>${e.low ? lowTag : ''}</span></button></li>`).join('')}</ul></div>
         ${hint('Départ → fin de séance → 2 h après, ou juste avant le repas ou l\'activité qui suit. Touchez une séance pour voir sa journée.')}`;
       body.querySelectorAll('[data-gym-day]').forEach(btn => btn.addEventListener('click', () => {
         setCgmDate(btn.dataset.gymDay);
@@ -11082,7 +11168,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     function renderWalkCompare() {
       const { yes, no } = compareWalks();
       if (!yes.n && !no.n) return '';
-      const row = (label, x) => `<div class="flex justify-between gap-2"><span>${label}</span><span class="text-right"><strong>${x.n ? `+${x.rise.toFixed(1)}` : '--'}</strong> <span class="text-slate-400" data-noi18n>${x.n ? `${x.carbs}g G · ` : ''}×${x.n}</span></span></div>`;
+      const row = (label, x) => `<div class="flex justify-between gap-2"><span>${label}</span><span class="text-right"><strong>${x.n ? `+${glu(x.rise)}` : '--'}</strong> <span class="text-slate-400" data-noi18n>${x.n ? `${x.carbs}g G · ` : ''}×${x.n}</span></span></div>`;
       const enough = yes.n >= 3 && no.n >= 3;
       return `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-600 dark:text-slate-300 space-y-1">
         <div class="font-bold">🚶 Montée moyenne après un repas</div>
@@ -11145,9 +11231,9 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       const top = Math.max(1, ...[st.still, ...st.lengths, ...st.delays].filter(g => g.n).map(g => g.rise));
       const row = (g, on, calm, minutes) => `<li ${calm ? 'data-walk-still' : `data-walk-row="${g.label}"`} class="space-y-1">
           <div class="flex items-baseline justify-between gap-2"><span class="text-sm ${on ? 'font-bold' : 'font-semibold'} text-slate-800 dark:text-slate-100">${on ? '<span aria-hidden="true">★ </span>' : ''}<span>${g.label}</span></span>
-            <strong class="text-slate-900 dark:text-white shrink-0" data-noi18n>${g.n ? `+${g.rise.toFixed(1)}` : '--'}</strong></div>
+            <strong class="text-slate-900 dark:text-white shrink-0" data-noi18n>${g.n ? `+${glu(g.rise)}` : '--'}</strong></div>
           ${g.n ? `<div class="h-2 rounded-r ${calm ? 'bg-slate-400 dark:bg-slate-500' : 'bg-blue-600 dark:bg-blue-400'}" style="width:${Math.max(1, g.rise / top * 100).toFixed(1)}%"></div>` : ''}
-          <div class="flex flex-wrap gap-x-2 text-xs text-slate-500 dark:text-slate-400"><span>${g.n} repas</span>${g.n ? `<span data-noi18n>${Math.round(g.carbs)}g G</span>` : ''}${g.n && minutes ? `<span>${Math.round(g.min)} min de marche</span>` : ''}${g.nGain ? `<span class="font-semibold text-slate-700 dark:text-slate-200">${signed(g.gain)} comparé à vos repas semblables</span>` : ''}${g.low ? lowTag : ''}</div></li>`;
+          <div class="flex flex-wrap gap-x-2 text-xs text-slate-500 dark:text-slate-400"><span>${g.n} repas</span>${g.n ? `<span data-noi18n>${Math.round(g.carbs)}g G</span>` : ''}${g.n && minutes ? `<span>${Math.round(g.min)} min de marche</span>` : ''}${g.nGain ? `<span class="font-semibold text-slate-700 dark:text-slate-200">${gluSigned(g.gain)} comparé à vos repas semblables</span>` : ''}${g.low ? lowTag : ''}</div></li>`;
       const part = (title, sub, verdict, rows) => `<div class="space-y-2"><div><div class="font-bold text-slate-900 dark:text-white">${title}</div><div class="text-xs text-slate-500 dark:text-slate-400">${sub}</div></div>
           <p class="rounded-xl p-2.5 bg-blue-50 dark:bg-blue-950/40 text-slate-800 dark:text-slate-100">${verdict.text}</p>
           <ul class="space-y-3">${rows}</ul></div>`;
@@ -11216,7 +11302,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       }
       return out;
     }
-    const riseText = (e) => `${e.rise > 0 ? '+' : ''}${e.rise.toFixed(1)}`;
+    const riseText = (e) => `${e.rise > 0 ? '+' : ''}${glu(e.rise)}`;
 
     // Dernier jour qui a quelque chose à montrer : capteur ou mesure notée
     function latestGlucose() {
@@ -11279,7 +11365,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-full pointer-events-none" data-noi18n>
         <clipPath id="cgm-clip"><rect x="${pL}" y="0" width="${W - pL - pR}" height="${H}"/></clipPath>
         <rect x="${pL}" y="${y(10).toFixed(1)}" width="${W - pL - pR}" height="${(y(3.9) - y(10)).toFixed(1)}" class="fill-emerald-500/10"/>
-        ${[3.9, 10].map(v => `<text x="${pL - 4}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" class="fill-slate-400 text-[11px]">${v}</text>`).join('')}
+        ${[3.9, 10].map(v => `<text x="${pL - 4}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" class="fill-slate-400 text-[11px]">${gluAxis(v)}</text>`).join('')}
         ${ticks.map(t => zoomed
           ? `<line x1="${x(t).toFixed(1)}" x2="${x(t).toFixed(1)}" y1="${pT}" y2="${H - pB}" class="stroke-slate-200 dark:stroke-slate-800"/>${x(t) < W - 16 ? `<text data-tick x="${x(t).toFixed(1)}" y="${H - 4}" text-anchor="middle" class="fill-slate-400 text-[11px]">${hour(t)}</text>` : ''}`
           : (x(t) < W - 24 ? `<text data-tick x="${x(t).toFixed(1)}" y="${H - 4}" class="fill-slate-400 text-[11px]">${hour(t)}</text>` : '')).join('')}
@@ -11288,7 +11374,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
         <g clip-path="url(#cgm-clip)">${runs.map(r => r.length > 1 ? `<polyline fill="none" stroke-width="2" stroke-linejoin="round" class="stroke-blue-600 dark:stroke-blue-400" points="${r.map(p => `${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`).join(' ')}"/>`
           : `<circle cx="${x(r[0].t).toFixed(1)}" cy="${y(r[0].v).toFixed(1)}" r="2.5" class="fill-blue-600 dark:fill-blue-400"/>`).join('')}
         ${span <= 240 ? pts.filter(p => seen(p.t)).map(p => `<circle data-lecture cx="${x(p.t).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="2.5" class="fill-blue-600 dark:fill-blue-400"/>`).join('') : ''}</g>
-        ${noted.filter(p => seen(p.t)).map(p => `<circle data-noted cx="${x(p.t).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="4" stroke-width="1.5" class="fill-rose-600 stroke-white dark:stroke-slate-900"/>${pts.length ? '' : `<text x="${Math.min(W - 14, x(p.t) + 7).toFixed(1)}" y="${(y(p.v) - 6).toFixed(1)}" class="fill-slate-600 dark:fill-slate-300 text-[11px] font-semibold">${p.v.toFixed(1)}</text>`}`).join('')}
+        ${noted.filter(p => seen(p.t)).map(p => `<circle data-noted cx="${x(p.t).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="4" stroke-width="1.5" class="fill-rose-600 stroke-white dark:stroke-slate-900"/>${pts.length ? '' : `<text x="${Math.min(W - 14, x(p.t) + 7).toFixed(1)}" y="${(y(p.v) - 6).toFixed(1)}" class="fill-slate-600 dark:fill-slate-300 text-[11px] font-semibold">${glu(p.v)}</text>`}`).join('')}
       </svg>`;
       document.getElementById('cgm-zoom').classList.toggle('hidden', (!pts.length && !noted.length) || !(pliOpen('journee') || cgmZoomed()));
       document.getElementById('cgm-zoom-label').textContent = zoomed ? `${hhmm(Math.round(from))} – ${hhmm(Math.round(to))}` : '';
@@ -11326,7 +11412,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       const act = [...activitiesOn(date).filter(a => a.min), ...gymSessionsOn(date).map(g => ({ ...g, gym: true }))].find(a => t >= a.t - 4 * perPx && t <= a.end + 4 * perPx);
       const after = meal ? Math.round((reading ? reading.t : t) - meal.t) : 0;
       const actText = !act ? '' : act.gym ? gymTitle(act) : `${act.type === 'Marche' ? '🚶' : '🏃'} ${hhmm(act.t)} · ${act.min} min${workoutHeart(act.w) ? ` · ${heartText(workoutHeart(act.w))}` : ''}`;
-      tip.innerHTML = `<div class="shrink-0">${reading ? `<strong class="block text-2xl leading-7 text-slate-900 dark:text-white whitespace-nowrap" data-noi18n>${noted ? '🩸 ' : ''}${reading.v.toFixed(1)}</strong>` : '<strong class="block text-slate-900 dark:text-white">Pas de lecture</strong>'}<span class="whitespace-nowrap" data-noi18n>${reading ? 'mmol/L · ' : ''}${hhmm(Math.min(1439, Math.round(reading ? reading.t : t)))}</span></div>
+      tip.innerHTML = `<div class="shrink-0">${reading ? `<strong class="block text-2xl leading-7 text-slate-900 dark:text-white whitespace-nowrap" data-noi18n>${noted ? '🩸 ' : ''}${glu(reading.v)}</strong>` : '<strong class="block text-slate-900 dark:text-white">Pas de lecture</strong>'}<span class="whitespace-nowrap" data-noi18n>${reading ? `${GLU_UNIT} · ` : ''}${hhmm(Math.min(1439, Math.round(reading ? reading.t : t)))}</span></div>
         <div class="min-w-0 flex-1 pl-3 border-l border-slate-200 dark:border-slate-700">
         ${meal ? `<div data-tip-meal><div class="truncate font-bold text-slate-800 dark:text-slate-100"><span data-noi18n>🍽️ ${hhmm(meal.t)}</span>${after >= 5 ? ` <span class="font-medium text-slate-500 dark:text-slate-400">${after} min avant</span>` : ''}</div>
           <div class="break-words ${act ? 'truncate' : 'line-clamp-2'}" data-noi18n>${meal.items.map(f => escapeHTML(f.aliment)).join(', ')}</div>
@@ -11350,7 +11436,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     function renderCgm() {
       const latest = latestGlucose();
       const date = state.cgmDate;
-      document.getElementById('cgm-last').textContent = latest ? `${latest.v.toFixed(1)} · ${formatDateFR(latest.date)}${latest.t === null ? '' : ` ${hhmm(latest.t)}`}` : '';
+      document.getElementById('cgm-last').textContent = latest ? `${glu(latest.v)} · ${formatDateFR(latest.date)}${latest.t === null ? '' : ` ${hhmm(latest.t)}`}` : '';
       document.getElementById('cgm-day-btn').textContent = formatDateFR(date);
       document.getElementById('cgm-next-day').disabled = date >= getTodayISO();
       const pts = cgmDay(date);
@@ -11374,8 +11460,8 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       if (pts.length) {
         const c = cgmSummary([date]);
         const stat = (label, val) => `<div><span>${label}</span><div class="text-sm font-bold text-slate-800 dark:text-slate-100">${val}</div></div>`;
-        stats.innerHTML = stat('Moyenne', c.avg.toFixed(1)) + stat('Dans la bande', `${c.inRange} %`);
-        document.getElementById('cgm-minmax').innerHTML = `<span>Min – Max</span><strong class="text-slate-800 dark:text-slate-100" data-noi18n>${c.min.toFixed(1)} – ${c.max.toFixed(1)}</strong>`;
+        stats.innerHTML = stat('Moyenne', glu(c.avg)) + stat('Dans la bande', `${c.inRange} %`);
+        document.getElementById('cgm-minmax').innerHTML = `<span>Min – Max</span><strong class="text-slate-800 dark:text-slate-100" data-noi18n>${glu(c.min)} – ${glu(c.max)}</strong>`;
       }
 
       document.getElementById('cgm-meals').innerHTML = meals.length && pts.length ? `<div class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Effet des repas</div>
@@ -11395,7 +11481,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
               ${m.groups.map(g => `<div class="break-words text-slate-700 dark:text-slate-200" data-noi18n>${m.groups.length > 1 ? `<strong>${hhmm(g.t % 1440)}</strong> ` : ''}${g.items.map(f => escapeHTML(f.aliment)).join(', ')}</div>`).join('')}
               <div class="flex flex-wrap gap-x-2">${!e ? '<span>Pas assez de lectures autour de ce repas.</span>'
               : e.tooLong ? '<span>Repas étalés sur plus de 4 h : effet non mesuré.</span>'
-              : `<span>pic ${e.peak.toFixed(1)} après ${e.peakAt} min</span>${e.backAt ? `<span>retour après ${e.backAt} min</span>` : ''}${e.walkMin >= 5 ? `<span>🚶 ${e.walkMin} min dans les 2 h</span>` : e.walked ? '<span>🚶 avec marche</span>' : ''}${e.gym ? '<span>🏋️ gym dans les 2 h</span>' : ''}`}<span>${m.carbs}g G</span></div>
+              : `<span>pic ${glu(e.peak)} après ${e.peakAt} min</span>${e.backAt ? `<span>retour après ${e.backAt} min</span>` : ''}${e.walkMin >= 5 ? `<span>🚶 ${e.walkMin} min dans les 2 h</span>` : e.walked ? '<span>🚶 avec marche</span>' : ''}${e.gym ? '<span>🏋️ gym dans les 2 h</span>' : ''}`}<span>${m.carbs}g G</span></div>
             </div></details>
           </li>`;
         }).join('')}</ul>` : '';
@@ -11408,7 +11494,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
           const e = activityEffect(date, a);
           return `<li class="py-2 flex items-center justify-between gap-2 text-sm">
             <span class="font-semibold text-slate-900 dark:text-white" data-noi18n>${a.type === 'Marche' ? '🚶' : '🏃'} ${hhmm(a.t)} · ${a.min} min${workoutHeart(a.w) ? `<span data-walk-heart class="block text-xs font-semibold text-rose-700 dark:text-rose-300">${heartText(workoutHeart(a.w))}</span>` : ''}</span>
-            ${e ? `<span class="text-xs font-semibold text-slate-600 dark:text-slate-300 text-right"><span data-noi18n>${e.from.toFixed(1)} → ${e.to.toFixed(1)} (${signed(e.change)})</span>${e.min < 3.9 ? ' <span class="text-red-600 dark:text-red-400">sous 3,9</span>' : ''}</span>` : '<span class="text-xs text-slate-400">Pas assez de lectures.</span>'}</li>`;
+            ${e ? `<span class="text-xs font-semibold text-slate-600 dark:text-slate-300 text-right"><span data-noi18n>${glu(e.from)} → ${glu(e.to)} (${gluChange(e.from, e.to)})</span>${e.min < 3.9 ? ' <span class="text-red-600 dark:text-red-400">sous 3,9</span>' : ''}</span>` : '<span class="text-xs text-slate-400">Pas assez de lectures.</span>'}</li>`;
         }).join('')}</ul>${heartHelp(shown.map(a => a.w))}` : '';
       renderGymDay(date, pts.length);
       if (state.activeTab === 'poids') { renderWeeks(); renderDayScore(); renderHealthWeek(); renderTypicalDay(); renderChallenge(); renderMealRank(); renderWalkStudy(); renderGymGlucose(); }
@@ -11473,7 +11559,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       const sum = (dates) => {
         const c = cgmSummary(dates);
         const noted = notedMeals(dates), note = avgNote(noted);
-        return { avg: c ? c.avg.toFixed(1) : '--', band: c ? `${c.inRange} %` : '--', note: note === null ? '--' : `${note.toFixed(1)}/10`, meals: noted.length, any: Boolean(c) };
+        return { avg: c ? glu(c.avg) : '--', band: c ? `${c.inRange} %` : '--', note: note === null ? '--' : `${note.toFixed(1)}/10`, meals: noted.length, any: Boolean(c) };
       };
       const now = sum(week(0)), old = sum(week(7));
       const stat = (label, key, more = '') => `<div><span>${label}</span><div class="text-sm font-bold text-slate-800 dark:text-slate-100" data-noi18n>${now[key]}</div>${old.any ? `<span class="text-slate-400">avant : ${old[key]}</span>` : ''}${more}</div>`;
@@ -11489,8 +11575,8 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
           const walk = p ? activeMinutesAfter(p.date, p.t, p.end) : 0;
           return `<li><button type="button" data-rise-day="${day}" class="w-full py-2 text-left space-y-0.5">
             <span class="flex items-start justify-between gap-2"><span class="text-sm font-semibold text-slate-900 dark:text-white"><span>${formatDateFR(day)}</span> <span data-noi18n>${hhmm(((r.to.t % 1440) + 1440) % 1440)}</span></span>
-              <span class="text-sm font-bold text-slate-800 dark:text-slate-100 shrink-0" data-noi18n>+${r.rise.toFixed(1)}</span></span>
-            <span class="flex flex-wrap gap-x-2 text-xs text-slate-500 dark:text-slate-400"><span data-noi18n>${r.from.v.toFixed(1)} → ${r.to.v.toFixed(1)}</span>${p
+              <span class="text-sm font-bold text-slate-800 dark:text-slate-100 shrink-0" data-noi18n>${gluChange(r.from.v, r.to.v)}</span></span>
+            <span class="flex flex-wrap gap-x-2 text-xs text-slate-500 dark:text-slate-400"><span data-noi18n>${glu(r.from.v)} → ${glu(r.to.v)}</span>${p
               ? `<span class="min-w-0 break-words" data-noi18n>${periodHours(p)} · ${escapeHTML(p.name)}</span><span>${p.carbs}g G</span>${walk >= 5 ? `<span>🚶 ${walk} min dans les 2 h</span>` : '<span>sans activité notée</span>'}`
               : '<span>aucun repas noté dans les 3 h avant</span>'}</span></button></li>`;
         }).join('')}</ul></div>` : hint('Aucune montée de 2 mmol/L ou plus en 2 h cette semaine.')}
@@ -11524,7 +11610,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       }
       const half = Math.min(5, Math.floor(all.length / 2));
       const list = (title, rows) => `<div><div class="text-xs font-bold text-slate-500 dark:text-slate-400">${title}</div><ul>${rows.map(m =>
-        `<li class="flex items-start justify-between gap-2 py-1"><span class="min-w-0 break-words text-slate-700 dark:text-slate-200" data-noi18n>${escapeHTML(m.name)} <span class="text-xs text-slate-400">+${m.rise.toFixed(1)} · ${m.carbs}g G · ×${m.n}</span></span>${noteChip(m.note)}</li>`).join('')}</ul></div>`;
+        `<li class="flex items-start justify-between gap-2 py-1"><span class="min-w-0 break-words text-slate-700 dark:text-slate-200" data-noi18n>${escapeHTML(m.name)} <span class="text-xs text-slate-400">+${glu(m.rise)} · ${m.carbs}g G · ×${m.n}</span></span>${noteChip(m.note)}</li>`).join('')}</ul></div>`;
       body.innerHTML = list('Meilleures notes · 30 jours', all.slice(0, half)) + list('Notes les plus basses · 30 jours', all.slice(-half).reverse()) + renderWalkCompare()
         + hint(NOTE_HELP) + hint('×1 = mesuré une seule fois, à confirmer.') + hint('🚶 = repas suivi d\'une marche ou de cardio, classé à part du même repas sans activité.');
     }
@@ -11533,12 +11619,14 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     const PAIR_COLORS = [['stroke-blue-600 dark:stroke-blue-500', 'bg-blue-600 dark:bg-blue-500'], ['stroke-amber-600', 'bg-amber-600']];
     function drawPairChart(box, lines) {
       const { width: W, height: H } = chartSize(box, 160);
+      lines = lines.map(l => l.map(q => ({ ...q, v: gluNum(q.v) })));
+      const unit = GLU_MG ? 20 : 1; // pas de l'échelle, dans l'unité affichée
       const vals = lines.flat().map(q => q.v);
-      const top = Math.max(2, Math.ceil(Math.max(...vals))), low = Math.min(0, Math.floor(Math.min(...vals)));
+      const top = Math.max(2 * unit, Math.ceil(Math.max(...vals) / unit) * unit), low = Math.min(0, Math.floor(Math.min(...vals) / unit) * unit);
       const end = Math.max(180, ...lines.flat().map(q => q.t));
-      const pL = 24, pR = 8, pT = 8, pB = 18;
+      const pL = GLU_MG ? 32 : 24, pR = 8, pT = 8, pB = 18;
       const X = (t) => pL + (t / end) * (W - pL - pR), Y = (v) => pT + ((top - v) / (top - low)) * (H - pT - pB);
-      const stepV = Math.max(1, Math.ceil((top - low) / 4)), marks = [];
+      const stepV = Math.max(1, Math.ceil((top - low) / unit / 4)) * unit, marks = [];
       for (let v = Math.ceil(low / stepV) * stepV; v <= top; v += stepV) marks.push(v);
       const hours = Array.from({ length: Math.floor(end / 60) + 1 }, (_, i) => i);
       box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-full" data-noi18n>
@@ -11577,7 +11665,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       body.innerHTML = `<div class="space-y-2">${select(0)}${select(1)}</div>
         <div><div class="text-xs text-slate-500 dark:text-slate-400">Variation depuis le début du repas, en mmol/L</div><div id="meal-pair-chart" class="w-full h-40"></div></div>
         <table class="w-full text-xs"><thead><tr><td></td>${dot(0)}${dot(1)}</tr></thead><tbody>
-          ${row('Note', x => (x.e.note === null ? '--' : `${x.e.note}/10`))}${row('Montée', x => riseText(x.e))}${row('Pic après', x => `${x.e.peakAt} min`)}${row('Glycémie au départ', x => x.e.base.toFixed(1))}${row('Glucides', x => `${x.p.carbs} g`)}${row('Marche ou cardio', x => (x.e.walkMin >= 5 ? `${x.e.walkMin} min` : x.e.walked ? '🚶' : '--'))}
+          ${row('Note', x => (x.e.note === null ? '--' : `${x.e.note}/10`))}${row('Montée', x => riseText(x.e))}${row('Pic après', x => `${x.e.peakAt} min`)}${row('Glycémie au départ', x => glu(x.e.base))}${row('Glucides', x => `${x.p.carbs} g`)}${row('Marche ou cardio', x => (x.e.walkMin >= 5 ? `${x.e.walkMin} min` : x.e.walked ? '🚶' : '--'))}
         </tbody></table>
         ${hint('Un seul essai de chaque repas ne suffit pas pour conclure : le sommeil, le stress et la glycémie de départ comptent aussi.')}`;
       drawPairChart(document.getElementById('meal-pair-chart'), pair.map(x => x.e.pts.map(q => ({ t: Math.max(0, q.t), v: q.v - x.e.base }))));
@@ -11839,7 +11927,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       let compare = '';
       if (pairs.length >= 8) {
         const h = Math.floor(pairs.length / 2);
-        const g = (l) => avgOf(l.map(n => n.glucose)).toFixed(1);
+        const g = (l) => glu(avgOf(l.map(n => n.glucose)));
         compare = `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-600 dark:text-slate-300 space-y-0.5">
           <div class="font-bold">Glycémie moyenne du matin</div>
           <div class="flex justify-between"><span>Après vos nuits les plus courtes</span><strong>${g(pairs.slice(0, h))}</strong></div>
@@ -11852,7 +11940,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
           <span class="w-20 shrink-0 text-slate-500 dark:text-slate-400">${formatDateFR(n.date)}</span>
           <span class="flex-1 h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><span class="block h-full rounded-full bg-indigo-500" style="width:${Math.round((n.mins / max) * 100)}%"></span></span>
           <strong class="w-12 text-right text-slate-800 dark:text-slate-100">${durText(n.mins)}</strong>
-          <span class="w-12 text-right text-rose-600 dark:text-rose-400">${n.glucose ? `🩸 ${n.glucose.toFixed(1)}` : ''}</span></li>`).join('')}</ul>
+          <span class="w-12 text-right text-rose-600 dark:text-rose-400">${n.glucose ? `🩸 ${glu(n.glucose)}` : ''}</span></li>`).join('')}</ul>
         ${compare}
         <p class="text-xs text-slate-400">Du dernier aliment noté au premier du matin. Une nuit n'apparaît pas si une heure manque.</p>`;
     }
@@ -12010,9 +12098,9 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       const stable = stableBefore(today, now);
       const low = pts.some(x => x.v < 4);
       if (low) items.push({ ok: false, text: 'Glycémie sous 4,0 dans la dernière heure' });
-      else if (cur && cur.v > 10) { items.push({ ok: false, text: `Glycémie à ${cur.v.toFixed(1)} : gardez le test pour un autre matin.` }); otherDay = true; }
+      else if (cur && cur.v > 10) { items.push({ ok: false, text: `Glycémie à ${glu(cur.v)} : gardez le test pour un autre matin.` }); otherDay = true; }
       else if (!stable) items.push({ ok: null, text: "Pas assez de lectures récentes : regardez si la flèche de l'app Libre est horizontale." });
-      else items.push({ ok: stable.ok, text: stable.ok ? `Courbe stable : ${cur.v.toFixed(1)}, écart de ${stable.gap.toFixed(1)} en 1 h` : `La courbe bouge encore : écart de ${stable.gap.toFixed(1)} en 1 h` });
+      else items.push({ ok: stable.ok, text: stable.ok ? `Courbe stable : ${glu(cur.v)}, écart de ${glu(stable.gap)} en 1 h` : `La courbe bouge encore : écart de ${glu(stable.gap)} en 1 h` });
 
       const no = items.some(x => x.ok === false), ask = items.some(x => x.ok === null);
       const verdict = low ? "Pas de test maintenant. Traitez d'abord l'hypoglycémie."
@@ -12028,7 +12116,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     let coachWalk = false; // façon : avec une marche après
     let coachFood = ''; // choix fait à la main ; vide = aliment proposé
     const testChip = (x) => (x.usable ? noteChip(x.e.note) : '<span class="px-2 py-0.5 rounded-md text-xs font-bold shrink-0 whitespace-nowrap bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">à refaire</span>');
-    const testFacts = (x) => (x.e ? `<span>départ ${x.e.base.toFixed(1)}</span><span>pic ${x.e.peak.toFixed(1)} après ${x.e.peakAt} min</span>${x.e.backAt ? `<span>retour après ${x.e.backAt} min</span>` : ''}` : '');
+    const testFacts = (x) => (x.e ? `<span>départ ${glu(x.e.base)}</span><span>pic ${glu(x.e.peak)} après ${x.e.peakAt} min</span>${x.e.backAt ? `<span>retour après ${x.e.backAt} min</span>` : ''}` : '');
     const testIssues = (x) => x.issues.map(i => `<span class="text-amber-700 dark:text-amber-300">${i}</span>`).join('');
 
     function renderCoach() {
@@ -12064,7 +12152,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
           <div class="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div class="h-full rounded-full bg-violet-600" style="width:${Math.round((min / TEST_MIN) * 100)}%"></div></div>
           <div class="flex flex-wrap justify-between gap-x-3 text-xs text-slate-500 dark:text-slate-400"><span>${durText(min)} sur 3h00</span><span>Fin à ${hhmm((x.t + TEST_MIN) % 1440)}</span></div>
           ${x.low ? '<p class="p-3 rounded-xl bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 font-semibold">Glycémie sous 4,0. Oubliez le test : prenez 15 g de sucre rapide et remesurez après 15 minutes.</p>'
-            : `<p class="text-slate-700 dark:text-slate-200">${change === null ? 'En attente des prochaines lectures du capteur.' : `<span>Départ</span> <strong data-noi18n>${x.base.v.toFixed(1)}</strong> · <span>maintenant</span> <strong data-noi18n>${x.last.v.toFixed(1)} (${signed(change)})</strong>`}</p>`}
+            : `<p class="text-slate-700 dark:text-slate-200">${change === null ? 'En attente des prochaines lectures du capteur.' : `<span>Départ</span> <strong data-noi18n>${glu(x.base.v)}</strong> · <span>maintenant</span> <strong data-noi18n>${glu(x.last.v)} (${gluChange(x.base.v, x.last.v)})</strong>`}</p>`}
           ${x.issues.length && !x.low ? `<p class="flex flex-wrap gap-x-2 text-xs"><span class="font-semibold text-slate-700 dark:text-slate-200">Ce test ne comptera pas :</span>${testIssues(x)}</p>` : ''}
           ${x.issues.length ? '' : `<p class="text-xs text-slate-500 dark:text-slate-400">${!x.walk ? "Seulement de l'eau, sans marche ni gym, jusqu'à la fin." : x.walkMin >= 10 ? "Marche notée. Seulement de l'eau et pas d'autre activité jusqu'à la fin." : "Marchez 15 minutes dans la première demi-heure. Ensuite, seulement de l'eau et pas d'autre activité."}</p>`}
           ${x.walk && x.walkMin < 10 && min >= 15 && min <= 120 && !x.low ? '<button type="button" id="btn-coach-walked" class="w-full py-2.5 rounded-xl bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 text-xs font-semibold">🚶 Je viens de marcher 15 minutes</button>' : ''}
@@ -12361,7 +12449,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       const gap = Math.round(Math.abs(a.rise - b.rise) * 10) / 10;
       const less = a.rise <= b.rise ? a : b;
       const verdict = a === b ? '' : gap < 0.5 ? '<p class="font-semibold text-slate-800 dark:text-slate-100">Montées semblables : moins de 0,5 mmol/L d\'écart.</p>'
-        : `<p class="font-semibold text-slate-800 dark:text-slate-100"><span data-noi18n>${escapeHTML(less.name)}</span> <span>: montée plus basse de ${gap.toFixed(1)} mmol/L</span></p>`;
+        : `<p class="font-semibold text-slate-800 dark:text-slate-100"><span data-noi18n>${escapeHTML(less.name)}</span> <span>: montée plus basse de ${glu(gap)} ${GLU_UNIT}</span></p>`;
       const notes = [];
       if (a !== b && Math.min(a.n, b.n) < 2) notes.push('À confirmer : il faut au moins 2 tests valables de chaque façon.');
       if (Math.abs(a.carbs - b.carbs) > Math.max(5, 0.15 * Math.max(a.carbs, b.carbs))) notes.push('Les glucides diffèrent : une partie de l\'écart peut venir de là.');
@@ -12382,10 +12470,10 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       const running = all.find(x => !x.done);
       const c = coachChecks();
       const out = [`COACH DE TESTS D'ALIMENTS — liste à tester : ${testFoods().map(f => { const n = all.filter(x => x.done && testKey(x.row.aliment) === testKey(f)); return `${f} (testé ${n.length} fois, ${n.filter(x => x.usable).length} valables)`; }).join(' ; ') || 'vide'} ; prochain proposé : ${nextTestFood(all) || 'aucun'}.`];
-      out.push(running ? `Test en cours : ${running.row.aliment}, commencé à ${hhmm(running.t)}, depuis ${Math.max(0, running.elapsed)} min${running.issues.length ? ` (${running.issues.join(', ')})` : ''}.`
-        : `État maintenant (${hhmm(nowMinutes())}) : ${c.verdict} ${c.items.map(x => `[${x.ok ? 'oui' : x.ok === null ? 'à vérifier' : 'non'}] ${x.text}`).join(' ')}`);
+      out.push(running ? `Test en cours : ${running.row.aliment}, commencé à ${hhmm(running.t)}, depuis ${Math.max(0, running.elapsed)} min${running.issues.length ? ` (${gluText(running.issues.join(', '))})` : ''}.`
+        : `État maintenant (${hhmm(nowMinutes())}) : ${c.verdict} ${c.items.map(x => `[${x.ok ? 'oui' : x.ok === null ? 'à vérifier' : 'non'}] ${gluText(x.text)}`).join(' ')}`);
       const done = all.filter(x => x.done).slice(0, 30);
-      out.push(done.length ? `Tests terminés (un seul aliment à jeun, 3 h de mesure) :\n${done.map(x => `- ${x.date} ${hhmm(x.t)} ${x.row.aliment.slice(0, 80)} (${Number(x.row.glucides) || 0} g glucides${x.walk ? `, suivi d'une marche voulue de ${x.walkMin} min` : ''}) : ${x.e ? `départ ${x.e.base.toFixed(1)}, ${riseText(x.e)}, pic ${x.e.peak.toFixed(1)} après ${x.e.peakAt} min${x.e.backAt ? `, retour après ${x.e.backAt} min` : ''}${x.usable && x.e.note !== null ? `, note ${x.e.note}/10` : ''}` : 'non mesuré'} — ${x.usable ? 'valable' : `à refaire (${x.issues.join(', ')})`}`).join('\n')}` : 'Aucun test terminé.');
+      out.push(done.length ? `Tests terminés (un seul aliment à jeun, 3 h de mesure) :\n${done.map(x => `- ${x.date} ${hhmm(x.t)} ${x.row.aliment.slice(0, 80)} (${Number(x.row.glucides) || 0} g glucides${x.walk ? `, suivi d'une marche voulue de ${x.walkMin} min` : ''}) : ${x.e ? `départ ${glu(x.e.base)}, ${riseText(x.e)}, pic ${glu(x.e.peak)} après ${x.e.peakAt} min${x.e.backAt ? `, retour après ${x.e.backAt} min` : ''}${x.usable && x.e.note !== null ? `, note ${x.e.note}/10` : ''}` : 'non mesuré'} — ${x.usable ? 'valable' : `à refaire (${gluText(x.issues.join(', '))})`}`).join('\n')}` : 'Aucun test terminé.');
       return out.join('\n');
     }
 
@@ -12449,8 +12537,8 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       const some = (k) => (now[k] || old[k] ? [now[k], old[k]] : [null, null]);
       const row = (key, icon, label, unit, dir, step, fmt, [a, b] = [now[key], old[key]]) => ({ key, icon, label, unit, dir, step, fmt, now: a, old: b, gain: a === null || b === null ? 0 : dir * (a - b) / step });
       const rows = [
-        row('glucose', '📈', 'Glycémie moyenne', 'mmol/L', -1, 0.3, dec(1)), row('tight', '🎯', 'Temps entre 3,9 et 7,8', '%', 1, 5, whole),
-        row('rise', '🍽️', 'Montée après les repas', 'mmol/L', -1, 0.4, dec(1)), row('poids', '⚖️', 'Poids moyen', state.unit, toGoal, state.unit === 'kg' ? 0.3 : 0.7, dec(1)),
+        row('glucose', '📈', 'Glycémie moyenne', GLU_UNIT, -1, 0.3, glu), row('tight', '🎯', 'Temps entre 3,9 et 7,8', '%', 1, 5, whole),
+        row('rise', '🍽️', 'Montée après les repas', GLU_UNIT, -1, 0.4, glu), row('poids', '⚖️', 'Poids moyen', state.unit, toGoal, state.unit === 'kg' ? 0.3 : 0.7, dec(1)),
         row('pas', '👟', 'Pas par jour', '', 1, 700, whole), row('minutes', '🚶', 'Marche et cardio', 'min', 1, 30, whole, some('minutes')),
         row('gymDays', '🏋️', 'Jours de musculation', '', 1, 1, whole, some('gymDays')), row('hard', '💓', 'Jours de cardio soutenu', '', 1, 1, whole, some('hard')),
         row('glucides', '🥦', 'Glucides par jour', 'g', state.macroTargets.carbs ? -1 : 0, 15, whole), row('proteines', '🍗', 'Protéines par jour', 'g', state.macroTargets.protein ? 1 : 0, 12, whole)
@@ -12484,15 +12572,15 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
         : fast ? { ...line(poids), sub: 'Perte rapide : plus de 1 % en une semaine. Gardez assez de protéines et parlez-en à votre médecin si cela continue.' }
         : now.bp && (now.bp.sys >= 130 || now.bp.dia >= 80) ? { label: 'Pression moyenne', val: `${now.bp.sys}/${now.bp.dia}`, key: 'bp', sub: 'Au-dessus de 130/80. À montrer à votre médecin si cela dure.' }
         : worse.length ? line(worse[0])
-        : rise ? { label: 'Plus forte montée', val: `+${rise.rise.toFixed(1)} mmol/L`, key: 'rise', day: shiftDateISO(monday, n - 1 + Math.floor(rise.to.t / 1440)), user: meal ? meal.name : '' }
+        : rise ? { label: 'Plus forte montée', val: `+${glu(rise.rise)} ${GLU_UNIT}`, key: 'rise', day: shiftDateISO(monday, n - 1 + Math.floor(rise.to.t / 1440)), user: meal ? meal.name : '' }
         : { text: 'Rien à signaler.' };
 
       const study = walkStudy(), dates = new Set(now.dates);
       const walks = study.meals.filter(m => dates.has(m.date) && m.gain !== null && m.min >= 5);
       const walkGain = walks.length ? avgOf(walks.map(m => m.gain)) : 0;
       const good = notedMeals(now.dates).filter(x => x.p.carbs >= 20).sort((a, b) => b.e.note - a.e.note || a.e.rise - b.e.rise)[0];
-      const best = walks.length >= 2 && walkGain <= -WALK_GAIN ? { label: 'Marcher après manger', val: `${signed(walkGain)} mmol/L`, key: 'walk', sub: `${walks.length} repas, comparés à vos repas semblables sans marche.` }
-        : good && good.e.note >= 7 ? { label: 'Repas bien toléré', val: `+${good.e.rise.toFixed(1)} mmol/L`, key: 'meal', user: good.p.name, sub: `${Math.round(good.p.carbs)} g de glucides, note ${good.e.note}/10` }
+      const best = walks.length >= 2 && walkGain <= -WALK_GAIN ? { label: 'Marcher après manger', val: `${gluSigned(walkGain)} ${GLU_UNIT}`, key: 'walk', sub: `${walks.length} repas, comparés à vos repas semblables sans marche.` }
+        : good && good.e.note >= 7 ? { label: 'Repas bien toléré', val: `+${glu(good.e.rise)} ${GLU_UNIT}`, key: 'meal', user: good.p.name, sub: `${Math.round(good.p.carbs)} g de glucides, note ${good.e.note}/10` }
         : { text: 'Pas encore assez de données pour le dire.' };
 
       // Peu de résultat pour le temps : marches plus longues que nécessaire, ou exercice sans progrès (jamais pendant une perte de poids)
@@ -12521,7 +12609,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
         const done = now.dates.filter(d => challengeAuto({ kind: k, target: 0, days: {} }, d) === true).length;
         return { k, n: m.length, v: m.length ? avgOf(m.map(x => x.v)) : 0, done };
       }).filter(x => x.n >= 3 && x.v >= 2 && x.done < 4 && !recent(x.k)).sort((a, b) => b.v - a.v);
-      if (kinds.length) return { kind: kinds[0].k, why: CHALLENGES[kinds[0].k].measure, val: `+${kinds[0].v.toFixed(1)} mmol/L` };
+      if (kinds.length) return { kind: kinds[0].k, why: CHALLENGES[kinds[0].k].measure, val: `+${glu(kinds[0].v)} ${GLU_UNIT}` };
       const late = now.dates.filter(d => state.nourriture.some(f => f.date === d && breaksFast(f) && heureToMinutes(f.heure) >= 1200)).length;
       if (late >= 3 && !recent('soir')) return { kind: 'soir', why: 'Soirs avec un aliment après 20 h', val: String(late) };
       const carbs = rows.find(x => x.key === 'glucides'), steps = rows.find(x => x.key === 'pas');
@@ -12532,9 +12620,9 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     const HEALTH_POINTS = [['win', '🏆', 'Victoire'], ['watch', '👀', 'À surveiller'], ['best', '👍', 'Ce qui a le mieux marché'], ['low', '⏱️', 'Peu de résultat pour le temps'], ['next', '🧪', 'Expérience à essayer']];
     // Les mêmes chiffres en texte, pour Gemini et le conseiller
     function healthFacts(h) {
-      const point = (k) => { const x = h[k]; return x.text || (x.kind ? `${CHALLENGES[x.kind].name}${x.active ? ' (défi en cours)' : ` (raison : ${x.why} ${x.val})`}` : `${x.label} : ${x.val}${x.user ? ` (${x.user.slice(0, 80)})` : ''}${x.sub ? `. ${x.sub}` : ''}`); };
+      const point = (k) => { const x = h[k]; return (x.text && gluFixed(x.text)) || (x.kind ? `${CHALLENGES[x.kind].name}${x.active ? ' (défi en cours)' : ` (raison : ${x.why} ${x.val})`}` : `${gluFixed(x.label)} : ${x.val}${x.user ? ` (${x.user.slice(0, 80)})` : ''}${x.sub ? `. ${x.sub}` : ''}`); };
       return [...HEALTH_POINTS.map(([k, , name]) => `${name} : ${point(k)}`),
-        ...h.rows.filter(x => x.now !== null).map(x => `${x.label} : ${x.fmt(x.now)}${x.unit ? ` ${x.unit}` : ''}${x.old === null ? '' : ` (semaine d'avant : ${x.fmt(x.old)})`}`)];
+        ...h.rows.filter(x => x.now !== null).map(x => `${gluFixed(x.label)} : ${x.fmt(x.now)}${x.unit ? ` ${x.unit}` : ''}${x.old === null ? '' : ` (semaine d'avant : ${x.fmt(x.old)})`}`)];
     }
     // Un nombre absent des faits = inventé : le texte est refusé
     const numbersIn = (t) => (String(t).replace(/(\d)[\s\u00a0\u202f](?=\d{3}(?!\d))/g, '$1').match(/\d+(?:[.,]\d+)?/g) || []).map(x => Number(x.replace(',', '.')));
@@ -12667,7 +12755,7 @@ ${facts}` }] }] }, 25000);
       return `<svg viewBox="0 0 ${W} ${H}" class="block w-full" ${print ? '' : `style="height:${H}px"`} data-noi18n aria-hidden="true">
         ${[0, 6, 12, 18, 24].map(h => `<line x1="${x(h * 60).toFixed(1)}" x2="${x(h * 60).toFixed(1)}" y1="${pT}" y2="${H - pB}" class="${c('stroke-slate-200', 'dark:stroke-slate-800')}"/><text x="${x(h * 60).toFixed(1)}" y="${H - 4}" text-anchor="${h ? h === 24 ? 'end' : 'middle' : 'start'}" class="${text} text-[11px]">${h}h</text>`).join('')}
         ${band(0, 4, c('fill-blue-100', 'dark:fill-blue-950'), '90')}${band(1, 3, c('fill-blue-300', 'dark:fill-blue-800'), '50')}
-        ${[3.9, 7.8, 10].map(v => `<line x1="${pL}" x2="${W - pR}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="${c('stroke-emerald-600/60', 'dark:stroke-emerald-500/60')}"/><text x="${pL - 4}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" class="${text} text-[11px]">${v}</text>`).join('')}
+        ${[3.9, 7.8, 10].map(v => `<line x1="${pL}" x2="${W - pR}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="${c('stroke-emerald-600/60', 'dark:stroke-emerald-500/60')}"/><text x="${pL - 4}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" class="${text} text-[11px]">${gluAxis(v)}</text>`).join('')}
         ${runs.map(l => (l.length > 1 ? `<polyline data-median fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" class="${c('stroke-blue-700', 'dark:stroke-blue-300')}" points="${l.map(s => pt(s, 2)).join(' ')}"/>` : '')).join('')}
         ${!print && typicalAt !== null && d.slots[typicalAt] ? `<line x1="${x(typicalAt * TYPICAL_STEP).toFixed(1)}" x2="${x(typicalAt * TYPICAL_STEP).toFixed(1)}" y1="${pT}" y2="${H - pB}" class="stroke-slate-400 dark:stroke-slate-500"/><circle cx="${x(typicalAt * TYPICAL_STEP).toFixed(1)}" cy="${y(d.slots[typicalAt].q[2]).toFixed(1)}" r="5" stroke-width="2" class="fill-blue-700 dark:fill-blue-300 stroke-white dark:stroke-slate-900"/>` : ''}
       </svg>`;
@@ -12700,13 +12788,13 @@ ${facts}` }] }] }, 25000);
         return;
       }
       const { c, d } = typicalNow, at = typicalAt === null ? null : d.slots[typicalAt];
-      const n1 = (v) => v.toFixed(1);
+      const n1 = glu;
       const stat = (label, v, sub) => `<div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60"><span>${label}</span><div class="text-lg font-bold text-slate-900 dark:text-white" data-noi18n>${v}</div>${sub ? `<span class="text-slate-400">${sub}</span>` : ''}</div>`;
       const line = (label, s, val) => `<div class="flex justify-between gap-2"><span>${label}</span><strong class="text-slate-800 dark:text-slate-100 text-right"><span>vers ${hhmm(s.t % 1440)}</span> · <span data-noi18n>${val}</span></strong></div>`;
       box.innerHTML = `<div class="grid grid-cols-2 gap-2 text-center text-xs text-slate-500 dark:text-slate-400">
           ${stat('Entre 3,9 et 7,8', `${c.tight} %`)}${stat('Entre 3,9 et 10,0', `${c.inRange} %`)}${stat('Moyenne', n1(c.avg))}${stat('Variabilité (CV)', `${c.cv} %`, c.cv <= 36 ? 'stable (36 % ou moins)' : 'au-dessus de 36 %')}</div>
         <div id="typical-read" role="status" class="h-9 flex flex-col justify-center text-xs text-slate-500 dark:text-slate-400">${at
-          ? `<div><strong class="text-sm text-slate-900 dark:text-white" data-noi18n>${hhmm(at.t % 1440)} · ${n1(at.q[2])} mmol/L</strong></div><div><span>la moitié des jours entre ${n1(at.q[1])} et ${n1(at.q[3])}</span></div>`
+          ? `<div><strong class="text-sm text-slate-900 dark:text-white" data-noi18n>${hhmm(at.t % 1440)} · ${n1(at.q[2])} ${GLU_UNIT}</strong></div><div><span>la moitié des jours entre ${n1(at.q[1])} et ${n1(at.q[3])}</span></div>`
           : 'Touchez la courbe pour lire une heure.'}</div>
         <div id="typical-chart" class="touch-pan-y select-none">${typicalSVG(d, Math.max(240, box.clientWidth || 330), 180)}</div>
         ${typicalLegend()}
@@ -12867,7 +12955,7 @@ ${facts}` }] }] }, 25000);
     function challengeTable(c, r) {
       const cell = (v, n) => `<span class="text-right" data-noi18n><strong class="text-slate-800 dark:text-slate-100">${v}</strong> <span class="text-slate-400">×${n}</span></span>`;
       const row = (label, x, y) => `<span>${label}</span>${x}${y}`;
-      const val = (s) => cell(s.n ? `${isMealChallenge(c.kind) ? '+' : ''}${s.v.toFixed(1)}` : '--', s.n);
+      const val = (s) => cell(s.n ? `${isMealChallenge(c.kind) ? '+' : ''}${glu(s.v)}` : '--', s.n);
       const score = (s) => cell(s.score.n ? Math.round(s.score.v) : '--', s.score.n);
       const carbs = r.a.carbs !== null && r.b.carbs !== null;
       const plain = (v) => `<span class="text-right" data-noi18n>${v}</span>`;
@@ -12892,13 +12980,13 @@ ${facts}` }] }] }, 25000);
       return new Date(y, m - 1, d).toLocaleDateString(APP_LOCALE, { weekday: 'short' }).replace('.', '');
     }
     function challengeVerdict(c, r) {
-      const by = r.diff === null ? '' : Math.abs(r.diff).toFixed(1);
+      const by = r.diff === null ? '' : glu(Math.abs(r.diff));
       const text = {
         few: `Défi réussi ${r.wins} jour${r.wins > 1 ? 's' : ''} sur 7 : trop peu pour juger de son effet.`,
         data: 'Pas assez de journées mesurées par le capteur pour conclure.',
         same: 'Pas de différence nette avec la semaine d\'avant.',
-        better: `Plus basse de ${by} mmol/L que la semaine d'avant.`,
-        worse: `Plus haute de ${by} mmol/L que la semaine d'avant.`
+        better: `Plus basse de ${by} ${GLU_UNIT} que la semaine d'avant.`,
+        worse: `Plus haute de ${by} ${GLU_UNIT} que la semaine d'avant.`
       }[r.verdict];
       const label = ['same', 'better', 'worse'].includes(r.verdict) ? `<span class="block text-xs text-slate-500 dark:text-slate-400">${CHALLENGES[c.kind].measure}</span>` : '';
       return `<div class="text-sm font-semibold ${r.verdict === 'better' ? LEVEL_STYLES.ok.text : 'text-slate-800 dark:text-slate-100'}">${label}<span>${text}</span></div>`;
@@ -13009,11 +13097,11 @@ ${facts}` }] }] }, 25000);
     });
     function describeChallengesForAI() {
       if (!state.challenges.length) return '';
-      const val = (c, s) => (s.n ? `${isMealChallenge(c.kind) ? '+' : ''}${s.v.toFixed(1)} (${s.n} jours mesurés${s.carbs === null ? '' : `, ${s.carbs} g de glucides en moyenne`})` : 'non mesuré');
+      const val = (c, s) => (s.n ? `${isMealChallenge(c.kind) ? '+' : ''}${glu(s.v)} (${s.n} jours mesurés${s.carbs === null ? '' : `, ${s.carbs} g de glucides en moyenne`})` : 'non mesuré');
       const score = (s) => (s.score.n ? `${Math.round(s.score.v)}/100` : 'non mesurée');
       return 'DÉFIS D\'UNE SEMAINE (7 jours, comparés aux 7 jours d\'avant ; une semaine ne prouve pas la cause) :\n' + state.challenges.slice(0, 6).map(c => {
         const r = challengeResult(c);
-        return `- ${c.start} ${c.name || CHALLENGES[c.kind].name}${c.target ? ` (objectif ${c.target})` : ''} : ${r.done ? 'terminé' : 'en cours'}, réussi ${r.wins} jours sur 7 ; ${CHALLENGES[c.kind].measure.toLowerCase()} ${val(c, r.a)} avant, ${val(c, r.b)} pendant ; note du jour ${score(r.a)} avant, ${score(r.b)} pendant ; jours sous 3,9 : ${r.a.lows} avant, ${r.b.lows} pendant.`;
+        return `- ${c.start} ${c.name || CHALLENGES[c.kind].name}${c.target ? ` (objectif ${c.target})` : ''} : ${r.done ? 'terminé' : 'en cours'}, réussi ${r.wins} jours sur 7 ; ${CHALLENGES[c.kind].measure.toLowerCase()} ${val(c, r.a)} avant, ${val(c, r.b)} pendant ; note du jour ${score(r.a)} avant, ${score(r.b)} pendant ; jours sous ${gs(3.9)} : ${r.a.lows} avant, ${r.b.lows} pendant.`;
       }).join('\n');
     }
 
@@ -13789,7 +13877,7 @@ ${facts}` }] }] }, 25000);
               <div class="flex items-center gap-1.5 flex-wrap">
                 ${hasBP ? `<span class="px-2 py-0.5 rounded-md text-xs font-bold ${LEVEL_STYLES[classifyBP(item.systolique, item.diastolique).level].chip}">❤️ ${item.systolique || '--'}/${item.diastolique || '--'} mmHg</span>` : ''}
                 ${Number(item.pouls) > 0 ? `<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">💓 ${item.pouls} bpm</span>` : ''}
-                ${hasGluc ? `<span class="px-2 py-0.5 rounded-md text-xs font-bold ${LEVEL_STYLES[classifyGlucose(item.glucose, item.contexte).level].chip}">🩸 ${Number(item.glucose).toFixed(1)} mmol/L</span>` : ''}
+                ${hasGluc ? `<span class="px-2 py-0.5 rounded-md text-xs font-bold ${LEVEL_STYLES[classifyGlucose(item.glucose, item.contexte).level].chip}">🩸 ${glu(Number(item.glucose))} ${GLU_UNIT}</span>` : ''}
                 ${hasGluc && item.contexte ? `<span class="px-1.5 py-0.5 rounded text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">${escapeHTML(item.contexte)}</span>` : ''}
                 ${hasKetone(item) ? `<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"><span>🌬️ Cétones</span> <span data-noi18n>${ketoneText(item)}</span></span>` : ''}
               </div>
@@ -14526,7 +14614,7 @@ ${facts}` }] }] }, 25000);
           const parts = [];
           if (item.systolique || item.diastolique) parts.push(`${item.systolique || '--'}/${item.diastolique || '--'} mmHg`);
           if (item.pouls) parts.push(`${item.pouls} bpm`);
-          if (item.glucose) parts.push(`${item.glucose} mmol/L (${escapeHTML(item.contexte || 'Autre')})`);
+          if (item.glucose) parts.push(`${glu(item.glucose)} ${GLU_UNIT} (${escapeHTML(item.contexte || 'Autre')})`);
           if (hasKetone(item)) parts.push(`🌬️ Cétones ${ketoneText(item)}`);
           if (item.note) parts.push(escapeHTML(item.note));
           summary = `<strong>${parts.join(' · ')}</strong>`;
@@ -14587,7 +14675,7 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
 - nourriture : aliments, collations, boissons ou repas (même un simple nom de produit québécois/français sans verbe : suppose 1 portion standard et estime glucides totaux en g (fibres incluses), fibres en g, proteines en g, lipides en g, calories en kcal). Donne toujours portion : le poids total estimé en g, ou le volume total en ml pour une boisson ou un liquide, jamais 0, avec unite "g" ou "ml". Indique statut "prevu" seulement si prévu/à venir, sinon "mange".
 - entrainement : activités physiques (type parmi Musculation, Marche, Cardio, Mobilité, Autre). Si l'utilisateur cite une machine de musculation, renseigne categorie ("Push", "Pull", "Leg" ou "Divers" pour le gainage, les isométriques et les étirements), machine (nom exact de la liste si possible), poids, series (1 par défaut si non précisé), reps (en secondes pour une position tenue comme la planche); sinon duree en minutes, pas, note, et categorie "Soutenu" seulement si l'utilisateur dit qu'une marche ou un cardio était soutenu, intense ou essoufflant.
 - sante : médicaments ou suppléments pris (categorie "medicament" ou "supplement", nom, dose, note).
-- constantes : mesures de pression artérielle (systolique, diastolique, pouls en bpm) et/ou glucose sanguin en mmol/L (glucose, contexte parmi "À jeun", "Avant repas", "Après repas (2h)", "Au coucher", "Autre", note), et/ou corps cétoniques mesurés au souffle (cetones : le nombre donné, sans le convertir ; cetonesUnite : "ppm" ou "mmol/L" seulement si l'utilisateur la dit, sinon vide).`;
+- constantes : mesures de pression artérielle (systolique, diastolique, pouls en bpm) et/ou glucose sanguin (glucose : le nombre donné, sans le convertir ; glucoseUnite : "mmol/L" ou "mg/dL" seulement si l'utilisateur la dit, sinon vide ; contexte parmi "À jeun", "Avant repas", "Après repas (2h)", "Au coucher", "Autre", note), et/ou corps cétoniques mesurés au souffle (cetones : le nombre donné, sans le convertir ; cetonesUnite : "ppm" ou "mmol/L" seulement si l'utilisateur la dit, sinon vide).`;
 
       const payload = {
         systemInstruction: { parts: [{ text: systemInstruction + aiLangNote('saisie') }] },
@@ -14668,6 +14756,7 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
                     diastolique: { type: 'NUMBER' },
                     pouls: { type: 'NUMBER' },
                     glucose: { type: 'NUMBER' },
+                    glucoseUnite: { type: 'STRING' },
                     cetones: { type: 'NUMBER', nullable: true },
                     cetonesUnite: { type: 'STRING' },
                     contexte: { type: 'STRING' },
@@ -14751,7 +14840,7 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
           const sys = Math.round(Number(c.systolique) || 0);
           const dia = Math.round(Number(c.diastolique) || 0);
           const pouls = Math.round(Number(c.pouls) || 0);
-          const gluc = Number(c.glucose) || 0;
+          const gluc = gluFromSpeech(c.glucose, c.glucoseUnite);
           // Unité non dite : ppm. Un 0 seul peut être un vide rempli par l'IA : ignoré.
           const ket = readKetone({ cetones: Number(c.cetones) > 0 ? c.cetones : '', cetonesUnite: c.cetonesUnite || 'ppm' });
           if (sys || dia || pouls || gluc || hasKetone(ket)) {
@@ -14761,7 +14850,7 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
               systolique: sys,
               diastolique: dia,
               pouls,
-              glucose: gluc ? Number(gluc.toFixed(1)) : 0,
+              glucose: gluc,
               cetones: ket.cetones,
               cetonesUnite: ket.cetonesUnite,
               contexte: gluc ? (['À jeun', 'Avant repas', 'Après repas (2h)', 'Au coucher', 'Autre'].includes(c.contexte) ? c.contexte : 'Autre') : '',
@@ -15159,7 +15248,8 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
     // Unités des laboratoires québécois. min et max : limites de saisie (erreur de frappe ou d'unité), pas des valeurs normales.
     const LAB_TESTS = {
       a1c: { name: 'A1c', unit: '%', min: 3, max: 20, main: true },
-      glu: { name: 'Glucose à jeun', unit: 'mmol/L', min: 1, max: 60, main: true },
+      glu: { name: 'Glucose à jeun', unit: GLU_UNIT, // gardé en mmol/L ; labShow et labRead convertissent
+        min: 1, max: 60, main: true },
       ldl: { name: 'Cholestérol LDL', unit: 'mmol/L', min: 0.1, max: 15, main: true },
       hdl: { name: 'Cholestérol HDL', unit: 'mmol/L', min: 0.1, max: 6, main: true },
       chol: { name: 'Cholestérol total', unit: 'mmol/L', min: 0.5, max: 25, main: true },
@@ -15187,7 +15277,10 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
       return key === 'a1c' && n !== null && n >= 0.03 && n <= 0.2 ? Number((n * 100).toFixed(2)) : n;
     };
     const labInRange = (key, n) => n !== null && n >= LAB_TESTS[key].min && n <= LAB_TESTS[key].max;
+    const labShow = (key, n) => (GLU_MG && key === 'glu' && n !== null && n !== undefined ? Math.round(n * GLU_K) : n);
+    const labRead = (key, n) => (GLU_MG && key === 'glu' && n !== null ? Math.round(n / GLU_K * 100) / 100 : n);
     const labFmt = (n, key) => {
+      if (GLU_MG && key === 'glu') return String(labShow(key, n));
       const s = String(Number(n.toFixed(3)));
       return LAB_TESTS[key] && !LAB_TESTS[key].int && !s.includes('.') ? `${s}.0` : s;
     };
@@ -15247,7 +15340,7 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
     const labRefText = (key) => {
       const r = state.labs.refs[key];
       if (!r) return '';
-      const f = (n) => String(Number(n.toFixed(3)));
+      const f = (n) => String(Number(labShow(key, n).toFixed(3)));
       return r.min === null ? `≤ ${f(r.max)}` : r.max === null ? `≥ ${f(r.min)}` : `${f(r.min)} – ${f(r.max)}`;
     };
 
@@ -15298,7 +15391,7 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
       ['a1c', 'ldl', 'tg'].forEach(k => add(LAB_TESTS[k].name, c => (c.t && k in c.t.values ? labFmt(c.t.values[k], k) : null), () => '', true));
       const labRows = rows.length;
       add('A1c estimée par le capteur', c => (c.h.gmi === null ? null : `≈ ${c.h.gmi.toFixed(1)}`), c => daysText(c.h.sensorDays));
-      add('Glycémie moyenne', c => (c.h.glucose === null ? null : c.h.glucose.toFixed(1)), c => daysText(c.h.sensorDays));
+      add('Glycémie moyenne', c => (c.h.glucose === null ? null : glu(c.h.glucose)), c => daysText(c.h.sensorDays));
       add('Poids', c => (c.h.weight === null ? null : `${c.h.weight.toFixed(1)} ${state.unit}`));
       add('Glucides par jour', c => (c.h.carbs === null ? null : `${num(c.h.carbs)} g`), c => daysText(c.h.carbDays));
       add('Pas par jour', c => (c.h.steps === null ? null : num(c.h.steps)), c => daysText(c.h.stepDays));
@@ -15353,7 +15446,7 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
       }
       const rows = series.map(s => {
         const p = s.points.at(-1), prev = s.points.at(-2), out = labOutside(s.key, p.v), open = labOpen === s.key;
-        const diff = prev ? Number((p.v - prev.v).toFixed(3)) : null;
+        const diff = prev ? Number((labShow(s.key, p.v) - labShow(s.key, prev.v)).toFixed(3)) : null;
         const r = state.labs.refs[s.key] || {};
         const refInput = (id, label, v) => `<label class="flex-1 min-w-0 text-xs text-slate-500 dark:text-slate-400"><span>${label}</span><input ${id} type="number" inputmode="decimal" step="any" min="0" value="${v ?? ''}" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100" /></label>`;
         return `<li>
@@ -15372,7 +15465,7 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
             ${s.points.length < 2 ? '<p class="text-xs text-slate-500 dark:text-slate-400">La tendance apparaîtra au deuxième résultat.</p>' : ''}
             <form data-lab-ref="${escapeHTML(s.key)}" class="space-y-2">
               <p class="text-xs text-slate-500 dark:text-slate-400">Mon repère : la cible donnée par votre médecin, ou les valeurs de référence de la feuille du laboratoire.</p>
-              <div class="flex items-end gap-2">${refInput('data-ref-min', 'Minimum', r.min)}${refInput('data-ref-max', 'Maximum', r.max)}<button type="submit" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Enregistrer</button></div>
+              <div class="flex items-end gap-2">${refInput('data-ref-min', 'Minimum', labShow(s.key, r.min))}${refInput('data-ref-max', 'Maximum', labShow(s.key, r.max))}<button type="submit" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Enregistrer</button></div>
             </form></div>` : ''}
         </li>`;
       }).join('');
@@ -15407,7 +15500,8 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
     });
     document.getElementById('labs-view').addEventListener('submit', (e) => {
       e.preventDefault();
-      const min = labNum(e.target.querySelector('[data-ref-min]').value), max = labNum(e.target.querySelector('[data-ref-max]').value);
+      const refAt = (id) => labRead(e.target.dataset.labRef, labNum(e.target.querySelector(`[${id}]`).value));
+      const min = refAt('data-ref-min'), max = refAt('data-ref-max');
       if (min !== null && max !== null && min > max) { showToast('Le minimum dépasse le maximum.'); return; }
       saveLabs({ refs: { ...state.labs.refs, [e.target.dataset.labRef]: { min, max } } });
       showToast(min === null && max === null ? 'Repère retiré' : 'Repère enregistré !');
@@ -15445,7 +15539,7 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
       ['btn-labs-camera', 'btn-labs-file'].forEach(id => { document.getElementById(id).disabled = busy; });
     }
     function fillLabForm(values, extra) {
-      Object.entries(values).forEach(([k, v]) => { labField(k).value = v; });
+      Object.entries(values).forEach(([k, v]) => { labField(k).value = labShow(k, v); });
       extra.forEach(addLabExtraRow);
       if (extra.length || Object.keys(values).some(k => !LAB_TESTS[k].main)) showMoreLabs(true);
     }
@@ -15486,7 +15580,7 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
       for (const k of Object.keys(LAB_TESTS)) {
         const el = labField(k);
         if (el.value === '' && !el.validity.badInput) continue;
-        const n = labValue(k, el.value);
+        const n = labRead(k, labValue(k, el.value));
         if (!labInRange(k, n)) {
           if (!LAB_TESTS[k].main) showMoreLabs(true);
           showToast(`Vérifiez ${tr(LAB_TESTS[k].name)} : valeur attendue en ${LAB_TESTS[k].unit}`);
@@ -15570,8 +15664,11 @@ Si la feuille montre plusieurs dates, prends seulement la plus récente.` }, ...
           if (raw === null) return;
           const def = Object.hasOwn(LAB_TESTS, x.code) ? LAB_TESTS[x.code] : null;
           // Autre unité que celle de l'app : gardé à part, tel qu'écrit, plutôt que mal classé
-          const sameUnit = def && (x.code === 'dfge' || x.code === 'a1c' || labUnit(x.unite) === labUnit(def.unit));
-          const n = def && sameUnit ? labValue(x.code, raw) : null;
+          // Une feuille peut être dans l'autre unité que l'affichage : la glycémie est lue dans l'unité écrite
+          const gluMg = x.code === 'glu' && labUnit(x.unite) === 'mg/dl';
+          const sameUnit = def && (x.code === 'glu' ? gluMg || labUnit(x.unite) === 'mmol/l' : x.code === 'dfge' || x.code === 'a1c' || labUnit(x.unite) === labUnit(def.unit));
+          const toKept = (v) => (gluMg && v !== null ? Math.round(v / GLU_K * 100) / 100 : v);
+          const n = def && sameUnit ? toKept(labValue(x.code, raw)) : null;
           let key;
           if (def && labInRange(x.code, n) && !(x.code in values)) { values[x.code] = n; key = x.code; }
           else {
@@ -15580,7 +15677,8 @@ Si la feuille montre plusieurs dates, prends seulement la plus récente.` }, ...
             extra.push(row);
             key = labExtraKey(row);
           }
-          const min = labValue(key, x.refMin), max = labValue(key, x.refMax);
+          const refOf = (v) => (key === 'glu' ? toKept(labValue(key, v)) : labValue(key, v));
+          const min = refOf(x.refMin), max = refOf(x.refMax);
           if (min !== null || max !== null) refs[key] = { min, max };
         });
         const n = Object.keys(values).length + extra.length;
@@ -16151,7 +16249,7 @@ ${text}` }] }],
         row('Tour de taille', waistUnit(), a.waist, b.waist, 1),
         row('Pression, systolique', 'mm Hg', a.bp?.sys, b.bp?.sys, 0),
         row('Pression, diastolique', 'mm Hg', a.bp?.dia, b.bp?.dia, 0),
-        row('Glycémie moyenne du capteur', 'mmol/L', a.sensor?.avg, b.sensor?.avg, 1),
+        row('Glycémie moyenne du capteur', GLU_UNIT, gluNum(a.sensor?.avg), gluNum(b.sensor?.avg), GLU_MG ? 0 : 1),
         row('Temps de 3,9 à 10,0', '%', a.sensor?.inRange, b.sensor?.inRange, 0),
         row('Temps sous 3,9', '%', a.sensor?.low, b.sensor?.low, 0),
         row('Pas par jour', '', a.steps, b.steps, 0)
@@ -16484,7 +16582,7 @@ ${buildHealthContext()}` }] }],
         const rises = e.map(x => x.rise), back = e.map(x => x.backAt).filter(Boolean);
         return [`<strong>${user(g.name)}</strong>${sub(`${g.carbs}g G`)}`,
           `<strong>${g.tests.length}</strong>${g.n < g.tests.length ? sub(`${g.n} valable${g.n > 1 ? 's' : ''}`) : ''}`,
-          g.n ? `<strong>${riseText(g)}</strong>${g.n > 1 ? sub(`<span class="whitespace-nowrap">${Math.min(...rises).toFixed(1)} – ${Math.max(...rises).toFixed(1)}</span>`) : ''}` : '--',
+          g.n ? `<strong>${riseText(g)}</strong>${g.n > 1 ? sub(`<span class="whitespace-nowrap">${glu(Math.min(...rises))} – ${glu(Math.max(...rises))}</span>`) : ''}` : '--',
           g.n ? `${Math.round(avgOf(e.map(x => x.peakAt)))} min${back.length === g.n ? sub(`retour ${Math.round(avgOf(back))} min`) : sub('sans retour en 3 h')}` : '--',
           g.note === null ? '--' : `${g.note.toFixed(1)}/10`];
       });
@@ -16503,7 +16601,7 @@ ${buildHealthContext()}` }] }],
           <p class="text-xs text-slate-500 mt-1">Point plein : test valable. Point vide : test à refaire.</p></section>` : '<p class="text-slate-500">Aucun test terminé dans cette période.</p>'}
         ${never.length ? `<section>${reportHeading(testReportDays ? 'Pas testés dans cette période' : 'Pas encore testés')}<ul class="list-disc pl-5" data-noi18n>${never.map(f => `<li>${escapeHTML(f)}</li>`).join('')}</ul></section>` : ''}
         ${tests.length ? `<section>${reportHeading('Tous les tests')}${reportTable(['Date', 'Aliment', 'Départ', 'Montée', 'Résultat'], tests.map(x => [
-          `${reportDate(x.date)}${sub(hhmm(x.t))}`, user(x.name), x.e ? x.e.base.toFixed(1) : '--', x.e ? riseText(x.e) : '--',
+          `${reportDate(x.date)}${sub(hhmm(x.t))}`, user(x.name), x.e ? glu(x.e.base) : '--', x.e ? riseText(x.e) : '--',
           x.usable ? '<span>valable</span>' : `<span>à refaire</span>${x.issues.map(sub).join('')}`]))}</section>` : ''}`;
     }
 
@@ -16545,7 +16643,7 @@ ${buildHealthContext()}` }] }],
       const gl = cons.filter(c => Number(c.glucose) > 0);
       const glRows = ['À jeun', 'Avant repas', 'Après repas (2h)', 'Au coucher', 'Autre'].map(ctx => {
         const v = gl.filter(c => (c.contexte || 'Autre') === ctx).map(c => Number(c.glucose));
-        return v.length ? [ctx, `<strong>${avgOf(v).toFixed(1)}</strong>`, range(v, 1), String(v.length)] : null;
+        return v.length ? [ctx, `<strong>${glu(avgOf(v))}</strong>`, `${glu(Math.min(...v))} – ${glu(Math.max(...v))}`, String(v.length)] : null;
       }).filter(Boolean);
 
       // Poids
@@ -16587,7 +16685,7 @@ ${buildHealthContext()}` }] }],
           const c = cgmSummary(days);
           if (!c) return '';
           const d = typicalDay(days);
-          return `<p class="font-semibold mt-2">Capteur en continu</p>${table(['Jours avec lectures', 'Moyenne', 'Min – Max', 'Variabilité (CV)'], [[String(c.days), `<strong>${c.avg.toFixed(1)}</strong>`, `${c.min.toFixed(1)} – ${c.max.toFixed(1)}`, c.cv === null ? '--' : `${c.cv} %`]])}
+          return `<p class="font-semibold mt-2">Capteur en continu</p>${table(['Jours avec lectures', 'Moyenne', 'Min – Max', 'Variabilité (CV)'], [[String(c.days), `<strong>${glu(c.avg)}</strong>`, `${glu(c.min)} – ${glu(c.max)}`, c.cv === null ? '--' : `${c.cv} %`]])}
             ${table(['Sous 3,9', '3,9 à 7,8', '3,9 à 10,0', 'Au-dessus de 10,0'], [[`${c.low} %`, `<strong>${c.tight} %</strong>`, `<strong>${c.inRange} %</strong>`, `${c.high} %`]])}
             ${d.seen.length ? `<div id="report-typical" class="mt-3 space-y-1" style="break-inside:avoid"><p class="font-semibold">Journée type</p>${typicalSVG(d, 480, 190, true)}${typicalLegend(true)}
               <p class="text-xs text-slate-500">Tous les jours de la période superposés sur 24 heures. Lignes vertes : 3,9, 7,8 et 10,0 mmol/L.</p></div>` : ''}
@@ -16607,7 +16705,7 @@ ${buildHealthContext()}` }] }],
         <section>${h('Détail des mesures')}${cons.length ? table(['Date', 'Heure', 'Pression', 'Pouls', 'Glucose', 'Contexte', ...(cons.some(hasKetone) ? ['Cétones au souffle'] : []), 'Note'], cons.map(c => [
           fmtD(c.date), normalizeTime(c.heure) || '--',
           Number(c.systolique) || Number(c.diastolique) ? `${Number(c.systolique) || '--'}/${Number(c.diastolique) || '--'}` : '--',
-          Number(c.pouls) || '--', Number(c.glucose) > 0 ? Number(c.glucose).toFixed(1) : '--',
+          Number(c.pouls) || '--', Number(c.glucose) > 0 ? glu(Number(c.glucose)) : '--',
           Number(c.glucose) > 0 ? (c.contexte || 'Autre') : '', ...(cons.some(hasKetone) ? [ketoneText(c) || '--'] : []), user(c.note || '')
         ])) : none}</section>`;
     }
@@ -16691,10 +16789,10 @@ ${buildHealthContext()}` }] }],
       }
 
       const weeks = weeklyTrend().filter(w => w.glucose !== null || w.poids !== null);
-      if (weeks.length > 1) L.push(`MOYENNES PAR SEMAINE (12 semaines, glycémie du capteur en mmol/L et poids en ${state.unit}) :\n` + weeks.map(w => `- ${w.from} au ${w.to} : glycémie ${w.glucose === null ? 'non mesurée' : w.glucose.toFixed(1)}, poids ${w.poids === null ? 'non mesuré' : w.poids.toFixed(1)}`).join('\n'));
+      if (weeks.length > 1) L.push(`MOYENNES PAR SEMAINE (12 semaines, glycémie du capteur en ${GLU_UNIT} et poids en ${state.unit}) :\n` + weeks.map(w => `- ${w.from} au ${w.to} : glycémie ${w.glucose === null ? 'non mesurée' : glu(w.glucose)}, poids ${w.poids === null ? 'non mesuré' : w.poids.toFixed(1)}`).join('\n'));
       if (state.gate.v !== null) {
         const w = gateWeek(state.gate.v);
-        L.push(`SEUIL AVANT DE MANGER, choisi par l'utilisateur : ${state.gate.v.toFixed(1)} mmol/L depuis le ${state.gate.since} (minimum 5,0 ; repère personnel, pas une consigne médicale). 7 jours : ${w.under.n} repas sur ${w.n} commencés sous le seuil${w.low ? ' ; au moins une lecture sous 4,0, ne pas proposer de baisser le seuil' : ''}. Sous 4,0 ou avec des symptômes, il doit toujours manger ou traiter, seuil ou pas.`);
+        L.push(`SEUIL AVANT DE MANGER, choisi par l'utilisateur : ${glu(state.gate.v)} ${GLU_UNIT} depuis le ${state.gate.since} (minimum ${gs(5)} ; repère personnel, pas une consigne médicale). 7 jours : ${w.under.n} repas sur ${w.n} commencés sous le seuil${w.low ? ` ; au moins une lecture sous ${gs(4)}, ne pas proposer de baisser le seuil` : ''}. Sous ${gs(4)} ou avec des symptômes, il doit toujours manger ou traiter, seuil ou pas.`);
       }
 
       // Glucose
@@ -16706,10 +16804,10 @@ ${buildHealthContext()}` }] }],
           if (!byCtx.has(k)) byCtx.set(k, []);
           byCtx.get(k).push(Number(c.glucose));
         });
-        L.push('GLUCOSE (mmol/L, 30 jours) — moyennes par contexte : ' + Array.from(byCtx.entries())
-          .map(([k, v]) => `${k} ${avgOf(v).toFixed(1)} (${v.length})`).join(' ; '));
+        L.push(`GLUCOSE (${GLU_UNIT}, 30 jours) — moyennes par contexte : ` + Array.from(byCtx.entries())
+          .map(([k, v]) => `${k} ${glu(avgOf(v))} (${v.length})`).join(' ; '));
         L.push('Mesures :\n' + gl.slice(-40).map(c =>
-          `- ${c.date} ${normalizeTime(c.heure) || ''} : ${Number(c.glucose).toFixed(1)} (${c.contexte || 'contexte non précisé'})${c.note ? ` (${c.note})` : ''}${(() => { const m = getMealBefore(c); return m ? ` — repas ${m.delay} avant : ${m.items} (${m.carbs} g glucides)` : ''; })()}`
+          `- ${c.date} ${normalizeTime(c.heure) || ''} : ${glu(Number(c.glucose))} (${c.contexte || 'contexte non précisé'})${c.note ? ` (${c.note})` : ''}${(() => { const m = getMealBefore(c); return m ? ` — repas ${m.delay} avant : ${m.items} (${m.carbs} g glucides)` : ''; })()}`
         ).join('\n'));
       } else {
         L.push('GLUCOSE : aucune mesure dans les 30 derniers jours.');
@@ -16722,32 +16820,32 @@ ${buildHealthContext()}` }] }],
       // Capteur, effet des repas, jeûnes et pas
       const last14 = Array.from({ length: 14 }, (_, i) => shiftDateISO(today, -i));
       const cgmLines = last14.map(d => [d, cgmSummary([d])]).filter(x => x[1])
-        .map(([d, c]) => `- ${d} : moyenne ${c.avg.toFixed(1)}, min ${c.min.toFixed(1)}, max ${c.max.toFixed(1)}, ${c.inRange} % entre 3,9 et 10,0${(() => { const s = dayScore(d); return s ? `, note du jour ${s.score}/100${s.full ? '' : ' (journée incomplète)'}` : ''; })()}`);
+        .map(([d, c]) => `- ${d} : moyenne ${glu(c.avg)}, min ${glu(c.min)}, max ${glu(c.max)}, ${c.inRange} % entre ${gs(3.9)} et ${gs(10)}${(() => { const s = dayScore(d); return s ? `, note du jour ${s.score}/100${s.full ? '' : ' (journée incomplète)'}` : ''; })()}`);
       if (cgmLines.length) {
         const latest = cgmLatest();
-        L.push(`CAPTEUR DE GLUCOSE EN CONTINU (mmol/L) — dernière lecture ${latest.date} ${hhmm(latest.t)} : ${latest.v.toFixed(1)}\n${cgmLines.join('\n')}`);
+        L.push(`CAPTEUR DE GLUCOSE EN CONTINU (${GLU_UNIT}) — dernière lecture ${latest.date} ${hhmm(latest.t)} : ${glu(latest.v)}\n${cgmLines.join('\n')}`);
         const typical = typicalDates(14), all = cgmSummary(typical), shape = typicalDay(typical);
-        if (all && shape.seen.length) L.push(`JOURNÉE TYPE DU CAPTEUR (${shape.days} jours avec lectures sur les 14 derniers jours terminés) : ${all.tight} % entre 3,9 et 7,8, ${all.inRange} % entre 3,9 et 10,0, ${all.low} % sous 3,9, variabilité (CV) ${all.cv} % (repère : 36 % ou moins). Médiane par heure : ${shape.seen.filter(x => x.t % 120 === 0 && x.t < 1440).map(x => `${x.t / 60}h ${x.q[2].toFixed(1)}`).join(', ')}. Moment le plus variable : vers ${hhmm(shape.wide.t % 1440)} (moitié des jours entre ${shape.wide.q[1].toFixed(1)} et ${shape.wide.q[3].toFixed(1)}).`);
+        if (all && shape.seen.length) L.push(`JOURNÉE TYPE DU CAPTEUR (${shape.days} jours avec lectures sur les 14 derniers jours terminés) : ${all.tight} % entre ${gs(3.9)} et ${gs(7.8)}, ${all.inRange} % entre ${gs(3.9)} et ${gs(10)}, ${all.low} % sous ${gs(3.9)}, variabilité (CV) ${all.cv} % (repère : 36 % ou moins). Médiane par heure : ${shape.seen.filter(x => x.t % 120 === 0 && x.t < 1440).map(x => `${x.t / 60}h ${glu(x.q[2])}`).join(', ')}. Moment le plus variable : vers ${hhmm(shape.wide.t % 1440)} (moitié des jours entre ${glu(shape.wide.q[1])} et ${glu(shape.wide.q[3])}).`);
         const eff = last14.slice(0, 7).flatMap(d => mealPeriods(d).map(g => [g, mealEffect(g)])).filter(([, e]) => e && !e.tooLong);
         if (eff.length) L.push('EFFET DES REPAS (7 jours ; montée depuis la glycémie avant le repas ; repas à moins de 90 min réunis ; note sur 10 propre à l\'app, selon le niveau atteint, la hauteur, la vitesse et la durée de la montée) :\n' + eff.slice(0, 25).map(([g, e]) =>
-          `- ${g.date} ${periodHours(g)} ${g.name.slice(0, 80)} (${g.carbs} g glucides) : ${e.note === null ? 'passage sous 3,9' : `note ${e.note}/10`}, +${e.rise.toFixed(1)}, pic ${e.peak.toFixed(1)} après ${e.peakAt} min${e.walkMin >= 5 ? `, ${e.walkMin} min de marche ou cardio dans les 2 h` : e.walked ? ', avec marche' : e.gym ? '' : ', sans activité notée'}${e.gym ? ', musculation dans les 2 h' : ''}`).join('\n'));
+          `- ${g.date} ${periodHours(g)} ${g.name.slice(0, 80)} (${g.carbs} g glucides) : ${e.note === null ? `passage sous ${gs(3.9)}` : `note ${e.note}/10`}, +${glu(e.rise)}, pic ${glu(e.peak)} après ${e.peakAt} min${e.walkMin >= 5 ? `, ${e.walkMin} min de marche ou cardio dans les 2 h` : e.walked ? ', avec marche' : e.gym ? '' : ', sans activité notée'}${e.gym ? ', musculation dans les 2 h' : ''}`).join('\n'));
         const walks = last14.slice(0, 7).flatMap(d => activitiesOn(d).filter(a => a.min >= 10).map(a => [d, a, activityEffect(d, a)]));
         if (walks.length) L.push('MARCHES ET CARDIO, EFFET SUR LA GLYCÉMIE (7 jours ; avant -> fin) :\n' + walks.slice(0, 25).map(([d, a, e]) =>
-          `- ${d} ${hhmm(a.t)} ${a.type} ${a.min} min : ${e ? `${e.from.toFixed(1)} -> ${e.to.toFixed(1)}${e.min < 3.9 ? `, minimum ${e.min.toFixed(1)}` : ''}` : 'pas assez de lectures'}`).join('\n'));
+          `- ${d} ${hhmm(a.t)} ${a.type} ${a.min} min : ${e ? `${glu(e.from)} -> ${glu(e.to)}${e.min < 3.9 ? `, minimum ${glu(e.min)}` : ''}` : 'pas assez de lectures'}`).join('\n'));
         const gym = recentGymSessions();
         const measured = gym.filter(({ e }) => e && !e.short);
         if (measured.length) {
           const { far, fed } = gymAverages(gym);
-          const avg = (label, x) => (x.n ? ` ${label} : ${signed(x.change)} à la fin (${x.n} séances)${x.nAfter ? `, ${signed(x.after)} environ 2 h après (${x.nAfter})` : ''}.` : '');
+          const avg = (label, x) => (x.n ? ` ${label} : ${gluSigned(x.change)} à la fin (${x.n} séances)${x.nAfter ? `, ${gluSigned(x.after)} environ 2 h après (${x.nAfter})` : ''}.` : '');
           L.push('MUSCULATION, EFFET SUR LA GLYCÉMIE (30 jours ; départ -> fin de séance -> après ; écarts depuis le départ).' + avg('Moyenne sans repas dans les 3 h avant', far) + avg('Moyenne avec repas dans les 3 h avant', fed) + '\n' + measured.slice(0, 12).map(({ g, e }) =>
-            `- ${g.date} ${hhmm(g.t)} à ${hhmm(g.end)}, ${g.sets} séries : ${e.from.toFixed(1)} -> ${e.to.toFixed(1)}${e.after === null ? '' : ` -> ${e.after.toFixed(1)} (${e.afterMin} min après)`}${e.low ? `, minimum ${e.min.toFixed(1)}` : ''}${e.fed ? ', repas avant' : ''}${e.active ? ', avec marche ou cardio' : ''}`).join('\n'));
+            `- ${g.date} ${hhmm(g.t)} à ${hhmm(g.end)}, ${g.sets} séries : ${glu(e.from)} -> ${glu(e.to)}${e.after === null ? '' : ` -> ${glu(e.after)} (${e.afterMin} min après)`}${e.low ? `, minimum ${glu(e.min)}` : ''}${e.fed ? ', repas avant' : ''}${e.active ? ', avec marche ou cardio' : ''}`).join('\n'));
         }
         const cmp = compareWalks();
-        if (cmp.yes.n && cmp.no.n) L.push(`REPAS DE 20 g DE GLUCIDES ET PLUS (30 jours) : montée moyenne +${cmp.yes.rise.toFixed(1)} avec au moins 10 min d'activité dans les 2 h (${cmp.yes.n} repas, ${cmp.yes.carbs} g en moyenne), +${cmp.no.rise.toFixed(1)} sans activité (${cmp.no.n} repas, ${cmp.no.carbs} g).`);
+        if (cmp.yes.n && cmp.no.n) L.push(`REPAS DE 20 g DE GLUCIDES ET PLUS (30 jours) : montée moyenne +${glu(cmp.yes.rise)} avec au moins 10 min d'activité dans les 2 h (${cmp.yes.n} repas, ${cmp.yes.carbs} g en moyenne), +${glu(cmp.no.rise)} sans activité (${cmp.no.n} repas, ${cmp.no.carbs} g).`);
         const study = walkStudy();
         if (study.lengths.some(g => g.n)) {
-          const part = (g) => `${g.label} +${g.rise.toFixed(1)} (${g.n} repas, ${Math.round(g.carbs)} g de glucides${g.nGain ? `, ${signed(g.gain)} comparé à ses repas semblables sans marche` : ''})`;
-          L.push(`DURÉE ET MOMENT DE MARCHE APRÈS LES REPAS (90 jours, montée moyenne en mmol/L ; association, pas une preuve) : ${[study.still, ...study.lengths].filter(g => g.n).map(part).join(' ; ')}. ${walkVerdict(study.lengths, 'length').text} Départ : ${study.delays.filter(g => g.n).map(part).join(' ; ') || 'pas assez de données'}. ${walkVerdict(study.delays, 'delay').text}`);
+          const part = (g) => `${g.label} +${glu(g.rise)} (${g.n} repas, ${Math.round(g.carbs)} g de glucides${g.nGain ? `, ${gluSigned(g.gain)} comparé à ses repas semblables sans marche` : ''})`;
+          L.push(`DURÉE ET MOMENT DE MARCHE APRÈS LES REPAS (90 jours, montée moyenne en ${GLU_UNIT} ; association, pas une preuve) : ${[study.still, ...study.lengths].filter(g => g.n).map(part).join(' ; ')}. ${walkVerdict(study.lengths, 'length').text} Départ : ${study.delays.filter(g => g.n).map(part).join(' ; ') || 'pas assez de données'}. ${walkVerdict(study.delays, 'delay').text}`);
         }
       }
       L.push(describeFoodTestsForAI());
@@ -16760,7 +16858,7 @@ ${buildHealthContext()}` }] }],
       const challenges = describeChallengesForAI();
       if (challenges) L.push(challenges);
       const nights = getNightFasts(7);
-      if (nights.length) L.push('JEÛNES DE NUIT : ' + nights.map(n => `${n.date} ${durText(n.mins)}${n.glucose ? ` (matin ${n.glucose.toFixed(1)})` : ''}`).join(' | '));
+      if (nights.length) L.push('JEÛNES DE NUIT : ' + nights.map(n => `${n.date} ${durText(n.mins)}${n.glucose ? ` (matin ${glu(n.glucose)})` : ''}`).join(' | '));
       const steps = last14.slice(0, 7).filter(d => state.pas[d]).map(d => `${d} ${state.pas[d]}`);
       if (steps.length) L.push('PAS PAR JOUR (montre) : ' + steps.join(' | '));
 
@@ -16857,6 +16955,10 @@ Tests d'aliments : l'utilisateur teste une ou deux fois par semaine un seul alim
 Bilan de la semaine : si l'utilisateur demande un bilan de sa semaine, couvre les 7 derniers jours en une courte liste (poids, pression, glycémie, alimentation, entraînement, prises), en omettant ce qui n'a pas de données, puis termine par exactement 2 pistes concrètes pour la semaine à venir.
 
 Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni de titre.`;
+
+    // Repères de glycémie du conseiller dans l'unité choisie ; le reste (cétones, prises de sang) garde ses unités
+    const gluPrompt = (t) => t.split('\n').map(l => (/^- Glycémie /.test(l) ? gluText(l) : l)).join('\n')
+      + `\n\nUnité de la glycémie : ${GLU_UNIT}. Toutes les glycémies et montées fournies plus bas sont dans cette unité : réponds toujours dans cette unité, sans la changer.${GLU_MG ? ' Les anciens messages de la discussion peuvent être en mmol/L (1 mmol/L = 18 mg/dL) : ne les confonds pas.' : ' Les anciens messages de la discussion peuvent être en mg/dL (18 mg/dL = 1 mmol/L) : ne les confonds pas.'}`;
 
     // --- Discussion ---
     const chatMessagesEl = document.getElementById('chat-messages');
@@ -17015,7 +17117,7 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
 
         const payload = {
           systemInstruction: {
-            parts: [{ text: `${CHAT_SYSTEM_PROMPT}${aiLangNote('chat')}\n\nDate du jour : ${getTodayISO()}.\n\nDONNÉES DE L'UTILISATEUR :\n${buildHealthContext()}` }]
+            parts: [{ text: `${gluPrompt(CHAT_SYSTEM_PROMPT)}${aiLangNote('chat')}\n\nDate du jour : ${getTodayISO()}.\n\nDONNÉES DE L'UTILISATEUR :\n${buildHealthContext()}` }]
           },
           contents: history
         };
@@ -17195,7 +17297,7 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
       state.constantes.forEach(c => {
         const bp = (c.systolique || c.diastolique) ? `${c.systolique || ''}/${c.diastolique || ''} mmHg` : '';
         const pouls = c.pouls ? `${c.pouls} bpm` : '';
-        const gluc = c.glucose ? `${c.glucose} mmol/L` : '';
+        const gluc = c.glucose ? `${glu(Number(c.glucose))} ${GLU_UNIT}` : '';
         lines.push(['Constantes', c.date, c.heure || '', c.contexte || 'Mesure', bp, pouls, gluc, [hasKetone(c) && `Cétones au souffle ${ketoneText(c)}`, c.note].filter(Boolean).join(' · ')].map(csvCell).join(';'));
       });
 
