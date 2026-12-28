@@ -1254,6 +1254,11 @@
           </div>
         </form>
 
+        <!-- Moyennes de pression : jour affiché, 30 et 90 derniers jours (voir renderBPAverages) -->
+        <div id="bp-avg" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">🩺 Moyennes de pression</div>
+          <div id="bp-avg-view" class="grid grid-cols-3 gap-2"></div>
+        </div>
         <!-- Courbe de pression : cachée à l'ouverture, affichée sur demande -->
         <button id="btn-const-charts" type="button" aria-expanded="false" aria-controls="const-charts-panel" class="w-full bg-white dark:bg-slate-900 rounded-2xl px-4 py-3 shadow-sm border border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-2 text-left">
           <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">📈 Courbe de pression</span>
@@ -1316,9 +1321,15 @@
         <!-- Prises de sang : cachées à l'ouverture, affichées sur demande -->
         <!-- Accès à la pression dans Health Connect, puis pouls au repos, oxygène et VO2 max s'ils sont reçus (voir renderSigns) -->
         <div id="bp-phone" class="empty:hidden"></div>
-        <div id="signs-card" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-3">
-          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">❤️ Cœur et oxygène</div>
-          <div id="signs-view" class="space-y-3"></div>
+        <div id="signs-card" class="hidden bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800">
+          <button type="button" data-pli="signes" aria-expanded="false" aria-controls="pli-signes" class="w-full px-4 py-3 flex items-center justify-between gap-3 text-left">
+            <span class="min-w-0">
+              <span class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">❤️ Cœur et oxygène</span>
+              <span id="somme-signes" class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5 empty:hidden"></span>
+            </span>
+            <span data-pli-label class="text-xs font-semibold text-blue-600 dark:text-blue-400 shrink-0">Afficher</span>
+          </button>
+          <div id="pli-signes" class="hidden px-4 pb-4"><div id="signs-view" class="space-y-3"></div></div>
         </div>
         <!-- Sommeil : nuits lues par l'app Android 1.4, ou entrées à la main (voir renderSleep) -->
         <div id="sleep-card" class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800">
@@ -1697,7 +1708,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.97</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.98</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2408,6 +2419,7 @@
     }
 
     const I18N_ES = {
+      "🩺 Moyennes de pression": "🩺 Promedios de presión", "90 jours": "90 días",
       "Pouls au repos, estimé": "Pulso en reposo, estimado", "Pouls au repos : estimation de l'app, d'après vos lectures les plus basses entre 7 h et 22 h, hors exercices.": "Pulso en reposo: estimación de la app, según sus lecturas más bajas entre las 7 h y las 22 h, fuera del ejercicio.", "Touchez une qualité et notez vos heures. Les nuits arrivent seules seulement si vous portez votre montre pour dormir.": "Toque una calidad y anote sus horas. Las noches llegan solas solo si lleva el reloj para dormir.", "Autoriser mes mesures de santé": "Autorizar mis medidas de salud", "app Android": "app Android", "Sommeil": "Sueño", "Pouls au repos": "Pulso en reposo", "Oxygène dans le sang": "Oxígeno en la sangre", "VO2 max": "VO2 máx.", "Oxygène, moyenne du jour": "Oxígeno, promedio del día", "Oxygène, plus bas du jour": "Oxígeno, mínimo del día", "❤️ Cœur et oxygène": "❤️ Corazón y oxígeno", "Estimations de vos appareils : regardez la tendance, pas une seule mesure.": "Estimaciones de sus aparatos: mire la tendencia, no una sola medida.", "Installez l'app Android 1.6 pour recevoir votre pression de Health Connect.": "Instale la app Android 1.6 para recibir su presión de Health Connect.", "Reçue du téléphone": "Recibida del teléfono", "1 mesure de pression reçue": "1 medida de presión recibida",
       "⚖️ Mesures de la balance": "⚖️ Medidas de la báscula", "IMC": "IMC", "Eau du corps": "Agua corporal", "Masse musculaire": "Masa muscular", "Muscle squelettique": "Músculo esquelético", "Masse maigre": "Masa magra", "Graisse viscérale": "Grasa visceral", "Gras sous la peau": "Grasa bajo la piel", "Protéines du corps": "Proteínas del cuerpo", "Masse osseuse": "Masa ósea", "Métabolisme de base": "Metabolismo basal", "Âge métabolique": "Edad metabólica", "La graisse viscérale, les muscles, les protéines et l'âge métabolique ne passent pas par Health Connect : lisez une capture d'écran de Fitdays.": "La grasa visceral, los músculos, las proteínas y la edad metabólica no pasan por Health Connect: lea una captura de pantalla de Fitdays.", "Sur votre téléphone, l'app Android 1.5 reçoit les mesures que la balance transmet.": "En su teléfono, la app Android 1.5 recibe las medidas que envía la báscula.", "Installez l'app Android 1.5 pour recevoir aussi l'eau, les os, la masse maigre et le métabolisme.": "Instale la app Android 1.5 para recibir también el agua, los huesos, la masa magra y el metabolismo.", "non autorisé": "no autorizado", "illisible": "ilegible", "rien reçu": "nada recibido", "Reçu du téléphone sur 30 jours :": "Recibido del teléfono en 30 días:", "Date de la pesée": "Fecha del pesaje", "30 j": "30 d", "90 j": "90 d", "1 an": "1 año", "Aucune mesure dans cette période.": "Ninguna medida en este período.", "Points : chaque jour. Ligne : moyenne des 7 derniers jours.": "Puntos: cada día. Línea: promedio de los últimos 7 días.", "Moyenne de la semaine :": "Promedio de la semana:", "4 semaines avant :": "4 semanas antes:", "Aucune mesure pour l'instant, à part votre poids. Elles apparaîtront ici avec leur graphique.": "Ninguna medida por ahora, aparte de su peso. Aparecerán aquí con su gráfico.", "📷 Lire une capture de Fitdays": "📷 Leer una captura de Fitdays", "✏️ Noter à la main": "✏️ Anotar a mano", "Lecture de la capture...": "Leyendo la captura...", "Vérifiez la date et les valeurs, puis enregistrez.": "Verifique la fecha y los valores, luego guarde.", "Aucune valeur trouvée sur cette image. Vous pouvez les noter ici.": "No se encontraron valores en esta imagen. Puede anotarlos aquí.", "Lecture impossible. Vous pouvez noter les valeurs ici.": "No se pudo leer. Puede anotar los valores aquí.", "Remplissez seulement ce que vous avez.": "Rellene solo lo que tenga.", "Vérifiez la date": "Verifique la fecha", "Valeur à vérifier :": "Valor por verificar:", "Notez au moins une valeur": "Anote al menos un valor", "Mesures enregistrées !": "¡Medidas guardadas!",
       "Nuit passée": "Anoche", "Heures pas notées": "Horas sin anotar", "Corriger les heures": "Corregir las horas", "Noter les heures": "Anotar las horas", "Effacer mes heures": "Borrar mis horas", "Qualité du sommeil": "Calidad del sueño", "Qualité": "Calidad", "1 : très mauvaise": "1: muy mala", "5 : excellente": "5: excelente", "‹ Nuits d'avant": "‹ Noches anteriores", "Nuits d'après ›": "Noches siguientes ›", "Notez vos dernières nuits": "Anote sus últimas noches",
@@ -3788,6 +3800,7 @@
 
     // Mêmes clés et même ordre que I18N_ES : un nouveau texte va dans les deux dictionnaires (test_anglais le vérifie).
     const I18N_EN = {
+      "🩺 Moyennes de pression": "🩺 Average blood pressure", "90 jours": "90 days",
       "Pouls au repos, estimé": "Resting heart rate, estimated", "Pouls au repos : estimation de l'app, d'après vos lectures les plus basses entre 7 h et 22 h, hors exercices.": "Resting heart rate: estimated by the app from your lowest readings between 7:00 and 22:00, outside exercise.", "Touchez une qualité et notez vos heures. Les nuits arrivent seules seulement si vous portez votre montre pour dormir.": "Tap a quality and enter your times. Nights arrive on their own only if you wear your watch to sleep.", "Autoriser mes mesures de santé": "Allow my health measurements", "app Android": "Android app", "Sommeil": "Sleep", "Pouls au repos": "Resting heart rate", "Oxygène dans le sang": "Blood oxygen", "VO2 max": "VO2 max", "Oxygène, moyenne du jour": "Oxygen, daily average", "Oxygène, plus bas du jour": "Oxygen, daily low", "❤️ Cœur et oxygène": "❤️ Heart and oxygen", "Estimations de vos appareils : regardez la tendance, pas une seule mesure.": "Estimates from your devices: watch the trend, not a single reading.", "Installez l'app Android 1.6 pour recevoir votre pression de Health Connect.": "Install the Android app 1.6 to receive your blood pressure from Health Connect.", "Reçue du téléphone": "Received from the phone", "1 mesure de pression reçue": "1 blood pressure reading received",
       "⚖️ Mesures de la balance": "⚖️ Scale measurements", "IMC": "BMI", "Eau du corps": "Body water", "Masse musculaire": "Muscle mass", "Muscle squelettique": "Skeletal muscle", "Masse maigre": "Lean mass", "Graisse viscérale": "Visceral fat", "Gras sous la peau": "Fat under the skin", "Protéines du corps": "Body protein", "Masse osseuse": "Bone mass", "Métabolisme de base": "Basal metabolism", "Âge métabolique": "Metabolic age", "La graisse viscérale, les muscles, les protéines et l'âge métabolique ne passent pas par Health Connect : lisez une capture d'écran de Fitdays.": "Visceral fat, muscle, protein and metabolic age do not come through Health Connect: read a Fitdays screenshot instead.", "Sur votre téléphone, l'app Android 1.5 reçoit les mesures que la balance transmet.": "On your phone, the Android app 1.5 receives the measurements your scale sends.", "Installez l'app Android 1.5 pour recevoir aussi l'eau, les os, la masse maigre et le métabolisme.": "Install the Android app 1.5 to also receive water, bone, lean mass and metabolism.", "non autorisé": "not allowed", "illisible": "could not be read", "rien reçu": "nothing received", "Reçu du téléphone sur 30 jours :": "Received from the phone over 30 days:", "Date de la pesée": "Weigh-in date", "30 j": "30 d", "90 j": "90 d", "1 an": "1 y", "Aucune mesure dans cette période.": "No measurements in this period.", "Points : chaque jour. Ligne : moyenne des 7 derniers jours.": "Dots: each day. Line: average of the last 7 days.", "Moyenne de la semaine :": "This week's average:", "4 semaines avant :": "4 weeks earlier:", "Aucune mesure pour l'instant, à part votre poids. Elles apparaîtront ici avec leur graphique.": "No measurements yet, apart from your weight. They will appear here with their chart.", "📷 Lire une capture de Fitdays": "📷 Read a Fitdays screenshot", "✏️ Noter à la main": "✏️ Enter by hand", "Lecture de la capture...": "Reading the screenshot...", "Vérifiez la date et les valeurs, puis enregistrez.": "Check the date and values, then save.", "Aucune valeur trouvée sur cette image. Vous pouvez les noter ici.": "No values found in this image. You can enter them here.", "Lecture impossible. Vous pouvez noter les valeurs ici.": "Could not read it. You can enter the values here.", "Remplissez seulement ce que vous avez.": "Fill in only what you have.", "Vérifiez la date": "Check the date", "Valeur à vérifier :": "Value to check:", "Notez au moins une valeur": "Enter at least one value", "Mesures enregistrées !": "Measurements saved!",
       "Nuit passée": "Last night", "Heures pas notées": "Times not recorded", "Corriger les heures": "Correct the times", "Noter les heures": "Enter the times", "Effacer mes heures": "Delete my times", "Qualité du sommeil": "Sleep quality", "Qualité": "Quality", "1 : très mauvaise": "1: very poor", "5 : excellente": "5: excellent", "‹ Nuits d'avant": "‹ Earlier nights", "Nuits d'après ›": "Later nights ›", "Notez vos dernières nuits": "Rate your last few nights",
@@ -4782,7 +4795,7 @@
       ['Analyse', [['score', '🎚️ Note du jour', '#day-score'], ['bilan', '📅 Bilan de la semaine', '#health-week'], ['typique', '🕐 Ma journée type', '#typical-day'], ['defi', '🎯 Défi de la semaine', '#challenge'], ['repas', '🍽️ Analyser mes repas', '#cgm-rank'], ['marche', '🚶 Marcher après manger', '#walk-study'], ['gymGlucose', '🏋️ Gym et glycémie', '#gym-glucose'], ['tests', "🧪 Mes tests d'aliments", '#food-tests'], ['semaines', '🗓️ Glycémie et poids, 12 semaines', '#weeks-card'], ['poids', '⚖️ Mon poids', '#weight-card'], ['force', '💪 Force et palier', '#strength-card'], ['depense', '🔥 Ma vraie dépense', '#energy-card, #home-energy']]],
       ['Repas', [['menus', '📋 Menus prévus', '#food-status-group, #food-planned-card'], ['jeunes', '🌙 Mes jeûnes de nuit', '#fast-history'], ['seuil', '🚦 Mon seuil avant de manger', '#gate-card']]],
       ['Gym', [['seances', '📋 Mes séances', '#templates-card'], ['volume', '🏋️ Volume du jour', '#day-volume'], ['rapport', '📅 Rapport de la semaine', '#week-report'], ['repos', '🔋 Repos des muscles', '#muscle-rest'], ['cardio', '💓 Cardio soutenu', '#hard-cardio'], ['stats', '📊 Mes statistiques', '#btn-gym-stats, #gym-stats-panel']]],
-      ['Santé', [['balance', '⚖️ Mesures de la balance', '#body-card'], ['journal', '📝 Journal du jour', '#journal-card'], ['peau', '🧴 Soins de la peau', '#skin-card'], ['sommeil', '😴 Sommeil', '#sleep-card, #home-sleep'], ['signes', '❤️ Cœur et oxygène', '#signs-card'], ['pression', '📈 Courbe de pression', '#btn-const-charts, #const-charts-panel'], ['douleurs', '🩹 Douleurs', '#pain-card, #btn-gym-pain'], ['labs', '🩸 Prises de sang', '#btn-labs, #labs-panel'], ['rdv', '🩺 Mon prochain rendez-vous', '#rdv-card'], ['prevention', '📆 Calendrier de prévention', '#prevention-card'], ['taille', '📏 Tour de taille', '#waist-card']]],
+      ['Santé', [['balance', '⚖️ Mesures de la balance', '#body-card'], ['journal', '📝 Journal du jour', '#journal-card'], ['peau', '🧴 Soins de la peau', '#skin-card'], ['sommeil', '😴 Sommeil', '#sleep-card, #home-sleep'], ['signes', '❤️ Cœur et oxygène', '#signs-card'], ['tension', '🩺 Moyennes de pression', '#bp-avg'], ['pression', '📈 Courbe de pression', '#btn-const-charts, #const-charts-panel'], ['douleurs', '🩹 Douleurs', '#pain-card, #btn-gym-pain'], ['labs', '🩸 Prises de sang', '#btn-labs, #labs-panel'], ['rdv', '🩺 Mon prochain rendez-vous', '#rdv-card'], ['prevention', '📆 Calendrier de prévention', '#prevention-card'], ['taille', '📏 Tour de taille', '#waist-card']]],
       ['Discuter', [['coach', "🧪 Coach de tests d'aliments", '#coach-card']]]
     ];
     const SECTION_LIST = SECTIONS.flatMap(([, list]) => list);
@@ -15108,6 +15121,23 @@ ${facts}` }] }] }, 25000);
       };
     }
 
+    // Moyenne de toutes les mesures de la période, de from à to compris
+    function bpMean(from, to) {
+      const list = state.constantes.filter(c => c.date >= from && c.date <= to && Number(c.systolique) > 0 && Number(c.diastolique) > 0);
+      const mean = (key) => { const l = list.map(c => Number(c[key])).filter(v => v > 0); return l.length ? Math.round(l.reduce((n, v) => n + v, 0) / l.length) : null; };
+      return { n: list.length, sys: mean('systolique'), dia: mean('diastolique'), pouls: mean('pouls') };
+    }
+    function renderBPAverages() {
+      const today = getTodayISO(), day = state.santeDate;
+      const all = [[formatDateFR(day), bpMean(day, day)], ['30 jours', bpMean(shiftDateISO(today, -29), today)], ['90 jours', bpMean(shiftDateISO(today, -89), today)]];
+      document.getElementById('bp-avg').classList.toggle('hidden', !all.some(([, x]) => x.n));
+      document.getElementById('bp-avg-view').innerHTML = all.map(([name, x]) => `<div class="min-w-0 rounded-xl border border-slate-200 dark:border-slate-700 p-2.5">
+          <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">${name}</div>
+          ${x.n ? `<div data-noi18n class="text-base font-bold ${LEVEL_STYLES[classifyBP(x.sys, x.dia).level].text}">${x.sys}/${x.dia}</div>
+          ${x.pouls ? `<div data-noi18n class="text-xs text-slate-600 dark:text-slate-300">💓 ${x.pouls} bpm</div>` : ''}
+          <div class="text-xs text-slate-500 dark:text-slate-400">${x.n} mesure${x.n > 1 ? 's' : ''}</div>` : '<div class="text-xs text-slate-500 dark:text-slate-400">Aucune mesure</div>'}</div>`).join('');
+    }
+
     function renderBPChart() {
       const box = document.getElementById('bp-chart');
       if (!box) return;
@@ -15161,6 +15191,7 @@ ${facts}` }] }] }, 25000);
       if (badgeEl) badgeEl.textContent = todayCount;
 
       renderCgm();
+      renderBPAverages();
       renderBPChart();
       renderLabs();
       renderRdv();
@@ -17396,6 +17427,7 @@ Si la feuille montre plusieurs dates, prends seulement la plus récente.` }, ...
       const card = document.getElementById('signs-card'), view = document.getElementById('signs-view');
       card.classList.toggle('hidden', !all.length); // rien reçu : pas de carte
       view.innerHTML = all.length ? `${trendView(all, signPick, signDays, view, 'sign')}<p class="text-xs text-slate-500 dark:text-slate-400">Estimations de vos appareils : regardez la tendance, pas une seule mesure.</p>${all.some(x => x.k === 'calme') ? '<p class="text-xs text-slate-500 dark:text-slate-400">Pouls au repos : estimation de l\'app, d\'après vos lectures les plus basses entre 7 h et 22 h, hors exercices.</p>' : ''}` : '';
+      setSum('signes', all.slice(0, 2).map(x => `<span>${x.name}</span> ${num(bodyText(x.k, x.series.at(-1).v))}`).join(' · '));
       const el = document.getElementById('bp-phone');
       el.innerHTML = !ANDROID ? '' : phoneHealth?.tension === 'refuse' ? '<button type="button" data-phone-health class="w-full py-2.5 px-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold">Autoriser mes mesures de santé</button>'
         : phoneHealth && !('tension' in phoneHealth) ? '<p class="px-1 text-xs text-slate-500 dark:text-slate-400">Installez l\'app Android 1.6 pour recevoir votre pression de Health Connect.</p>' : '';
