@@ -797,6 +797,9 @@
           <!-- Dernière performance enregistrée sur cette machine -->
           <div id="gym-last-perf" class="hidden text-xs font-medium px-3 py-1.5 rounded-xl bg-blue-50/70 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-900/60"></div>
 
+          <!-- Réglages de la machine : siège, dossier, poignées… -->
+          <div id="gym-setup" class="hidden"></div>
+
           <!-- Poids et répétitions proposés d'après les dernières séances -->
           <div id="gym-suggest" class="hidden rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-900/60 p-3 space-y-1.5"></div>
 
@@ -848,7 +851,7 @@
         </div>
 
         <button type="button" data-pli="gym-note" aria-expanded="false" aria-controls="pli-gym-note" class="py-1 text-xs font-semibold text-blue-600 dark:text-blue-400">+ Ajouter une note</button>
-        <div id="pli-gym-note" class="hidden"><input id="input-workout-notes" type="text" placeholder="Note (opt. ex: siège #4, facile, augmenter...)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" /></div>
+        <div id="pli-gym-note" class="hidden"><input id="input-workout-notes" type="text" placeholder="Note (opt. ex: facile, augmenter, douleur...)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" /></div>
         <button type="submit" id="btn-log-workout" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-semibold text-sm shadow-sm transition-all">Ajouter</button>
         <!-- Effort de la dernière série notée aujourd'hui -->
         <div id="gym-effort" class="hidden"></div>
@@ -1586,7 +1589,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.85</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.86</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2119,6 +2122,7 @@
     const STORAGE_NO_FAST_KEY = 'mon_suivi_sans_effet_jeune';
     const STORAGE_FOOD_TESTS_KEY = 'mon_suivi_tests_aliments';
     const STORAGE_RECOVERY_KEY = 'mon_suivi_repos';
+    const STORAGE_SETUP_KEY = 'mon_suivi_reglages';
     const STORAGE_REST_KEY = 'mon_suivi_pause_series'; // pas l'ancienne clé : elle pouvait être restée à « Désactivé »
     const STORAGE_CHALLENGES_KEY = 'mon_suivi_defis';
     const STORAGE_LABS_KEY = 'mon_suivi_prises_de_sang';
@@ -2853,7 +2857,10 @@
       "Heure de l'exercice": "Hora del ejercicio",
       "Durée (opt.)": "Duración (opc.)",
       "Pas (opt.)": "Pasos (opc.)",
-      "Note (opt. ex: siège #4, facile, augmenter...)": "Nota (opc., ej.: asiento #4, fácil, subir...)",
+      "Note (opt. ex: facile, augmenter, douleur...)": "Nota (opc., ej.: fácil, subir, dolor...)",
+      "+ Réglages de la machine": "+ Ajustes de la máquina", "Réglages de la machine": "Ajustes de la máquina", "Modifier les réglages": "Modificar los ajustes",
+      "ex : siège 4, dossier 2, poignées larges": "ej.: asiento 4, respaldo 2, agarres anchos", "Repris de votre note : vérifiez, puis enregistrez.": "Tomado de su nota: verifique y luego guarde.",
+      "Réglages enregistrés !": "¡Ajustes guardados!", "Réglages effacés": "Ajustes borrados",
       "Filtrer par type": "Filtrar por tipo",
       "Tout afficher": "Mostrar todo",
       "Aucun entraînement enregistré.": "Ningún entrenamiento registrado.",
@@ -3819,6 +3826,7 @@
       weightShowAll: false,
       customMachines: [],
       templates: [],
+      setups: {}, // réglages des machines : { nom de l'exercice: texte }
       recovery: { effort: {}, margin: null }, // repos des muscles, voir cleanRecovery
       labs: { tests: [], refs: {} }, // prises de sang, voir cleanLabs
       skin: { steps: [], past: [], log: {} }, // soins de la peau, voir cleanSkin
@@ -3919,6 +3927,7 @@
         state.rdv = cleanRdv(JSON.parse(localStorage.getItem(STORAGE_RDV_KEY) || 'null'));
         state.prevention = cleanPrevention(JSON.parse(localStorage.getItem(STORAGE_PREVENTION_KEY) || 'null'));
         state.recovery = cleanRecovery(JSON.parse(localStorage.getItem(STORAGE_RECOVERY_KEY) || 'null'));
+        state.setups = cleanSetups(JSON.parse(localStorage.getItem(STORAGE_SETUP_KEY) || 'null'));
         state.gate = cleanGate(JSON.parse(localStorage.getItem(STORAGE_GATE_KEY) || 'null'));
         state.energyPlan = cleanEnergyPlan(JSON.parse(localStorage.getItem(STORAGE_ENERGY_KEY) || 'null'));
         const rawFavs = localStorage.getItem(STORAGE_FOOD_FAVORITES_KEY);
@@ -4206,6 +4215,9 @@
         } else if (id === 'energyPlan' && parsed && typeof parsed === 'object') {
           state.energyPlan = cleanEnergyPlan(parsed);
           localStorage.setItem(STORAGE_ENERGY_KEY, JSON.stringify(state.energyPlan));
+        } else if (id === 'reglages' && parsed && typeof parsed === 'object') {
+          state.setups = cleanSetups(parsed);
+          localStorage.setItem(STORAGE_SETUP_KEY, JSON.stringify(state.setups));
         } else if (id === 'repos' && parsed && typeof parsed === 'object') {
           state.recovery = cleanRecovery(parsed);
           localStorage.setItem(STORAGE_RECOVERY_KEY, JSON.stringify(state.recovery));
@@ -8128,6 +8140,8 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
 
       renderGymChosen();
       renderGymMachinePR(state.gymMachine);
+      if (setupOpen && setupOpen.machine !== state.gymMachine && !getActiveSession()) setupOpen = null;
+      renderGymSetup();
       renderLoadSuggestion();
       renderLogButton();
     }
@@ -8160,6 +8174,72 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
         if (repsEl) repsEl.value = '';
       }
     }
+
+    // --- Réglages de chaque machine : un texte libre, montré dès que la machine est choisie ---
+    function cleanSetups(x) {
+      return Object.fromEntries(Object.entries(x && typeof x === 'object' && !Array.isArray(x) ? x : {})
+        .map(([k, v]) => [k, typeof v === 'string' ? v.trim().replace(/\s+/g, ' ').slice(0, 120) : '']).filter(([k, v]) => k && v));
+    }
+    let setupOpen = null; // en cours d'écriture : { machine, text, fromNote }
+    // Réglage déjà écrit dans une note (« siège #4, facile ») : seulement la partie qui parle du réglage
+    function setupFromNotes(machine) {
+      const about = /si[eè]ge|dossier|poign[ée]e|amplitude|cran|hauteur|asiento|respaldo|agarre/i;
+      const w = state.entrainement.filter(x => x.machine === machine && about.test(x.note || '')).reduce((a, b) => (!a || b.date >= a.date ? b : a), null);
+      return w ? w.note.split(/[,;.·]/).map(t => t.trim()).filter(t => about.test(t)).join(', ') : '';
+    }
+    function setupHTML(machine) {
+      const text = Object.hasOwn(state.setups, machine) ? state.setups[machine] : '', name = escapeHTML(machine);
+      if (setupOpen && setupOpen.machine === machine) return `
+        <div class="space-y-1.5">
+          <div class="flex gap-2">
+            <input data-setup-input maxlength="120" type="text" aria-label="Réglages de la machine" placeholder="ex : siège 4, dossier 2, poignées larges" value="${escapeHTML(setupOpen.text)}" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <button type="button" data-setup-save class="shrink-0 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">OK</button>
+          </div>
+          ${setupOpen.fromNote ? '<p class="text-xs text-slate-500 dark:text-slate-400">Repris de votre note : vérifiez, puis enregistrez.</p>' : ''}
+        </div>`;
+      if (text) return `<button type="button" data-setup="${name}" title="Modifier les réglages" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-between gap-2 text-left text-sm font-semibold text-slate-800 dark:text-slate-100"><span class="min-w-0 break-words">⚙️ <span data-noi18n>${escapeHTML(text)}</span></span><span class="shrink-0 text-slate-400">✎</span></button>`;
+      const m = getMachineMeta(machine);
+      return m && !m.bodyweight ? `<button type="button" data-setup="${name}" class="py-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400">+ Réglages de la machine</button>` : '';
+    }
+    function renderGymSetup() {
+      const box = document.getElementById('gym-setup');
+      if (box.contains(document.activeElement) && document.activeElement.matches('[data-setup-input]') && setupOpen && setupOpen.machine === state.gymMachine) return; // ne pas couper la saisie
+      box.innerHTML = setupHTML(state.gymMachine);
+      box.classList.toggle('hidden', !box.innerHTML.trim());
+    }
+    function saveSetup() {
+      const { machine, text } = setupOpen, next = { ...state.setups };
+      const had = Object.hasOwn(next, machine);
+      delete next[machine];
+      state.setups = cleanSetups({ ...next, [machine]: text });
+      setupOpen = null;
+      document.activeElement?.blur();
+      localStorage.setItem(STORAGE_SETUP_KEY, JSON.stringify(state.setups));
+      syncParamToSheets('reglages', state.setups);
+      renderGymSetup();
+      renderTemplates();
+      if (Object.hasOwn(state.setups, machine)) showToast('Réglages enregistrés !'); else if (had) showToast('Réglages effacés');
+    }
+    document.getElementById('tab-entrainement').addEventListener('click', (e) => {
+      if (e.target.closest('[data-setup-save]')) { saveSetup(); return; }
+      const b = e.target.closest('[data-setup]');
+      if (!b) return;
+      const machine = b.dataset.setup, mine = Object.hasOwn(state.setups, machine) ? state.setups[machine] : '';
+      const found = mine ? '' : setupFromNotes(machine);
+      const where = b.closest('#gym-setup, #session-panel').id;
+      setupOpen = { machine, text: mine || found, fromNote: Boolean(found) };
+      renderGymSetup();
+      renderTemplates();
+      const input = document.querySelector(`#${where} [data-setup-input]`);
+      if (input) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
+    });
+    document.getElementById('tab-entrainement').addEventListener('input', (e) => { if (e.target.matches('[data-setup-input]') && setupOpen) setupOpen.text = e.target.value; });
+    // Entrée enregistre le réglage, et non la série
+    document.getElementById('tab-entrainement').addEventListener('keydown', (e) => {
+      if (!e.target.matches('[data-setup-input]')) return;
+      if (e.key === 'Enter') { e.preventDefault(); saveSetup(); }
+      if (e.key === 'Escape') { setupOpen = null; e.target.blur(); renderGymSetup(); renderTemplates(); }
+    });
 
     // --- Repos des muscles et charge proposée ---
     // Muscle principal d'un exercice, puis ceux qui aident (une demi-série chacun)
@@ -8357,7 +8437,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
         Object.entries(days[r.muscle] || {}).filter(([date]) => date >= recent).forEach(([date, day]) => {
           r.days[date] = day;
           const need = Math.min(REST_MAX, Math.round(day.hours * r.adjust));
-          const left = Math.ceil(need - (now - day.at) / 3600000);
+          const left = Math.ceil(need - Math.max(0, now - day.at) / 3600000);
           if (left > r.left) { r.left = left; r.need = need; r.day = day; }
         });
       });
@@ -8532,7 +8612,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
           </div>
           <button type="button" id="btn-use-load" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shrink-0">Utiliser</button>
         </div>
-        <p class="text-xs text-slate-600 dark:text-slate-300">${loadReason(s)}</p>
+        ${setsDoneToday(state.gymMachine) ? '' : `<p class="text-xs text-slate-600 dark:text-slate-300">${loadReason(s)}</p>`}
         ${rest && rest.left ? `<p class="text-xs font-semibold text-amber-800 dark:text-amber-300"><span>${EX_MUSCLES[rest.muscle]}</span> : <span>encore environ ${rest.left} h</span> <span>de repos conseillé</span></p>` : ''}`;
       document.getElementById('btn-use-load').addEventListener('click', () => {
         document.getElementById('input-workout-weight').value = s.weight || '';
@@ -8846,6 +8926,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
               <span class="text-sm font-semibold text-slate-900 dark:text-white min-w-0">${escapeHTML(x.machine)}</span>
               <span class="text-xs font-bold shrink-0 ${ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}">${ok ? '✓ ' : ''}${done}/${x.sets}</span>
             </div>
+            ${setupHTML(x.machine)}
             <form data-session-ex="${i}" class="flex items-center gap-1.5 text-xs font-semibold text-slate-400">
               <input name="w" type="number" inputmode="decimal" step="0.1" min="0" max="2000" aria-label="Poids" value="${d.w}" class="${inputCls}" /><span>${state.unit}</span>
               <span>×</span>
@@ -16494,7 +16575,7 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
       data.pas = state.pas;
       const params = {
         weightGoal: state.weightGoal, projectionDate: state.projectionDate, macroTargets: state.macroTargets, foodFavorites: state.foodFavorites, noFastFoods: state.noFastFoods, foodTests: state.foodTests, defis: state.challenges, energyPlan: state.energyPlan, seuilRepas: state.gate,
-        profile: state.profile, customMachines: state.customMachines, workoutTemplates: state.templates, waist: state.waist, labs: state.labs, peau: state.skin, rdv: state.rdv, prevention: state.prevention, repos: state.recovery, momentMinutes: MOMENT_MINUTES, sections: { off: sectionsOff }
+        profile: state.profile, customMachines: state.customMachines, workoutTemplates: state.templates, waist: state.waist, labs: state.labs, peau: state.skin, rdv: state.rdv, prevention: state.prevention, repos: state.recovery, reglages: state.setups, momentMinutes: MOMENT_MINUTES, sections: { off: sectionsOff }
       };
       const blob = new Blob([JSON.stringify({ app: 'mon-suivi', version: 1, date: getTodayISO(), data, params })], { type: 'application/json' });
       saveFile(blob, `mon_suivi_sauvegarde_${getTodayISO()}.json`);
@@ -16594,6 +16675,10 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
         const old = cleanRecovery(p.repos);
         const both = { effort: { ...old.effort, ...state.recovery.effort }, margin: state.recovery.margin ?? old.margin };
         if (JSON.stringify(both) !== JSON.stringify(state.recovery)) put.push(['repos', both]);
+      }
+      if (p.reglages && typeof p.reglages === 'object') {
+        const both = { ...cleanSetups(p.reglages), ...state.setups };
+        if (Object.keys(both).length > Object.keys(state.setups).length) put.push(['reglages', both]);
       }
       if (Array.isArray(p.defis)) {
         const both = cleanChallenges([...state.challenges, ...p.defis]);
