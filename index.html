@@ -1325,14 +1325,13 @@
           </button>
           <div id="pli-sommeil" class="hidden px-4 pb-4 space-y-4">
             <div id="sleep-body" class="space-y-4"></div>
-            <form id="form-sleep" class="space-y-2">
-              <div id="sleep-form-title" class="text-xs font-semibold text-slate-700 dark:text-slate-200"></div>
+            <form id="form-sleep" class="hidden space-y-2">
               <div class="flex items-end gap-2">
-                <label class="flex-1 min-w-0 text-xs font-semibold text-slate-500 dark:text-slate-400">Coucher<input id="input-sleep-from" type="time" required class="mt-1 w-full min-w-0 px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500" /></label>
-                <label class="flex-1 min-w-0 text-xs font-semibold text-slate-500 dark:text-slate-400">Lever<input id="input-sleep-to" type="time" required class="mt-1 w-full min-w-0 px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500" /></label>
+                <label class="flex-1 min-w-0 text-xs font-semibold text-slate-500 dark:text-slate-400"><span id="label-sleep-from" data-noi18n></span><input id="input-sleep-from" type="time" required class="mt-1 w-full min-w-0 px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500" /></label>
+                <label class="flex-1 min-w-0 text-xs font-semibold text-slate-500 dark:text-slate-400"><span id="label-sleep-to" data-noi18n></span><input id="input-sleep-to" type="time" required class="mt-1 w-full min-w-0 px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500" /></label>
                 <button type="submit" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shrink-0 min-h-[38px]">Enregistrer</button>
               </div>
-              <button id="btn-sleep-clear" type="button" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400 py-1">Effacer cette nuit</button>
+              <button id="btn-sleep-clear" type="button" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400 py-1">Effacer mes heures</button>
             </form>
           </div>
         </div>
@@ -1688,7 +1687,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.94</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.95</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2398,7 +2397,8 @@
     }
 
     const I18N_ES = {
-      "😴 Sommeil": "😴 Sueño", "Coucher": "Acostarse", "Lever": "Levantarse", "Effacer cette nuit": "Borrar esta noche", "Corriger cette nuit": "Corregir esta noche", "Entrer cette nuit": "Anotar esta noche", "Aucune nuit notée pour ce matin": "Ninguna noche anotada para esta mañana", "Aucune nuit notée ce jour-là": "Ninguna noche anotada ese día",
+      "Nuit passée": "Anoche", "Heures pas notées": "Horas sin anotar", "Corriger les heures": "Corregir las horas", "Noter les heures": "Anotar las horas", "Effacer mes heures": "Borrar mis horas", "Qualité du sommeil": "Calidad del sueño", "Qualité": "Calidad", "1 : très mauvaise": "1: muy mala", "5 : excellente": "5: excelente", "‹ Nuits d'avant": "‹ Noches anteriores", "Nuits d'après ›": "Noches siguientes ›", "Notez vos dernières nuits": "Anote sus últimas noches",
+      "😴 Sommeil": "😴 Sueño", "Coucher": "Acostarse", "Lever": "Levantarse", 
       "moyenne 7 jours :": "promedio de 7 días:", "En moyenne sur 7 jours :": "En promedio, 7 días:", "(entrée à la main)": "(anotada a mano)", "(montre)": "(reloj)", "Durée des 14 dernières nuits": "Duración de las últimas 14 noches", "Glycémie au réveil selon la nuit": "Glucosa al despertar según la noche",
       "Vos nuits sont lues par l'app Android 1.4, sur votre téléphone. Vous pouvez aussi les entrer ici.": "Sus noches se leen con la app Android 1.4, en su teléfono. También puede anotarlas aquí.", "Installez l'app Android 1.4 pour recevoir les nuits de votre montre.": "Instale la app Android 1.4 para recibir las noches de su reloj.",
       "Autoriser le sommeil et la balance": "Autorizar el sueño y la báscula", "Health Connect ne répond pas. Réessayez plus tard.": "Health Connect no responde. Inténtelo más tarde.", "Aucune nuit reçue. Dans Samsung Health, ouvrez Paramètres, puis Health Connect, et autorisez le sommeil.": "Ninguna noche recibida. En Samsung Health, abra Ajustes, luego Health Connect, y autorice el sueño.",
@@ -3776,8 +3776,9 @@
 
     // Mêmes clés et même ordre que I18N_ES : un nouveau texte va dans les deux dictionnaires (test_anglais le vérifie).
     const I18N_EN = {
-      "😴 Sommeil": "😴 Sleep", "Coucher": "Bedtime", "Lever": "Wake-up", "Effacer cette nuit": "Delete this night", "Corriger cette nuit": "Correct this night", "Entrer cette nuit": "Enter this night",
-      "Aucune nuit notée pour ce matin": "No night recorded for this morning", "Aucune nuit notée ce jour-là": "No night recorded that day", "moyenne 7 jours :": "7-day average:", "En moyenne sur 7 jours :": "7-day average:",
+      "Nuit passée": "Last night", "Heures pas notées": "Times not recorded", "Corriger les heures": "Correct the times", "Noter les heures": "Enter the times", "Effacer mes heures": "Delete my times", "Qualité du sommeil": "Sleep quality", "Qualité": "Quality", "1 : très mauvaise": "1: very poor", "5 : excellente": "5: excellent", "‹ Nuits d'avant": "‹ Earlier nights", "Nuits d'après ›": "Later nights ›", "Notez vos dernières nuits": "Rate your last few nights",
+      "😴 Sommeil": "😴 Sleep", "Coucher": "Bedtime", "Lever": "Wake-up", 
+      "moyenne 7 jours :": "7-day average:", "En moyenne sur 7 jours :": "7-day average:",
       "(entrée à la main)": "(entered by hand)", "(montre)": "(watch)", "Durée des 14 dernières nuits": "Length of the last 14 nights", "Glycémie au réveil selon la nuit": "Wake-up glucose by night length",
       "Vos nuits sont lues par l'app Android 1.4, sur votre téléphone. Vous pouvez aussi les entrer ici.": "Your nights are read by the Android app 1.4 on your phone. You can also enter them here.",
       "Installez l'app Android 1.4 pour recevoir les nuits de votre montre.": "Install the Android app 1.4 to receive nights from your watch.", "Autoriser le sommeil et la balance": "Allow sleep and scale access",
@@ -5430,7 +5431,7 @@
     const SUIVIS = {
       journal: { sheet: 'Suivi Journal', cols: { heure: normalizeTime, energie: level5, stress: level5, faim: level5, etiquettes: oneOf(JOURNAL_TAGS), peau: oneOf(SKIN_REACTIONS) } },
       // Date = jour du réveil. minutes = temps dormi ; source « main » n'est jamais remplacée par la montre
-      sommeil: { sheet: 'Suivi Sommeil', cols: { coucher: normalizeTime, lever: normalizeTime, minutes: (v) => { const n = Math.round(Number(v)); return n >= 1 && n <= 1440 ? n : ''; }, source: (v) => (v === 'main' ? 'main' : 'montre') } }
+      sommeil: { sheet: 'Suivi Sommeil', cols: { coucher: normalizeTime, lever: normalizeTime, minutes: (v) => { const n = Math.round(Number(v)); return n >= 1 && n <= 1440 ? n : ''; }, source: (v) => (v === 'main' ? 'main' : 'montre'), qualite: level5 } }
     };
     let suivisWait = {};
     // Une ligne sans aucune valeur (heure et source mises à part) n'existe pas
@@ -14632,7 +14633,7 @@ ${facts}` }] }] }, 25000);
       return Object.fromEntries(Object.entries(nights).map(([d, x]) => [d, { coucher: x.debut.slice(11).replace(':', 'h'), lever: x.fin.slice(11).replace(':', 'h'), minutes: x.min, source: 'montre' }]));
     }
     function importNights(list) {
-      const rows = Object.fromEntries(Object.entries(phoneNights(list)).filter(([d, x]) => {
+      const rows = Object.fromEntries(Object.entries(phoneNights(list)).map(([d, x]) => [d, { ...x, qualite: state.suivis.sommeil[d]?.qualite || '' }]).filter(([d, x]) => {
         const cur = state.suivis.sommeil[d];
         return !cur || (cur.source !== 'main' && JSON.stringify(cur) !== JSON.stringify(cleanSuivi('sommeil', x)));
       }));
@@ -17086,15 +17087,39 @@ Si la feuille montre plusieurs dates, prends seulement la plus récente.` }, ...
       const v = list.map(heureToMinutes).filter(x => x !== null).map(x => (x + 720) % 1440);
       return v.length ? hhmm((Math.round(v.reduce((a, b) => a + b, 0) / v.length) + 720) % 1440) : '';
     }
+    // « Du dimanche 27 au lundi 28 décembre » : la date enregistrée est celle du réveil
+    const sleepDay = (iso, opts) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(APP_LOCALE, opts); };
+    function nightName(date) {
+      const eve = shiftDateISO(date, -1), sameMonth = eve.slice(0, 7) === date.slice(0, 7);
+      const month = { day: 'numeric', month: 'long' }, w = { weekday: 'long' };
+      const from = `${sleepDay(eve, w)} ${sameMonth && APP_LANG === 'fr' ? Number(eve.slice(8)) : sleepDay(eve, month)}`, to = `${sleepDay(date, w)} ${sleepDay(date, month)}`;
+      return byLang(`Du ${from} au ${to}`, `${from} to ${to}`, `Del ${from} al ${to}`);
+    }
+    const SLEEP_SHOWN = 3;
+    let sleepAt = '', sleepFor = ''; // réveil de la nuit la plus récente affichée ; suit le jour choisi en haut de Santé
+    let sleepEdit = ''; // nuit dont les heures sont ouvertes
+    function sleepRow(date) {
+      const x = state.suivis.sommeil[date] || {}, open = sleepEdit === date;
+      return `<div data-sleep-night="${date}" class="rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-2">
+        <div>${date === getTodayISO() ? '<div class="text-xs font-bold text-indigo-700 dark:text-indigo-300">Nuit passée</div>' : ''}<div data-noi18n class="text-sm font-semibold text-slate-800 dark:text-slate-100">${nightName(date)}</div></div>
+        <div class="flex items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300"><span>${x.minutes ? `<span class="text-sm font-bold text-slate-800 dark:text-slate-100">${hoursText(x.minutes)}</span> <span>${x.coucher ? `de ${x.coucher} à ${x.lever}` : ''}</span> <span class="text-slate-500 dark:text-slate-400">${x.source === 'main' ? '(entrée à la main)' : '(montre)'}</span>` : 'Heures pas notées'}</span>
+          <button type="button" data-sleep-edit="${date}" aria-expanded="${open}" class="shrink-0 min-h-[40px] px-2 font-semibold text-blue-600 dark:text-blue-400">${open ? 'Fermer' : x.minutes ? 'Corriger les heures' : 'Noter les heures'}</button></div>
+        <div data-sleep-slot="${date}"></div>
+        <div role="group" aria-label="Qualité du sommeil"><div class="flex items-baseline justify-between gap-2 text-xs"><span class="font-semibold text-slate-700 dark:text-slate-200">Qualité</span><span class="text-slate-500 dark:text-slate-400"><span>1 : très mauvaise</span> · <span>5 : excellente</span></span></div>
+          <div class="grid grid-cols-5 gap-1.5 mt-1.5">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-sleep-q="${n}" data-d="${date}" aria-pressed="${x.qualite === n}" class="min-h-[44px] rounded-xl text-sm font-bold ${x.qualite === n ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'}">${n}</button>`).join('')}</div></div>
+      </div>`;
+    }
     function renderSleep() {
-      const today = getTodayISO(), date = state.santeDate, night = sleepOn(date), last = sleepOn(today);
+      const today = getTodayISO();
+      if (sleepFor !== state.santeDate) { sleepFor = state.santeDate; sleepAt = sleepFor > today ? today : sleepFor; sleepEdit = ''; }
+      const date = sleepAt, night = sleepOn(date), last = sleepOn(today), rated = state.suivis.sommeil[date]?.qualite;
       const home = document.getElementById('home-sleep');
       home.classList.toggle('hidden', !last);
       home.textContent = last ? `😴 ${hoursText(last.minutes)} de sommeil, levé à ${last.lever}` : '';
       const days = Array.from({ length: 14 }, (_, i) => shiftDateISO(date, i - 13));
       const seven = days.slice(7).map(sleepOn).filter(Boolean);
       const mean = (l) => l.reduce((n, x) => n + x.minutes, 0) / l.length;
-      setSum('sommeil', night ? `${num(hoursText(night.minutes))}${seven.length > 2 ? ` · <span>moyenne 7 jours :</span> ${num(hoursText(mean(seven)))}` : ''}` : date === today ? 'Aucune nuit notée pour ce matin' : 'Aucune nuit notée ce jour-là');
+      setSum('sommeil', night ? `${num(hoursText(night.minutes))}${seven.length > 2 ? ` · <span>moyenne 7 jours :</span> ${num(hoursText(mean(seven)))}` : ''}` : rated ? '' : 'Notez vos dernières nuits');
 
       const max = Math.max(600, ...days.map(d => sleepOn(d)?.minutes || 0));
       const bars = days.map(d => {
@@ -17110,7 +17135,13 @@ Si la feuille montre plusieurs dates, prends seulement la plus récente.` }, ...
         : refused ? '<button type="button" data-phone-health class="w-full py-2.5 px-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold">Autoriser le sommeil et la balance</button>'
         : phoneHealth?.sommeil === 'erreur' ? hint('Health Connect ne répond pas. Réessayez plus tard.')
         : phoneHealth && !phoneHealth.nuits.length ? hint('Aucune nuit reçue. Dans Samsung Health, ouvrez Paramètres, puis Health Connect, et autorisez le sommeil.') : '';
-      document.getElementById('sleep-body').innerHTML = `${night ? `<p class="text-sm text-slate-800 dark:text-slate-100"><span class="font-bold">${hoursText(night.minutes)}</span> <span class="text-slate-500 dark:text-slate-400">${night.coucher ? `de ${night.coucher} à ${night.lever}` : ''}</span> <span class="text-xs text-slate-500 dark:text-slate-400">${night.source === 'main' ? '(entrée à la main)' : '(montre)'}</span></p>` : ''}
+      const form = document.getElementById('form-sleep'), body = document.getElementById('sleep-body');
+      if (form.contains(document.activeElement) && sleepEdit) return; // une synchro ne ferme pas la saisie en cours
+      document.getElementById('pli-sommeil').append(form);
+      const rows = Array.from({ length: SLEEP_SHOWN }, (_, i) => shiftDateISO(date, -i));
+      const pager = 'min-h-[40px] text-xs font-semibold text-blue-600 dark:text-blue-400';
+      body.innerHTML = `<div class="space-y-2">${rows.map(sleepRow).join('')}
+          <div class="flex items-center justify-between gap-2"><button type="button" data-sleep-move="-${SLEEP_SHOWN}" class="${pager}">‹ Nuits d'avant</button>${date < today ? `<button type="button" data-sleep-move="${SLEEP_SHOWN}" class="${pager}">Nuits d'après ›</button>` : ''}</div></div>
         ${any ? `<div><div class="flex gap-1" role="img" aria-label="Durée des 14 dernières nuits">${bars}</div>
           ${seven.length > 2 ? `<p class="mt-2 text-xs text-slate-600 dark:text-slate-300"><span>En moyenne sur 7 jours :</span> <span data-noi18n>${hoursText(mean(seven))}, ${meanClock(seven.map(x => x.coucher))} – ${meanClock(seven.map(x => x.lever))}</span></p>` : ''}</div>` : ''}
         ${source}
@@ -17118,37 +17149,66 @@ Si la feuille montre plusieurs dates, prends seulement la plus récente.` }, ...
           ${study.ok ? `${side(`Moins de ${hoursText(study.at)}`, study.short)}${side(`${hoursText(study.at)} et plus`, study.long)}
             <p class="text-slate-500 dark:text-slate-400">${Math.abs(study.short.g - study.long.g) < 0.2 ? 'Pas de différence nette pour l\'instant.' : `${gluChange(study.long.g, study.short.g).replace(/^[+−]/, '')} ${study.short.g > study.long.g ? 'de plus' : 'de moins'} après une nuit courte.`} <span>90 derniers jours, en ${GLU_UNIT}. C'est une association, pas une preuve.</span></p>`
             : `<p class="text-slate-500 dark:text-slate-400">${study.n < 2 * SLEEP_MIN ? `Encore ${2 * SLEEP_MIN - study.n} nuits avec le capteur avant de comparer.` : 'Vos nuits se ressemblent trop pour comparer.'}</p>`}</div>` : ''}`;
-      document.getElementById('sleep-form-title').textContent = night ? 'Corriger cette nuit' : 'Entrer cette nuit';
-      const a = document.getElementById('input-sleep-from'), b = document.getElementById('input-sleep-to');
-      if (![a, b].includes(document.activeElement) && a.dataset.for !== `${date}|${night?.coucher}|${night?.lever}`) {
-        a.value = (night?.coucher || '').replace('h', ':');
-        b.value = (night?.lever || '').replace('h', ':');
-        a.dataset.for = `${date}|${night?.coucher}|${night?.lever}`;
+      if (!rows.includes(sleepEdit)) sleepEdit = '';
+      form.classList.toggle('hidden', !sleepEdit);
+      if (!sleepEdit) return;
+      const cur = sleepOn(sleepEdit), eve = shiftDateISO(sleepEdit, -1), day = (d) => sleepDay(d, { weekday: 'long' });
+      body.querySelector(`[data-sleep-slot="${sleepEdit}"]`).append(form);
+      document.getElementById('label-sleep-from').textContent = byLang(`Couché ${day(eve)} soir`, `To bed ${day(eve)} night`, `Acostado el ${day(eve)}`);
+      document.getElementById('label-sleep-to').textContent = byLang(`Levé ${day(sleepEdit)}`, `Up on ${day(sleepEdit)}`, `Levantado el ${day(sleepEdit)}`);
+      const a = document.getElementById('input-sleep-from'), b = document.getElementById('input-sleep-to'), key = `${sleepEdit}|${cur?.coucher}|${cur?.lever}`;
+      if (a.dataset.for !== key) {
+        a.value = (cur?.coucher || '').replace('h', ':');
+        b.value = (cur?.lever || '').replace('h', ':');
+        a.dataset.for = key;
       }
-      document.getElementById('btn-sleep-clear').classList.toggle('hidden', night?.source !== 'main');
+      document.getElementById('btn-sleep-clear').classList.toggle('hidden', cur?.source !== 'main');
     }
+    document.getElementById('sleep-body').addEventListener('click', (e) => {
+      const q = e.target.closest('[data-sleep-q]'), edit = e.target.closest('[data-sleep-edit]'), move = e.target.closest('[data-sleep-move]');
+      let again = '';
+      if (q) {
+        const d = q.dataset.d, n = Number(q.dataset.sleepQ), cur = state.suivis.sommeil[d] || {};
+        saveSuivi('sommeil', d, { ...cur, qualite: cur.qualite === n ? '' : n }); // toucher encore = retirer
+        again = `[data-sleep-q="${n}"][data-d="${d}"]`;
+      } else if (edit) {
+        sleepEdit = sleepEdit === edit.dataset.sleepEdit ? '' : edit.dataset.sleepEdit;
+        again = `[data-sleep-edit="${edit.dataset.sleepEdit}"]`;
+      } else if (move) {
+        const to = shiftDateISO(sleepAt, Number(move.dataset.sleepMove));
+        sleepAt = to > getTodayISO() ? getTodayISO() : to;
+        sleepEdit = '';
+        again = `[data-sleep-move="${move.dataset.sleepMove}"]`;
+      } else return;
+      renderSleep();
+      document.querySelector(`#sleep-body ${again}`)?.focus({ preventScroll: true });
+    });
     document.getElementById('form-sleep').addEventListener('submit', (e) => {
       e.preventDefault();
       const a = document.getElementById('input-sleep-from').value, b = document.getElementById('input-sleep-to').value;
       const m = (heureToMinutes(b) - heureToMinutes(a) + 1440) % 1440;
       if (!a || !b || !m) { showToast('Vérifiez les heures de la nuit'); return; }
       document.activeElement?.blur();
-      saveSuivi('sommeil', state.santeDate, { coucher: a, lever: b, minutes: m, source: 'main' });
+      saveSuivi('sommeil', sleepEdit, { ...state.suivis.sommeil[sleepEdit], coucher: a, lever: b, minutes: m, source: 'main' });
+      sleepEdit = '';
       renderSleep();
       renderCoach();
       showToast('Nuit enregistrée !');
     });
     document.getElementById('btn-sleep-clear').addEventListener('click', () => {
-      saveSuivi('sommeil', state.santeDate, null);
+      document.activeElement?.blur();
+      const q = state.suivis.sommeil[sleepEdit]?.qualite;
+      saveSuivi('sommeil', sleepEdit, q ? { qualite: q } : null);
       if (phoneHealth?.sommeil === 'ok') importNights(phoneHealth.nuits); // la nuit de la montre revient
+      sleepEdit = '';
       renderSleep();
       renderCoach();
     });
     function describeSleepForAI() {
-      const days = Array.from({ length: 14 }, (_, i) => shiftDateISO(getTodayISO(), -i)).filter(sleepOn);
+      const days = Array.from({ length: 14 }, (_, i) => shiftDateISO(getTodayISO(), -i)).filter(d => state.suivis.sommeil[d]);
       if (!days.length) return '';
       const s = sleepStudy();
-      return 'SOMMEIL (date du réveil) :\n' + days.map(d => { const x = sleepOn(d), g = wakeGlucose(d); return `- ${d} : ${hoursText(x.minutes)}${x.coucher ? `, de ${x.coucher} à ${x.lever}` : ''}${g === null ? '' : `, glycémie au réveil ${glu(g)}`}`; }).join('\n')
+      return 'SOMMEIL (date du réveil ; qualité notée de 1 = très mauvaise à 5 = excellente) :\n' + days.map(d => { const x = state.suivis.sommeil[d], g = wakeGlucose(d); return `- ${d} : ${x.minutes ? hoursText(x.minutes) : 'durée pas notée'}${x.qualite ? `, qualité ${x.qualite}` : ''}${x.coucher ? `, de ${x.coucher} à ${x.lever}` : ''}${g === null ? '' : `, glycémie au réveil ${glu(g)}`}`; }).join('\n')
         + (s.ok ? `\nGlycémie au réveil, 90 jours (association, pas une preuve) : ${glu(s.short.g)} après moins de ${hoursText(s.at)} (${s.short.n} nuits), ${glu(s.long.g)} après ${hoursText(s.at)} et plus (${s.long.n} nuits)` : '');
     }
 
@@ -18631,7 +18691,7 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
 
       Object.keys(state.suivis.sommeil).sort().forEach(d => {
         const x = state.suivis.sommeil[d];
-        lines.push(['Sommeil', d, x.lever, `coucher ${x.coucher}`, `${x.minutes} min`, x.source].map(csvCell).join(';'));
+        lines.push(['Sommeil', d, x.lever, `coucher ${x.coucher}`, `${x.minutes} min`, x.source, x.qualite && `qualité ${x.qualite}`].map(csvCell).join(';'));
       });
       Object.keys(state.suivis.journal).sort().forEach(d => {
         const x = state.suivis.journal[d];
