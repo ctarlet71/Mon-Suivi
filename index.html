@@ -1192,6 +1192,12 @@
             </select></div>
           </div>
 
+          <div class="min-w-0"><label for="input-const-cetones" class="block mb-1 text-xs font-semibold text-slate-500 dark:text-slate-400">Cétones au souffle</label><div class="relative">
+              <input id="input-const-cetones" type="number" inputmode="decimal" min="0" max="2000" step="any" aria-describedby="ketone-warn" class="w-full pl-3 pr-14 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">ppm</span>
+            </div></div>
+          <div id="ketone-warn" class="hidden"></div>
+
           <button type="button" data-pli="mesure-note" aria-expanded="false" aria-controls="pli-mesure-note" class="py-1 text-xs font-semibold text-blue-600 dark:text-blue-400">+ Ajouter une note</button>
         <div id="pli-mesure-note" class="hidden"><input id="input-const-note" type="text" placeholder="Note (opt. ex: bras gauche, repos 5 min)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" /></div>
           <div class="flex flex-col sm:flex-row gap-2">
@@ -1316,6 +1322,7 @@
             <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Mesures du jour</h3>
             <span id="constantes-count" class="text-xs font-medium text-slate-400">0 mesure</span>
           </div>
+          <div id="ketone-day-warn" class="hidden px-4 pt-3"></div>
           <ul id="constantes-list" class="divide-y divide-slate-100 dark:divide-slate-800">
             <li class="p-6 text-center text-sm text-slate-400">Aucune constante enregistrée.</li>
           </ul>
@@ -1564,7 +1571,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.82</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.83</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2888,7 +2895,11 @@
       "Normale": "Normal",
       "Zone de prédiabète": "Zona de prediabetes",
       "Basse (< 4,0)": "Baja (< 4,0)",
-      "Entrez une pression ou un glucose.": "Ingrese al menos un valor (presión o glucosa).",
+      "Entrez au moins une mesure.": "Ingrese al menos una medición.",
+      "Cétones au souffle": "Cetonas en el aliento", "🌬️ Cétones": "🌬️ Cetonas", "Cétones au souffle (ppm)": "Cetonas en el aliento (ppm)", "Cétones au souffle (mmol/L)": "Cetonas en el aliento (mmol/L)",
+      "Un chiffre au souffle, même bas, n'écarte pas une acidocétose.": "Una cifra en el aliento, aunque sea baja, no descarta una cetoacidosis.",
+      "Avec la dapagliflozine ou un médicament semblable (SGLT2), elle peut survenir même si la glycémie est presque normale, surtout quand on mange peu.": "Con la dapagliflozina o un medicamento similar (SGLT2), puede ocurrir aunque la glucemia sea casi normal, sobre todo cuando se come poco.",
+      "Nausées, vomissements, mal de ventre, grande fatigue, confusion ou respiration difficile : allez à l'urgence ou appelez le 911, quel que soit le chiffre, et nommez ce médicament.": "Náuseas, vómitos, dolor de vientre, mucho cansancio, confusión o dificultad para respirar: vaya a urgencias o llame al 911, sea cual sea la cifra, y mencione este medicamento.",
       "Mesure enregistrée !": "¡Medición registrada!",
       "Profil enregistré": "Perfil guardado",
       "Conseiller santé IA": "Asesor de salud IA",
@@ -4201,7 +4212,7 @@
         pouls: Number(r.pouls) || 0,
         glucose: Number(r.glucose) || 0,
         contexte: String(r.contexte || (Number(r.glucose) > 0 ? 'Autre' : '')),
-        note: String(r.note || '')
+        ...readKetone(r)
       })
     };
 
@@ -4741,6 +4752,10 @@
             </div>
           </div>
           <div>
+            <label for="edit-cetones" class="${editLabelCls}">Cétones au souffle${hasKetone(item) && !item.cetonesUnite ? '' : ` (${item.cetonesUnite || 'ppm'})`}</label>
+            <input id="edit-cetones" type="number" inputmode="decimal" min="0" max="2000" step="any" value="${hasKetone(item) ? item.cetones : ''}" class="${editInputCls}" />
+          </div>
+          <div>
             <label class="${editLabelCls}">Note</label>
             <input id="edit-note" type="text" value="${escapeHTML(item.note)}" class="${editInputCls}" />
           </div>
@@ -4827,6 +4842,7 @@
         item.dose = document.getElementById('edit-dose').value.trim();
         item.note = document.getElementById('edit-note').value.trim();
       } else if (category === 'constantes') {
+        Object.assign(item, ketoneFromForm('edit-cetones', hasKetone(item) ? item.cetonesUnite : 'ppm'));
         item.date = normalizeDate(document.getElementById('edit-date').value);
         item.heure = normalizeTime(document.getElementById('edit-heure').value);
         item.systolique = Math.round(Number(document.getElementById('edit-sys').value) || 0);
@@ -5179,7 +5195,46 @@
     const portionText = (f) => (Number(f.portion) > 0 ? `≈ ${f.portion} ${f.portionUnite === 'ml' ? 'ml' : 'g'}` : '');
     const foodWithPortion = (f) => (portionText(f) ? `${f.aliment} (${portionText(f)})` : f.aliment);
     const foodRowForSheet = ({ portion, portionUnite, ...row }) => ({ ...row, aliment: foodWithPortion({ aliment: row.aliment, portion, portionUnite }) });
-    const rowForSheet = (sheet, row) => (sheet === 'Poids' ? weighRowForSheet(row) : sheet === 'Nourriture' ? foodRowForSheet(row) : row);
+    // --- Cétones au souffle ---
+    // Gardées telles qu'affichées par l'appareil, avec leur unité, jamais converties : { cetones: 12, cetonesUnite: 'ppm' }.
+    // cetones null = non mesuré (0 est une vraie mesure). Dans la feuille : colonne « cetones » (« 12 ppm ») et début de la note,
+    // parce qu'un Code.gs d'avant cette colonne l'ignore sans rien dire.
+    const KETONE_NOTE = /^Cétones au souffle (\d+(?:[.,]\d+)?)(?: (ppm|mmol\/L))?(?: · |$)/;
+    const KETONE_CELL = /^(\d+(?:[.,]\d+)?)(?: ?(ppm|mmol\/L))?$/;
+    const hasKetone = (c) => typeof c.cetones === 'number' && c.cetones >= 0;
+    const ketoneText = (c) => (hasKetone(c) ? `${c.cetones}${c.cetonesUnite ? ` ${c.cetonesUnite}` : ''}` : '');
+    function readKetone(r) {
+      const note = String(r.note || '');
+      const inNote = note.match(KETONE_NOTE);
+      const m = String(r.cetones ?? '').trim().match(KETONE_CELL) || inNote;
+      return {
+        cetones: m ? Number(m[1].replace(',', '.')) : null,
+        cetonesUnite: m ? m[2] || (['ppm', 'mmol/L'].includes(r.cetonesUnite) ? r.cetonesUnite : '') : '',
+        note: inNote ? note.slice(inNote[0].length) : note
+      };
+    }
+    const ketoneRowForSheet = ({ cetonesUnite, ...row }) => {
+      const t = ketoneText({ cetones: row.cetones, cetonesUnite });
+      return { ...row, cetones: t, note: [t && `Cétones au souffle ${t}`, row.note].filter(Boolean).join(' · ') };
+    };
+    // L'appareil de Christian affiche des ppm ; une mesure déjà notée dans une autre unité garde la sienne
+    function ketoneFromForm(valueId, unit = 'ppm') {
+      const raw = document.getElementById(valueId).value;
+      return raw === '' ? { cetones: null, cetonesUnite: '' } : { cetones: Number(Number(raw).toFixed(2)), cetonesUnite: unit };
+    }
+    // Aucun seuil ni couleur : le souffle ne permet pas d'écarter une acidocétose
+    const KETONE_WARNING = `<div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-xs text-amber-900 dark:text-amber-200 space-y-1">
+        <p class="font-semibold">Un chiffre au souffle, même bas, n'écarte pas une acidocétose.</p>
+        <p>Avec la dapagliflozine ou un médicament semblable (SGLT2), elle peut survenir même si la glycémie est presque normale, surtout quand on mange peu.</p>
+        <p>Nausées, vomissements, mal de ventre, grande fatigue, confusion ou respiration difficile : allez à l'urgence ou appelez le 911, quel que soit le chiffre, et nommez ce médicament.</p>
+      </div>`;
+    const showKetoneWarning = (id, on) => {
+      const el = document.getElementById(id);
+      if (on && !el.innerHTML) el.innerHTML = KETONE_WARNING;
+      el.classList.toggle('hidden', !on);
+    };
+    document.getElementById('input-const-cetones').addEventListener('input', (e) => showKetoneWarning('ketone-warn', e.target.value !== ''));
+    const rowForSheet = (sheet, row) => (sheet === 'Constantes' ? ketoneRowForSheet(row) : sheet === 'Poids' ? weighRowForSheet(row) : sheet === 'Nourriture' ? foodRowForSheet(row) : row);
     // Pesées d'avant la v3.67 : l'identifiant garde l'instant de la saisie, utile seulement si c'est le jour de la pesée
     function weighEntryTime(x) {
       const m = String(x.id).match(/^([0-9a-z]{8})-/);
@@ -10094,8 +10149,9 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       const pouls = Math.round(Number(poulsEl.value) || 0);
       const glucose = Number(parseFloat(glucEl.value) || 0);
 
-      if (!systolique && !diastolique && !pouls && !glucose) {
-        showToast('Entrez une pression ou un glucose.');
+      const ketone = ketoneFromForm('input-const-cetones');
+      if (!systolique && !diastolique && !pouls && !glucose && !hasKetone(ketone)) {
+        showToast('Entrez au moins une mesure.');
         return;
       }
 
@@ -10108,6 +10164,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
         pouls,
         glucose: glucose ? Number(glucose.toFixed(1)) : 0,
         contexte: glucose ? (ctxEl.value || 'À jeun') : '',
+        ...ketone,
         note: noteEl.value.trim()
       };
 
@@ -10123,6 +10180,8 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       diaEl.value = '';
       poulsEl.value = '';
       glucEl.value = '';
+      document.getElementById('input-const-cetones').value = '';
+      showKetoneWarning('ketone-warn', false);
       noteEl.value = '';
       refreshConstantesDateTimeDefault();
       showToast('Mesure enregistrée !');
@@ -12796,6 +12855,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
 
       // L'historique suit le jour choisi dans la barre de date (les cartes et le graphique restent globaux)
       const dayItems = sorted.filter(c => c.date === state.santeDate);
+      showKetoneWarning('ketone-day-warn', dayItems.some(hasKetone));
       const countEl = document.getElementById('constantes-count');
       if (countEl) countEl.textContent = `${dayItems.length} mesure${dayItems.length > 1 ? 's' : ''}`;
 
@@ -12819,6 +12879,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
                 ${Number(item.pouls) > 0 ? `<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">💓 ${item.pouls} bpm</span>` : ''}
                 ${hasGluc ? `<span class="px-2 py-0.5 rounded-md text-xs font-bold ${LEVEL_STYLES[classifyGlucose(item.glucose, item.contexte).level].chip}">🩸 ${Number(item.glucose).toFixed(1)} mmol/L</span>` : ''}
                 ${hasGluc && item.contexte ? `<span class="px-1.5 py-0.5 rounded text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">${escapeHTML(item.contexte)}</span>` : ''}
+                ${hasKetone(item) ? `<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"><span>🌬️ Cétones</span> <span data-noi18n>${ketoneText(item)}</span></span>` : ''}
               </div>
               <div class="flex items-center gap-2 mt-1 text-xs text-slate-400">
                 <span>${formatDateFR(item.date)}</span>
@@ -13552,6 +13613,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
           if (item.systolique || item.diastolique) parts.push(`${item.systolique || '--'}/${item.diastolique || '--'} mmHg`);
           if (item.pouls) parts.push(`${item.pouls} bpm`);
           if (item.glucose) parts.push(`${item.glucose} mmol/L (${escapeHTML(item.contexte || 'Autre')})`);
+          if (hasKetone(item)) parts.push(`🌬️ Cétones ${ketoneText(item)}`);
           if (item.note) parts.push(escapeHTML(item.note));
           summary = `<strong>${parts.join(' · ')}</strong>`;
         }
@@ -13611,7 +13673,7 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
 - nourriture : aliments, collations, boissons ou repas (même un simple nom de produit québécois/français sans verbe : suppose 1 portion standard et estime glucides totaux en g (fibres incluses), fibres en g, proteines en g, lipides en g, calories en kcal). Donne toujours portion : le poids total estimé en g, ou le volume total en ml pour une boisson ou un liquide, jamais 0, avec unite "g" ou "ml". Indique statut "prevu" seulement si prévu/à venir, sinon "mange".
 - entrainement : activités physiques (type parmi Musculation, Marche, Cardio, Mobilité, Autre). Si l'utilisateur cite une machine de musculation, renseigne categorie ("Push", "Pull", "Leg" ou "Divers" pour le gainage, les isométriques et les étirements), machine (nom exact de la liste si possible), poids, series (1 par défaut si non précisé), reps (en secondes pour une position tenue comme la planche); sinon duree en minutes, pas, note, et categorie "Soutenu" seulement si l'utilisateur dit qu'une marche ou un cardio était soutenu, intense ou essoufflant.
 - sante : médicaments ou suppléments pris (categorie "medicament" ou "supplement", nom, dose, note).
-- constantes : mesures de pression artérielle (systolique, diastolique, pouls en bpm) et/ou glucose sanguin en mmol/L (glucose, contexte parmi "À jeun", "Avant repas", "Après repas (2h)", "Au coucher", "Autre", note).`;
+- constantes : mesures de pression artérielle (systolique, diastolique, pouls en bpm) et/ou glucose sanguin en mmol/L (glucose, contexte parmi "À jeun", "Avant repas", "Après repas (2h)", "Au coucher", "Autre", note), et/ou corps cétoniques mesurés au souffle (cetones : le nombre donné, sans le convertir ; cetonesUnite : "ppm" ou "mmol/L" seulement si l'utilisateur la dit, sinon vide).`;
 
       const payload = {
         systemInstruction: { parts: [{ text: systemInstruction + aiLangNote('saisie') }] },
@@ -13692,6 +13754,8 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
                     diastolique: { type: 'NUMBER' },
                     pouls: { type: 'NUMBER' },
                     glucose: { type: 'NUMBER' },
+                    cetones: { type: 'NUMBER', nullable: true },
+                    cetonesUnite: { type: 'STRING' },
                     contexte: { type: 'STRING' },
                     note: { type: 'STRING' }
                   }
@@ -13774,7 +13838,9 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
           const dia = Math.round(Number(c.diastolique) || 0);
           const pouls = Math.round(Number(c.pouls) || 0);
           const gluc = Number(c.glucose) || 0;
-          if (sys || dia || pouls || gluc) {
+          // Unité non dite : ppm. Un 0 seul peut être un vide rempli par l'IA : ignoré.
+          const ket = readKetone({ cetones: Number(c.cetones) > 0 ? c.cetones : '', cetonesUnite: c.cetonesUnite || 'ppm' });
+          if (sys || dia || pouls || gluc || hasKetone(ket)) {
             items.push({
               kind: 'constantes',
               checked: true,
@@ -13782,6 +13848,8 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
               diastolique: dia,
               pouls,
               glucose: gluc ? Number(gluc.toFixed(1)) : 0,
+              cetones: ket.cetones,
+              cetonesUnite: ket.cetonesUnite,
               contexte: gluc ? (['À jeun', 'Avant repas', 'Après repas (2h)', 'Au coucher', 'Autre'].includes(c.contexte) ? c.contexte : 'Autre') : '',
               note: String(c.note || '')
             });
@@ -13878,6 +13946,8 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
             diastolique: item.diastolique,
             pouls: item.pouls,
             glucose: item.glucose,
+            cetones: item.cetones,
+            cetonesUnite: item.cetonesUnite,
             contexte: item.contexte,
             note: item.note
           };
@@ -15537,11 +15607,11 @@ ${buildHealthContext()}` }] }],
         <section>${h('Médicaments')}${meds('medicament')}</section>
         <section>${h('Suppléments')}${meds('supplement')}
           <p class="text-xs text-slate-500 mt-1">Jours notés : jours où la prise a été cochée, depuis la première prise saisie dans la période.</p></section>
-        <section>${h('Détail des mesures')}${cons.length ? table(['Date', 'Heure', 'Pression', 'Pouls', 'Glucose', 'Contexte', 'Note'], cons.map(c => [
+        <section>${h('Détail des mesures')}${cons.length ? table(['Date', 'Heure', 'Pression', 'Pouls', 'Glucose', 'Contexte', ...(cons.some(hasKetone) ? ['Cétones au souffle'] : []), 'Note'], cons.map(c => [
           fmtD(c.date), normalizeTime(c.heure) || '--',
           Number(c.systolique) || Number(c.diastolique) ? `${Number(c.systolique) || '--'}/${Number(c.diastolique) || '--'}` : '--',
           Number(c.pouls) || '--', Number(c.glucose) > 0 ? Number(c.glucose).toFixed(1) : '--',
-          Number(c.glucose) > 0 ? (c.contexte || 'Autre') : '', user(c.note || '')
+          Number(c.glucose) > 0 ? (c.contexte || 'Autre') : '', ...(cons.some(hasKetone) ? [ketoneText(c) || '--'] : []), user(c.note || '')
         ])) : none}</section>`;
     }
     function toggleReport(open, kind = 'sante') {
@@ -15645,6 +15715,10 @@ ${buildHealthContext()}` }] }],
       } else {
         L.push('GLUCOSE : aucune mesure dans les 30 derniers jours.');
       }
+      const ketones = state.constantes.filter(c => c.date >= c30 && hasKetone(c)).sort(sortByDateTime);
+      if (ketones.length) L.push("CÉTONES AU SOUFFLE (30 jours, valeur et unité affichées par l'appareil, jamais converties ; n'écarte pas une acidocétose) :\n" + ketones.slice(-40).map(c =>
+        `- ${c.date} ${normalizeTime(c.heure) || ''} : ${ketoneText(c)}${c.cetonesUnite ? '' : ' (unité non précisée)'}${c.note ? ` (${c.note})` : ''}`
+      ).join('\n'));
 
       // Capteur, effet des repas, jeûnes et pas
       const last14 = Array.from({ length: 14 }, (_, i) => shiftDateISO(today, -i));
@@ -15761,6 +15835,7 @@ Activité et glycémie : quand tu commentes la glycémie ou l'effet d'un repas, 
 Sécurité (prioritaire sur tout le reste) :
 - Pression de 180 systolique ou plus, ou de 110 diastolique ou plus : conseiller de se reposer 5 minutes et de remesurer. Si elle reste aussi élevée, ou si elle s'accompagne de douleur à la poitrine, d'essoufflement, de mal de tête intense, de troubles de la vision ou de la parole, de faiblesse ou de confusion : appeler le 911 immédiatement.
 - Glycémie sous 4,0 mmol/L : rappeler de prendre 15 g de glucides rapides et de remesurer après 15 minutes. Glycémie très élevée (plus de 20 mmol/L) ou accompagnée de symptômes : consulter rapidement (Info-Santé 811, ou 911 en cas de confusion ou de malaise).
+- Cétones : une mesure au souffle, même basse, n'écarte jamais une acidocétose ; ne la présente pas comme rassurante et ne la convertis pas en valeur sanguine. Avec un inhibiteur du SGLT2 (dapagliflozine, empagliflozine, canagliflozine), l'acidocétose peut survenir avec une glycémie presque normale, surtout quand on mange peu. Nausées, vomissements, mal de ventre, grande fatigue, confusion ou respiration difficile : urgence ou 911 sans attendre, en nommant le médicament, quel que soit le chiffre. Jeûne prolongé avec un de ces médicaments : dire d'en parler d'abord au médecin ou au pharmacien.
 - Ne recommande jamais de commencer, d'arrêter ou de modifier la dose d'un médicament : renvoie au médecin ou au pharmacien.
 - Tu ne poses pas de diagnostic. Quand une tendance mérite d'être vue par un professionnel, dis-le simplement et précise ce qu'il serait utile de lui montrer.
 
@@ -16113,7 +16188,7 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
         const bp = (c.systolique || c.diastolique) ? `${c.systolique || ''}/${c.diastolique || ''} mmHg` : '';
         const pouls = c.pouls ? `${c.pouls} bpm` : '';
         const gluc = c.glucose ? `${c.glucose} mmol/L` : '';
-        lines.push(['Constantes', c.date, c.heure || '', c.contexte || 'Mesure', bp, pouls, gluc, c.note].map(csvCell).join(';'));
+        lines.push(['Constantes', c.date, c.heure || '', c.contexte || 'Mesure', bp, pouls, gluc, [hasKetone(c) && `Cétones au souffle ${ketoneText(c)}`, c.note].filter(Boolean).join(' · ')].map(csvCell).join(';'));
       });
 
       const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
