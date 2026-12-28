@@ -1708,7 +1708,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.98</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.99</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2485,7 +2485,7 @@
       "L'IA remplit les cases, vous vérifiez avant d'enregistrer. La feuille est envoyée à Gemini : cachez d'abord votre nom et votre numéro d'assurance maladie.": "La IA rellena las casillas y usted verifica antes de guardar. La hoja se envía a Gemini: oculte primero su nombre y su número de seguro médico.",
       "Date de la prise de sang": "Fecha del análisis de sangre", "+ Autres analyses": "+ Otros análisis", "Moins d'analyses": "Menos análisis", "+ Une analyse absente de la liste": "+ Un análisis que no está en la lista",
       "Glucose à jeun": "Glucosa en ayunas", "Cholestérol LDL": "Colesterol LDL", "Cholestérol HDL": "Colesterol HDL", "Cholestérol total": "Colesterol total", "Triglycérides": "Triglicéridos", "Cholestérol non-HDL": "Colesterol no HDL",
-      "Créatinine": "Creatinina", "DFGe (reins)": "TFGe (riñones)", "ALT (foie)": "ALT (hígado)", "TSH (thyroïde)": "TSH (tiroides)", "Vitamine B12": "Vitamina B12", "Vitamine D (25-OH)": "Vitamina D (25-OH)", "Ferritine": "Ferritina", "Hémoglobine": "Hemoglobina", "Potassium": "Potasio", "Sodium": "Sodio", "Acide urique": "Ácido úrico",
+      "Créatinine": "Creatinina", "DFGe (reins)": "TFGe (riñones)", "ALT (foie)": "ALT (hígado)", "TSH (thyroïde)": "TSH (tiroides)", "Vitamine B12": "Vitamina B12", "Vitamine D (25-OH)": "Vitamina D (25-OH)", "Ferritine": "Ferritina", "Hémoglobine": "Hemoglobina", "Potassium": "Potasio", "Sodium": "Sodio", "Chlorure": "Cloruro", "ApoB": "ApoB", "Rapport triglycérides / HDL": "Relación triglicéridos / HDL", "Calculé par l'app à partir de vos triglycérides et de votre HDL, en mg/dL.": "Calculado por la app con sus triglicéridos y su HDL, en mg/dL.", "Acide urique": "Ácido úrico",
       "Ajoutez votre dernière prise de sang, puis les anciennes si vous les avez : vous verrez la tendance de chaque analyse.": "Añada su último análisis de sangre y luego los anteriores si los tiene: verá la tendencia de cada análisis.",
       "repère": "referencia", "hors repère": "fuera de referencia", "(hors repère)": "(fuera de referencia)", "stable": "estable", "La tendance apparaîtra au deuxième résultat.": "La tendencia aparecerá con el segundo resultado.",
       "Mon repère : la cible donnée par votre médecin, ou les valeurs de référence de la feuille du laboratoire.": "Mi referencia: el objetivo indicado por su médico, o los valores de referencia de la hoja del laboratorio.",
@@ -3884,7 +3884,7 @@
       "Date de la prise de sang": "Blood test date", "+ Autres analyses": "+ Other tests", "Moins d'analyses": "Fewer tests", "+ Une analyse absente de la liste": "+ A test that is not listed", "Glucose à jeun": "Fasting glucose",
       "Cholestérol LDL": "LDL cholesterol", "Cholestérol HDL": "HDL cholesterol", "Cholestérol total": "Total cholesterol", "Triglycérides": "Triglycerides", "Cholestérol non-HDL": "Non-HDL cholesterol",
       "Créatinine": "Creatinine", "DFGe (reins)": "eGFR (kidneys)", "ALT (foie)": "ALT (liver)", "TSH (thyroïde)": "TSH (thyroid)", "Vitamine B12": "Vitamin B12", "Vitamine D (25-OH)": "Vitamin D (25-OH)", "Ferritine": "Ferritin",
-      "Hémoglobine": "Hemoglobin", "Potassium": "Potassium", "Sodium": "Sodium", "Acide urique": "Uric acid",
+      "Hémoglobine": "Hemoglobin", "Potassium": "Potassium", "Sodium": "Sodium", "Chlorure": "Chloride", "ApoB": "ApoB", "Rapport triglycérides / HDL": "Triglyceride / HDL ratio", "Calculé par l'app à partir de vos triglycérides et de votre HDL, en mg/dL.": "Calculated by the app from your triglycerides and HDL, in mg/dL.", "Acide urique": "Uric acid",
       "Ajoutez votre dernière prise de sang, puis les anciennes si vous les avez : vous verrez la tendance de chaque analyse.": "Add your latest blood test, then older ones if you have them: you will see the trend for each test.",
       "repère": "reference", "hors repère": "out of range", "(hors repère)": "(out of range)", "stable": "steady", "La tendance apparaîtra au deuxième résultat.": "The trend will appear with the second result.",
       "Mon repère : la cible donnée par votre médecin, ou les valeurs de référence de la feuille du laboratoire.": "My reference: the target set by your doctor, or the reference values on the lab sheet.", "Minimum": "Minimum",
@@ -16602,6 +16602,7 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
       chol: { name: 'Cholestérol total', unit: 'mmol/L', min: 0.5, max: 25, main: true },
       tg: { name: 'Triglycérides', unit: 'mmol/L', min: 0.1, max: 70, main: true },
       nonhdl: { name: 'Cholestérol non-HDL', unit: 'mmol/L', min: 0.1, max: 25 },
+      apob: { name: 'ApoB', unit: 'g/L', min: 0.05, max: 10 },
       creat: { name: 'Créatinine', unit: 'µmol/L', min: 10, max: 2500, int: true },
       dfge: { name: 'DFGe (reins)', unit: 'mL/min/1,73 m²', min: 1, max: 200, int: true },
       alt: { name: 'ALT (foie)', unit: 'U/L', min: 1, max: 10000, int: true },
@@ -16612,6 +16613,7 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
       hb: { name: 'Hémoglobine', unit: 'g/L', min: 20, max: 260, int: true },
       k: { name: 'Potassium', unit: 'mmol/L', min: 1, max: 12 },
       na: { name: 'Sodium', unit: 'mmol/L', min: 90, max: 200, int: true },
+      cl: { name: 'Chlorure', unit: 'mmol/L', min: 50, max: 160, int: true },
       urate: { name: 'Acide urique', unit: 'µmol/L', min: 20, max: 2000, int: true }
     };
     const labNum = (v) => {
@@ -16632,6 +16634,11 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
       return LAB_TESTS[key] && !LAB_TESTS[key].int && !s.includes('.') ? `${s}.0` : s;
     };
     const labExtraKey = (x) => `x:${x.name.toLowerCase()}|${x.unit.toLowerCase()}`;
+    // Une analyse ajoutée à la main avant d'avoir sa case rejoint sa case : une seule courbe
+    const LAB_BY_NAME = Object.fromEntries(['apob', 'cl'].map(k => [labExtraKey(LAB_TESTS[k]), k]));
+    // Rapport triglycérides sur HDL, calculé en mg/dL comme dans les études (88,57 et 38,67 : mmol/L vers mg/dL)
+    const LAB_RATIO = 'tghdl';
+    const labRatio = (v) => (v.tg && v.hdl ? Number((v.tg * 88.57 / (v.hdl * 38.67)).toFixed(2)) : null);
 
     // { tests : [{ date, values : { a1c : 6.1 }, extra : [{ name, value, unit }], note }], refs : { a1c : { min, max } } }
     function cleanLabs(obj) {
@@ -16647,6 +16654,8 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
         (Array.isArray(t.extra) ? t.extra : []).forEach(x => {
           const row = { name: String(x?.name || '').trim().slice(0, 60), value: labNum(x?.value), unit: String(x?.unit || '').trim().slice(0, 20) };
           if (!row.name || row.value === null) return;
+          const own = LAB_BY_NAME[labExtraKey(row)];
+          if (own && labInRange(own, row.value)) { cur.values[own] ??= row.value; return; }
           cur.extra = [...cur.extra.filter(y => labExtraKey(y) !== labExtraKey(row)), row];
         });
         cur.note = String(t.note || '').trim().slice(0, 200) || cur.note;
@@ -16655,7 +16664,10 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
       const refs = {};
       Object.entries(o.refs && typeof o.refs === 'object' ? o.refs : {}).forEach(([k, r]) => {
         const min = labNum(r?.min), max = labNum(r?.max);
-        if ((min !== null || max !== null) && !(min !== null && max !== null && min > max)) refs[k] = { min, max };
+        if ((min !== null || max !== null) && !(min !== null && max !== null && min > max)) {
+          if (!LAB_BY_NAME[k]) refs[k] = { min, max };
+          else refs[LAB_BY_NAME[k]] ??= { min, max };
+        }
       });
       return { tests: [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date)), refs };
     }
@@ -16670,7 +16682,10 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
     // Une série par analyse, dans l'ordre de la liste, puis les analyses ajoutées à la main
     function labSeries() {
       const map = new Map(Object.keys(LAB_TESTS).map(k => [k, { key: k, name: LAB_TESTS[k].name, unit: LAB_TESTS[k].unit, points: [] }]));
+      map.set(LAB_RATIO, { key: LAB_RATIO, name: 'Rapport triglycérides / HDL', unit: '', computed: true, points: [] });
       state.labs.tests.forEach(t => {
+        const ratio = labRatio(t.values);
+        if (ratio !== null) map.get(LAB_RATIO).points.push({ date: t.date, v: ratio });
         Object.entries(t.values).forEach(([k, v]) => map.get(k).points.push({ date: t.date, v }));
         t.extra.forEach(x => {
           const k = labExtraKey(x);
@@ -16809,6 +16824,7 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
           </button>
           ${open ? `<div class="px-4 pb-4 space-y-3">
             ${labChart(s)}
+            ${s.computed ? '<p class="text-xs text-slate-500 dark:text-slate-400">Calculé par l\'app à partir de vos triglycérides et de votre HDL, en mg/dL.</p>' : ''}
             ${s.points.length < 2 ? '<p class="text-xs text-slate-500 dark:text-slate-400">La tendance apparaîtra au deuxième résultat.</p>' : ''}
             <form data-lab-ref="${escapeHTML(s.key)}" class="space-y-2">
               <p class="text-xs text-slate-500 dark:text-slate-400">Mon repère : la cible donnée par votre médecin, ou les valeurs de référence de la feuille du laboratoire.</p>
@@ -19110,6 +19126,7 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
       pendingRestore = backup;
       const n = Object.values(missingFromBackup(backup)).reduce((t, l) => t + l.length, 0)
         + Object.keys(missingDays(backup.data.glucoseContinu, state.cgm)).length + Object.keys(missingDays(backup.data.pas, state.pas)).length
+        + cleanLabs(backup.params?.labs).tests.filter(t => !state.labs.tests.some(x => x.date === t.date)).length
         + Object.keys(SUIVIS).reduce((t, k) => t + Object.keys(missingDays(cleanSuiviDays(k, backup.data.suivis?.[k]), state.suivis[k])).length, 0);
       document.getElementById('restore-msg').textContent = `${n} entrées manquantes à rajouter, plus les réglages absents.`;
       document.getElementById('restore-box').classList.remove('hidden');
