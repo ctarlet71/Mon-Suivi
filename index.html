@@ -1712,7 +1712,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.101</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.102</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -3318,7 +3318,7 @@
       "Analyser": "Analizar",
       "📅 Enregistrer à la date :": "📅 Guardar en la fecha:",
       "Éléments détectés (décochez pour ignorer) :": "Elementos detectados (desmarque para ignorar):",
-      "Tout enregistrer": "Guardar todo",
+      "Tout enregistrer": "Guardar todo", "C'est un aliment": "Es un alimento", "Ce n'est pas un aliment": "No es un alimento", "Nutriments calculés après l'enregistrement": "Nutrientes calculados después de guardar", "Menus prévus": "Menús previstos",
       "⚖️ Poids": "⚖️ Peso",
       "🍽️ Repas": "🍽️ Comida",
       "📋 Prévu": "📋 Previsto",
@@ -3737,7 +3737,7 @@
       [/^(\d+) ans$/, (m) => `${m[1]} años`],
       [/^≈ (\d+) ans$/, (m) => `≈ ${m[1]} años`],
       [/^(\d+) à prendre maintenant$/, (m) => `${m[1]} por tomar ahora`],
-      [/^(\d+) éléments? enregistrés?(.*) !$/, (m) => `¡${m[1]} ${pl(m[1], 'elemento registrado', 'elementos registrados')}${m[2] ? ' ' + trParen(m[2].trim()) : ''}!`],
+      [/^(\d+) éléments? enregistrés? dans ([^(]+?)( \(.*\))? !$/, (m) => `¡${m[1]} ${pl(m[1], 'elemento registrado', 'elementos registrados')} en ${m[2].split(', ').map(tr).join(', ')}${m[3] ? ' ' + trParen(m[3].trim()) : ''}!`],
       [/^(\d+) envois? en attente synchronisés? !$/, (m) => `¡${m[1]} ${pl(m[1], 'envío pendiente sincronizado', 'envíos pendientes sincronizados')}!`],
       [/^⚠️ (\d+) envois? refusés? par Google Sheets : (.*)$/, (m) => `⚠️ ${m[1]} ${pl(m[1], 'envío rechazado', 'envíos rechazados')} por Google Sheets: ${m[2]}`],
       [/^Synchro reportée : (\d+) envoi\(s\) en attente$/, (m) => `Sincronización aplazada: ${m[1]} envío(s) pendiente(s)`],
@@ -4296,7 +4296,7 @@
       "Erreur de synchro Google Sheets": "Google Sheets sync error", "Fichier CSV téléchargé !": "CSV file downloaded!", "Saisie Intelligente (IA)": "Smart Entry (AI)", "Saisie intelligente (IA)": "Smart entry (AI)",
       "Poids, repas, machines, pression, glucose, médicaments : écrivez ou dictez, l'IA trie tout.": "Weight, meals, machines, blood pressure, glucose, medications: write or dictate, and AI sorts it all.",
       "Ex: 205 lbs, 3 œufs, développé assis 120 lbs 10 reps, pression 122/78, glucose 5.6...": "E.g., 205 lbs, 3 eggs, chest press 120 lbs 10 reps, blood pressure 122/78, glucose 5.6...", "Analyser": "Analyze",
-      "📅 Enregistrer à la date :": "📅 Save to this date:", "Éléments détectés (décochez pour ignorer) :": "Items detected (uncheck to ignore):", "Tout enregistrer": "Save all", "📋 Prévu": "📋 Planned", "⚡ Gym": "⚡ Gym",
+      "📅 Enregistrer à la date :": "📅 Save to this date:", "Éléments détectés (décochez pour ignorer) :": "Items detected (uncheck to ignore):", "Tout enregistrer": "Save all", "Menus prévus": "Planned menus", "C'est un aliment": "It's a food", "Ce n'est pas un aliment": "It's not a food", "Nutriments calculés après l'enregistrement": "Nutrients calculated after saving", "📋 Prévu": "📋 Planned", "⚡ Gym": "⚡ Gym",
       "💊 Méd.": "💊 Meds", "🌿 Supp.": "🌿 Supp.", "🩺 Const.": "🩺 Vitals",
       "Aucun élément reconnu dans cette phrase. Essayez de préciser (ex: « Développé assis 120 lbs 10 reps » ou « Pression 122/78 »).": "Nothing recognized in this sentence. Try to be more specific (e.g., “Chest press 120 lbs 10 reps” or “Blood pressure 122/78”).",
       "Ajoutez votre clé API Gemini dans Paramètres (⚙️)": "Add your Gemini API key in Settings (⚙️)", "Délai dépassé (serveur lent)": "Timed out (slow server)", "Erreur inconnue": "Unknown error",
@@ -4596,7 +4596,7 @@
       [/^(\d+) ans$/, (m) => `${m[1]} years old`],
       [/^≈ (\d+) ans$/, (m) => `≈ ${m[1]} years old`],
       [/^(\d+) à prendre maintenant$/, (m) => `${m[1]} to take now`],
-      [/^(\d+) éléments? enregistrés?(.*) !$/, (m) => `${m[1]} ${pl(m[1], 'item', 'items')} saved${m[2] ? ' ' + trParen(m[2].trim()) : ''}!`],
+      [/^(\d+) éléments? enregistrés? dans ([^(]+?)( \(.*\))? !$/, (m) => `${m[1]} ${pl(m[1], 'item', 'items')} saved in ${m[2].split(', ').map(tr).join(', ')}${m[3] ? ' ' + trParen(m[3].trim()) : ''}!`],
       [/^(\d+) envois? en attente synchronisés? !$/, (m) => `${m[1]} pending ${pl(m[1], 'upload', 'uploads')} synced!`],
       [/^⚠️ (\d+) envois? refusés? par Google Sheets : (.*)$/, (m) => `⚠️ ${m[1]} ${pl(m[1], 'upload', 'uploads')} rejected by Google Sheets: ${m[2]}`],
       [/^Synchro reportée : (\d+) envoi\(s\) en attente$/, (m) => `Sync postponed: ${m[1]} pending ${pl(m[1], 'upload', 'uploads')}`],
@@ -15972,6 +15972,25 @@ ${facts}` }] }] }, 25000);
       throw lastErr || new Error('Impossible de contacter Gemini');
     }
 
+    // Un aliment écrit seul (« steak ») est parfois classé par l'IA comme supplément : il partait dans Santé, introuvable dans Repas.
+    // Hors de la liste habituelle, une dose en portions ou un nom déjà noté dans Repas en fait un aliment ; un bouton corrige le reste.
+    const FOOD_DOSE = /(?:^|[^\p{L}])(?:portions?|tranches?|tasses?|bols?|assiettes?|morceaux?|servings?|slices?|cups?|porci[oó]n(?:es)?|rebanadas?|tazas?)(?!\p{L})/iu;
+    function looksLikeFood(item) {
+      if (findRoutineFor(item)) return false;
+      if (FOOD_DOSE.test(item.dose)) return true;
+      const key = plainText(item.nom).trim();
+      return item.categorie === 'supplement' && state.nourriture.some(f => !f.jeune && !f.id.startsWith('sp-') && foodParts(f.aliment).some(x => plainText(x) === key));
+    }
+    function healthToFood(item) {
+      const dose = item.dose.trim();
+      const single = !dose || /^(?:1|une?)?\s*(?:portion|serving|porci[oó]n)(?:\s+(?:standard|est[aá]ndar))?$/iu.test(dose);
+      return {
+        kind: 'nourriture', checked: item.checked, aliment: single ? item.nom : `${item.nom}, ${dose}`,
+        glucides: 0, proteines: 0, calories: 0, fibres: null, lipides: null,
+        statut: 'mange', moment: '', blank: true, wasHealth: item
+      };
+    }
+
     function renderAiPreview() {
       if (!state.aiPendingItems.length) {
         aiPreviewBox.classList.add('hidden');
@@ -15980,6 +15999,7 @@ ${facts}` }] }] }, 25000);
       }
 
       aiPreviewBox.classList.remove('hidden');
+      const swapHTML = (idx, label) => `<button type="button" data-ai-swap="${idx}" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 font-semibold transition-colors">${label}</button>`;
       aiPreviewList.innerHTML = state.aiPendingItems.map((item, idx) => {
         let badge = '';
         let summary = '';
@@ -15991,7 +16011,10 @@ ${facts}` }] }] }, 25000);
           badge = item.statut === 'prevu'
             ? '<span class="px-1.5 py-0.5 rounded text-xs font-bold bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">📋 Prévu</span>'
             : '<span class="px-1.5 py-0.5 rounded text-xs font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">🍽️ Repas</span>';
-          summary = `<strong>${escapeHTML(item.aliment)}</strong> (${item.glucides}g G · ${item.proteines}g P · ${item.calories} kcal)`;
+          summary = item.blank
+            ? `<strong>${escapeHTML(item.aliment)}</strong> <span>Nutriments calculés après l'enregistrement</span>`
+            : `<strong>${escapeHTML(item.aliment)}</strong> (${item.glucides}g G · ${item.proteines}g P · ${item.calories} kcal)`;
+          if (item.wasHealth) adjust = swapHTML(idx, "Ce n'est pas un aliment");
           if (item.adjust) adjust = portionAdjustHTML('data-adjust-ai', idx, item.adjust);
         } else if (item.kind === 'entrainement') {
           badge = '<span class="px-1.5 py-0.5 rounded text-xs font-bold bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300">⚡ Gym</span>';
@@ -16008,6 +16031,7 @@ ${facts}` }] }] }, 25000);
             ? '<span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">💊 Méd.</span>'
             : '<span class="px-1.5 py-0.5 rounded text-xs font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">🌿 Supp.</span>';
           summary = `<strong>${escapeHTML(item.nom)}</strong>${item.dose ? ` (${escapeHTML(item.dose)})` : ''}`;
+          if (!findRoutineFor(item)) adjust = swapHTML(idx, "C'est un aliment");
         } else if (item.kind === 'constantes') {
           badge = '<span class="px-1.5 py-0.5 rounded text-xs font-bold bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300">🩺 Const.</span>';
           const parts = [];
@@ -16035,6 +16059,14 @@ ${facts}` }] }] }, 25000);
         e.preventDefault(); // ne coche pas la ligne
         const item = state.aiPendingItems[Number(btn.dataset.adjustAi)];
         if (item?.adjust && scalePortion(item, item.adjust, Number(btn.dataset.by))) renderAiPreview();
+      }));
+
+      aiPreviewList.querySelectorAll('[data-ai-swap]').forEach(btn => btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const i = Number(btn.dataset.aiSwap), item = state.aiPendingItems[i];
+        if (!item) return;
+        state.aiPendingItems[i] = item.wasHealth ? { ...item.wasHealth, checked: item.checked } : healthToFood(item);
+        renderAiPreview();
       }));
 
       aiPreviewList.querySelectorAll('[data-ai-idx]').forEach(cb => {
@@ -16071,9 +16103,9 @@ Date du jour : ${today}. Unité par défaut du poids corporel : ${state.unit}. U
 Machines Gym connues : ${machineCatalog}.
 Analyse le texte libre et extrais TOUS les éléments pertinents dans les tableaux JSON correspondants :
 - poids : pesées mentionnées (valeur numérique, unite "lbs" ou "kg", note).
-- nourriture : aliments, collations, boissons ou repas (même un simple nom de produit québécois/français sans verbe : suppose 1 portion standard et estime glucides totaux en g (fibres incluses), fibres en g, proteines en g, lipides en g, calories en kcal). Donne toujours portion : le poids total estimé en g, ou le volume total en ml pour une boisson ou un liquide, jamais 0, avec unite "g" ou "ml". Indique statut "prevu" seulement si prévu/à venir, sinon "mange".
+- nourriture : aliments, collations, boissons ou repas (même un simple nom de produit québécois/français sans verbe : suppose 1 portion standard et estime glucides totaux en g (fibres incluses), fibres en g, proteines en g, lipides en g, calories en kcal). Donne toujours portion : le poids total estimé en g, ou le volume total en ml pour une boisson ou un liquide, jamais 0, avec unite "g" ou "ml". Indique statut "prevu" seulement si prévu/à venir, sinon "mange". Tout ce qui se mange ou se boit comme aliment va ici (steak, œufs, yogourt, café...), même écrit seul en un mot.
 - entrainement : activités physiques (type parmi Musculation, Marche, Cardio, Mobilité, Autre). Si l'utilisateur cite une machine de musculation, renseigne categorie ("Push", "Pull", "Leg" ou "Divers" pour le gainage, les isométriques et les étirements), machine (nom exact de la liste si possible), poids (le nombre dit, sans le convertir), unite ("lbs" ou "kg"), series (1 par défaut si non précisé), reps (en secondes pour une position tenue comme la planche); sinon duree en minutes, pas, note, et categorie "Soutenu" seulement si l'utilisateur dit qu'une marche ou un cardio était soutenu, intense ou essoufflant.
-- sante : médicaments ou suppléments pris (categorie "medicament" ou "supplement", nom, dose, note).
+- sante : seulement les médicaments et les suppléments en pilule, capsule, poudre, goutte ou injection (categorie "medicament" ou "supplement", nom, dose, note). Jamais un aliment ordinaire. Dans le doute entre un aliment et un supplément, choisis nourriture, sauf pour sa liste habituelle : ${[...new Set(state.santeRoutine.map(x => x.nom))].join(', ') || 'vide'}.
 - constantes : mesures de pression artérielle (systolique, diastolique, pouls en bpm) et/ou glucose sanguin (glucose : le nombre donné, sans le convertir ; glucoseUnite : "mmol/L" ou "mg/dL" seulement si l'utilisateur la dit, sinon vide ; contexte parmi "À jeun", "Avant repas", "Après repas (2h)", "Au coucher", "Autre", note), et/ou corps cétoniques mesurés au souffle (cetones : le nombre donné, sans le convertir ; cetonesUnite : "ppm" ou "mmol/L" seulement si l'utilisateur la dit, sinon vide).`;
 
       const payload = {
@@ -16227,14 +16259,17 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
         });
         (parsed.sante || []).forEach(s => {
           if (s.nom) {
-            items.push({
+            const item = {
               kind: 'sante',
               checked: true,
               categorie: s.categorie === 'supplement' ? 'supplement' : 'medicament',
               nom: String(s.nom).trim(),
               dose: String(s.dose || ''),
               note: String(s.note || '')
-            });
+            };
+            if (!looksLikeFood(item)) items.push(item);
+            // Déjà rangé dans les repas par l'IA : pas deux fois
+            else if (!items.some(x => x.kind === 'nourriture' && plainText(x.aliment) === plainText(item.nom))) items.push(healthToFood(item));
           }
         });
         (parsed.constantes || []).forEach(c => {
@@ -16288,6 +16323,7 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
       const nowTime = aiHeureEl.value ? normalizeTime(aiHeureEl.value) : defaultHeureFor(targetDate);
       aiHeureEl.value = '';
 
+      const toCalc = [];
       selected.forEach(item => {
         if (item.kind === 'poids') {
           const row = { id: generateId(), date: targetDate, heure: nowTime, valeur: item.valeur, unite: item.unite, note: item.note };
@@ -16310,6 +16346,7 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
             ...readPortion(item)
           };
           if (item.adjust) foodAdjust.set(row.id, item.adjust);
+          if (item.blank) toCalc.push(row);
           state.nourriture.push(row);
           pushToSheets({ action: 'add', sheet: 'Nourriture', row });
         } else if (item.kind === 'entrainement') {
@@ -16360,14 +16397,18 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
         }
       });
 
+      // L'onglet Repas s'ouvre sur le jour où l'aliment vient d'être noté
+      if (selected.some(i => i.kind === 'nourriture')) { state.foodDate = targetDate; updateFoodDateUI(); }
       saveLocalData();
       renderAll();
       state.aiPendingItems = [];
       renderAiPreview();
       aiInputEl.value = '';
+      const places = [...new Set(selected.map(i => (i.kind === 'nourriture' ? (i.statut === 'prevu' ? 'Menus prévus' : 'Repas') : i.kind === 'entrainement' ? 'Gym' : 'Santé')))];
       const dateNote = targetDate === today ? '' : ` (${formatDateFR(targetDate)})`;
-      showToast(`${selected.length} élément${selected.length > 1 ? 's' : ''} enregistré${selected.length > 1 ? 's' : ''}${dateNote} !`);
+      showToast(`${selected.length} élément${selected.length > 1 ? 's' : ''} enregistré${selected.length > 1 ? 's' : ''} dans ${places.join(', ')}${dateNote} !`);
       closeAiSheet();
+      toCalc.forEach(row => fillBlankNutrients(row, Object.keys(FOOD_MACROS)));
     });
 
     // --- Panneau flottant de la Saisie intelligente ---
