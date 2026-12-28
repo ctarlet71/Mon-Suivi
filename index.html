@@ -1197,11 +1197,13 @@
 
       <!-- Conteneur Constantes (Pression & Glucose) -->
       <div id="sante-constantes-container" class="hidden space-y-4">
-        <!-- Formulaire saisie Constantes -->
-        <form id="form-constantes" class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">🩺 Nouvelle mesure</h3>
-          </div>
+        <!-- Formulaire saisie Constantes : masqué à chaque ouverture de l'app, les mesures arrivent du téléphone -->
+        <form id="form-constantes" class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800">
+          <button type="button" data-pli="p-mesure" aria-expanded="false" aria-controls="pli-p-mesure" class="w-full px-4 py-3 flex items-center justify-between gap-3 text-left">
+            <span class="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">🩺 Nouvelle mesure</span>
+            <span data-pli-label class="text-xs font-semibold text-blue-600 dark:text-blue-400 shrink-0">Afficher</span>
+          </button>
+          <div id="pli-p-mesure" class="hidden px-4 pb-4 space-y-3">
 
           <button type="button" data-pli="mesure-quand" aria-expanded="false" aria-controls="pli-mesure-quand" class="w-full py-1 flex items-center justify-between gap-3 text-left"><span class="text-sm text-slate-600 dark:text-slate-300">🕒 <span id="when-const"></span></span><span data-pli-label="Changer" class="text-xs font-semibold text-blue-600 dark:text-blue-400 shrink-0">Changer</span></button>
         <div id="pli-mesure-quand" class="hidden grid grid-cols-2 gap-2">
@@ -1251,6 +1253,7 @@
             <button type="submit" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-[0.98] text-white font-semibold text-sm shadow-sm transition-all shrink-0">
               Enregistrer
             </button>
+          </div>
           </div>
         </form>
 
@@ -1708,7 +1711,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.99</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.100</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2421,7 +2424,7 @@
     const I18N_ES = {
       "🩺 Moyennes de pression": "🩺 Promedios de presión", "90 jours": "90 días",
       "Pouls au repos, estimé": "Pulso en reposo, estimado", "Pouls au repos : estimation de l'app, d'après vos lectures les plus basses entre 7 h et 22 h, hors exercices.": "Pulso en reposo: estimación de la app, según sus lecturas más bajas entre las 7 h y las 22 h, fuera del ejercicio.", "Touchez une qualité et notez vos heures. Les nuits arrivent seules seulement si vous portez votre montre pour dormir.": "Toque una calidad y anote sus horas. Las noches llegan solas solo si lleva el reloj para dormir.", "Autoriser mes mesures de santé": "Autorizar mis medidas de salud", "app Android": "app Android", "Sommeil": "Sueño", "Pouls au repos": "Pulso en reposo", "Oxygène dans le sang": "Oxígeno en la sangre", "VO2 max": "VO2 máx.", "Oxygène, moyenne du jour": "Oxígeno, promedio del día", "Oxygène, plus bas du jour": "Oxígeno, mínimo del día", "❤️ Cœur et oxygène": "❤️ Corazón y oxígeno", "Estimations de vos appareils : regardez la tendance, pas une seule mesure.": "Estimaciones de sus aparatos: mire la tendencia, no una sola medida.", "Installez l'app Android 1.6 pour recevoir votre pression de Health Connect.": "Instale la app Android 1.6 para recibir su presión de Health Connect.", "Reçue du téléphone": "Recibida del teléfono", "1 mesure de pression reçue": "1 medida de presión recibida",
-      "⚖️ Mesures de la balance": "⚖️ Medidas de la báscula", "IMC": "IMC", "Eau du corps": "Agua corporal", "Masse musculaire": "Masa muscular", "Muscle squelettique": "Músculo esquelético", "Masse maigre": "Masa magra", "Graisse viscérale": "Grasa visceral", "Gras sous la peau": "Grasa bajo la piel", "Protéines du corps": "Proteínas del cuerpo", "Masse osseuse": "Masa ósea", "Métabolisme de base": "Metabolismo basal", "Âge métabolique": "Edad metabólica", "La graisse viscérale, les muscles, les protéines et l'âge métabolique ne passent pas par Health Connect : lisez une capture d'écran de Fitdays.": "La grasa visceral, los músculos, las proteínas y la edad metabólica no pasan por Health Connect: lea una captura de pantalla de Fitdays.", "Sur votre téléphone, l'app Android 1.5 reçoit les mesures que la balance transmet.": "En su teléfono, la app Android 1.5 recibe las medidas que envía la báscula.", "Installez l'app Android 1.5 pour recevoir aussi l'eau, les os, la masse maigre et le métabolisme.": "Instale la app Android 1.5 para recibir también el agua, los huesos, la masa magra y el metabolismo.", "non autorisé": "no autorizado", "illisible": "ilegible", "rien reçu": "nada recibido", "Reçu du téléphone sur 30 jours :": "Recibido del teléfono en 30 días:", "Date de la pesée": "Fecha del pesaje", "30 j": "30 d", "90 j": "90 d", "1 an": "1 año", "Aucune mesure dans cette période.": "Ninguna medida en este período.", "Points : chaque jour. Ligne : moyenne des 7 derniers jours.": "Puntos: cada día. Línea: promedio de los últimos 7 días.", "Moyenne de la semaine :": "Promedio de la semana:", "4 semaines avant :": "4 semanas antes:", "Aucune mesure pour l'instant, à part votre poids. Elles apparaîtront ici avec leur graphique.": "Ninguna medida por ahora, aparte de su peso. Aparecerán aquí con su gráfico.", "📷 Lire une capture de Fitdays": "📷 Leer una captura de Fitdays", "✏️ Noter à la main": "✏️ Anotar a mano", "Lecture de la capture...": "Leyendo la captura...", "Vérifiez la date et les valeurs, puis enregistrez.": "Verifique la fecha y los valores, luego guarde.", "Aucune valeur trouvée sur cette image. Vous pouvez les noter ici.": "No se encontraron valores en esta imagen. Puede anotarlos aquí.", "Lecture impossible. Vous pouvez noter les valeurs ici.": "No se pudo leer. Puede anotar los valores aquí.", "Remplissez seulement ce que vous avez.": "Rellene solo lo que tenga.", "Vérifiez la date": "Verifique la fecha", "Valeur à vérifier :": "Valor por verificar:", "Notez au moins une valeur": "Anote al menos un valor", "Mesures enregistrées !": "¡Medidas guardadas!",
+      "⚖️ Mesures de la balance": "⚖️ Medidas de la báscula", "IMC": "IMC", "Eau du corps": "Agua corporal", "Masse musculaire": "Masa muscular", "Muscle squelettique": "Músculo esquelético", "Masse maigre": "Masa magra", "Graisse viscérale": "Grasa visceral", "Gras sous la peau": "Grasa bajo la piel", "Protéines du corps": "Proteínas del cuerpo", "Masse osseuse": "Masa ósea", "Métabolisme de base": "Metabolismo basal", "Âge métabolique": "Edad metabólica", "La graisse viscérale, les muscles, les protéines et l'âge métabolique ne passent pas par Health Connect : lisez une capture d'écran de Fitdays.": "La grasa visceral, los músculos, las proteínas y la edad metabólica no pasan por Health Connect: lea una captura de pantalla de Fitdays.", "Sur votre téléphone, l'app Android 1.5 reçoit les mesures que la balance transmet.": "En su teléfono, la app Android 1.5 recibe las medidas que envía la báscula.", "Installez l'app Android 1.5 pour recevoir aussi l'eau, les os, la masse maigre et le métabolisme.": "Instale la app Android 1.5 para recibir también el agua, los huesos, la masa magra y el metabolismo.", "non autorisé": "no autorizado", "illisible": "ilegible", "rien reçu": "nada recibido", "Reçu du téléphone sur 30 jours :": "Recibido del teléfono en 30 días:", "Date de la pesée": "Fecha del pesaje", "30 j": "30 d", "90 j": "90 d", "1 an": "1 año", "Aucune mesure dans cette période.": "Ninguna medida en este período.", "Points : chaque jour. Ligne : moyenne des 7 derniers jours.": "Puntos: cada día. Línea: promedio de los últimos 7 días.", "Moyenne de la semaine :": "Promedio de la semana:", "4 semaines avant :": "4 semanas antes:", "Aucune mesure pour l'instant. Elles apparaîtront ici avec leur graphique.": "Ninguna medida por ahora. Aparecerán aquí con su gráfico.", "📷 Lire une capture de Fitdays": "📷 Leer una captura de Fitdays", "✏️ Noter à la main": "✏️ Anotar a mano", "Lecture de la capture...": "Leyendo la captura...", "Vérifiez la date et les valeurs, puis enregistrez.": "Verifique la fecha y los valores, luego guarde.", "Aucune valeur trouvée sur cette image. Vous pouvez les noter ici.": "No se encontraron valores en esta imagen. Puede anotarlos aquí.", "Lecture impossible. Vous pouvez noter les valeurs ici.": "No se pudo leer. Puede anotar los valores aquí.", "Remplissez seulement ce que vous avez.": "Rellene solo lo que tenga.", "Vérifiez la date": "Verifique la fecha", "Valeur à vérifier :": "Valor por verificar:", "Notez au moins une valeur": "Anote al menos un valor", "Mesures enregistrées !": "¡Medidas guardadas!",
       "Nuit passée": "Anoche", "Heures pas notées": "Horas sin anotar", "Corriger les heures": "Corregir las horas", "Noter les heures": "Anotar las horas", "Effacer mes heures": "Borrar mis horas", "Qualité du sommeil": "Calidad del sueño", "Qualité": "Calidad", "1 : très mauvaise": "1: muy mala", "5 : excellente": "5: excelente", "‹ Nuits d'avant": "‹ Noches anteriores", "Nuits d'après ›": "Noches siguientes ›", "Notez vos dernières nuits": "Anote sus últimas noches",
       "😴 Sommeil": "😴 Sueño", "Coucher": "Acostarse", "Lever": "Levantarse", 
       "moyenne 7 jours :": "promedio de 7 días:", "En moyenne sur 7 jours :": "En promedio, 7 días:", "(entrée à la main)": "(anotada a mano)", "(montre)": "(reloj)", "Durée des 14 dernières nuits": "Duración de las últimas 14 noches", "Glycémie au réveil selon la nuit": "Glucosa al despertar según la noche",
@@ -3802,7 +3805,7 @@
     const I18N_EN = {
       "🩺 Moyennes de pression": "🩺 Average blood pressure", "90 jours": "90 days",
       "Pouls au repos, estimé": "Resting heart rate, estimated", "Pouls au repos : estimation de l'app, d'après vos lectures les plus basses entre 7 h et 22 h, hors exercices.": "Resting heart rate: estimated by the app from your lowest readings between 7:00 and 22:00, outside exercise.", "Touchez une qualité et notez vos heures. Les nuits arrivent seules seulement si vous portez votre montre pour dormir.": "Tap a quality and enter your times. Nights arrive on their own only if you wear your watch to sleep.", "Autoriser mes mesures de santé": "Allow my health measurements", "app Android": "Android app", "Sommeil": "Sleep", "Pouls au repos": "Resting heart rate", "Oxygène dans le sang": "Blood oxygen", "VO2 max": "VO2 max", "Oxygène, moyenne du jour": "Oxygen, daily average", "Oxygène, plus bas du jour": "Oxygen, daily low", "❤️ Cœur et oxygène": "❤️ Heart and oxygen", "Estimations de vos appareils : regardez la tendance, pas une seule mesure.": "Estimates from your devices: watch the trend, not a single reading.", "Installez l'app Android 1.6 pour recevoir votre pression de Health Connect.": "Install the Android app 1.6 to receive your blood pressure from Health Connect.", "Reçue du téléphone": "Received from the phone", "1 mesure de pression reçue": "1 blood pressure reading received",
-      "⚖️ Mesures de la balance": "⚖️ Scale measurements", "IMC": "BMI", "Eau du corps": "Body water", "Masse musculaire": "Muscle mass", "Muscle squelettique": "Skeletal muscle", "Masse maigre": "Lean mass", "Graisse viscérale": "Visceral fat", "Gras sous la peau": "Fat under the skin", "Protéines du corps": "Body protein", "Masse osseuse": "Bone mass", "Métabolisme de base": "Basal metabolism", "Âge métabolique": "Metabolic age", "La graisse viscérale, les muscles, les protéines et l'âge métabolique ne passent pas par Health Connect : lisez une capture d'écran de Fitdays.": "Visceral fat, muscle, protein and metabolic age do not come through Health Connect: read a Fitdays screenshot instead.", "Sur votre téléphone, l'app Android 1.5 reçoit les mesures que la balance transmet.": "On your phone, the Android app 1.5 receives the measurements your scale sends.", "Installez l'app Android 1.5 pour recevoir aussi l'eau, les os, la masse maigre et le métabolisme.": "Install the Android app 1.5 to also receive water, bone, lean mass and metabolism.", "non autorisé": "not allowed", "illisible": "could not be read", "rien reçu": "nothing received", "Reçu du téléphone sur 30 jours :": "Received from the phone over 30 days:", "Date de la pesée": "Weigh-in date", "30 j": "30 d", "90 j": "90 d", "1 an": "1 y", "Aucune mesure dans cette période.": "No measurements in this period.", "Points : chaque jour. Ligne : moyenne des 7 derniers jours.": "Dots: each day. Line: average of the last 7 days.", "Moyenne de la semaine :": "This week's average:", "4 semaines avant :": "4 weeks earlier:", "Aucune mesure pour l'instant, à part votre poids. Elles apparaîtront ici avec leur graphique.": "No measurements yet, apart from your weight. They will appear here with their chart.", "📷 Lire une capture de Fitdays": "📷 Read a Fitdays screenshot", "✏️ Noter à la main": "✏️ Enter by hand", "Lecture de la capture...": "Reading the screenshot...", "Vérifiez la date et les valeurs, puis enregistrez.": "Check the date and values, then save.", "Aucune valeur trouvée sur cette image. Vous pouvez les noter ici.": "No values found in this image. You can enter them here.", "Lecture impossible. Vous pouvez noter les valeurs ici.": "Could not read it. You can enter the values here.", "Remplissez seulement ce que vous avez.": "Fill in only what you have.", "Vérifiez la date": "Check the date", "Valeur à vérifier :": "Value to check:", "Notez au moins une valeur": "Enter at least one value", "Mesures enregistrées !": "Measurements saved!",
+      "⚖️ Mesures de la balance": "⚖️ Scale measurements", "IMC": "BMI", "Eau du corps": "Body water", "Masse musculaire": "Muscle mass", "Muscle squelettique": "Skeletal muscle", "Masse maigre": "Lean mass", "Graisse viscérale": "Visceral fat", "Gras sous la peau": "Fat under the skin", "Protéines du corps": "Body protein", "Masse osseuse": "Bone mass", "Métabolisme de base": "Basal metabolism", "Âge métabolique": "Metabolic age", "La graisse viscérale, les muscles, les protéines et l'âge métabolique ne passent pas par Health Connect : lisez une capture d'écran de Fitdays.": "Visceral fat, muscle, protein and metabolic age do not come through Health Connect: read a Fitdays screenshot instead.", "Sur votre téléphone, l'app Android 1.5 reçoit les mesures que la balance transmet.": "On your phone, the Android app 1.5 receives the measurements your scale sends.", "Installez l'app Android 1.5 pour recevoir aussi l'eau, les os, la masse maigre et le métabolisme.": "Install the Android app 1.5 to also receive water, bone, lean mass and metabolism.", "non autorisé": "not allowed", "illisible": "could not be read", "rien reçu": "nothing received", "Reçu du téléphone sur 30 jours :": "Received from the phone over 30 days:", "Date de la pesée": "Weigh-in date", "30 j": "30 d", "90 j": "90 d", "1 an": "1 y", "Aucune mesure dans cette période.": "No measurements in this period.", "Points : chaque jour. Ligne : moyenne des 7 derniers jours.": "Dots: each day. Line: average of the last 7 days.", "Moyenne de la semaine :": "This week's average:", "4 semaines avant :": "4 weeks earlier:", "Aucune mesure pour l'instant. Elles apparaîtront ici avec leur graphique.": "No measurements yet. They will appear here with their chart.", "📷 Lire une capture de Fitdays": "📷 Read a Fitdays screenshot", "✏️ Noter à la main": "✏️ Enter by hand", "Lecture de la capture...": "Reading the screenshot...", "Vérifiez la date et les valeurs, puis enregistrez.": "Check the date and values, then save.", "Aucune valeur trouvée sur cette image. Vous pouvez les noter ici.": "No values found in this image. You can enter them here.", "Lecture impossible. Vous pouvez noter les valeurs ici.": "Could not read it. You can enter the values here.", "Remplissez seulement ce que vous avez.": "Fill in only what you have.", "Vérifiez la date": "Check the date", "Valeur à vérifier :": "Value to check:", "Notez au moins une valeur": "Enter at least one value", "Mesures enregistrées !": "Measurements saved!",
       "Nuit passée": "Last night", "Heures pas notées": "Times not recorded", "Corriger les heures": "Correct the times", "Noter les heures": "Enter the times", "Effacer mes heures": "Delete my times", "Qualité du sommeil": "Sleep quality", "Qualité": "Quality", "1 : très mauvaise": "1: very poor", "5 : excellente": "5: excellent", "‹ Nuits d'avant": "‹ Earlier nights", "Nuits d'après ›": "Later nights ›", "Notez vos dernières nuits": "Rate your last few nights",
       "😴 Sommeil": "😴 Sleep", "Coucher": "Bedtime", "Lever": "Wake-up", 
       "moyenne 7 jours :": "7-day average:", "En moyenne sur 7 jours :": "7-day average:",
@@ -4752,7 +4755,7 @@
     // 0. PLIS ET SECTIONS AFFICHÉES
     // ==========================================
     // Un pli : bouton data-pli="x" et contenu #pli-x. Fermé au départ ; un pli ouvert le reste à la prochaine ouverture,
-    // sur cet appareil. Ceux de Paramètres (p-…) se referment chaque fois. plis.tout ouvre tout (utilisé par les tests).
+    // sur cet appareil. Ceux de Paramètres et la saisie d'une mesure (p-…) se referment chaque fois. plis.tout ouvre tout (utilisé par les tests).
     const STORAGE_PLIS_KEY = 'mon_suivi_plis';
     let plis = {};
     try {
@@ -5766,7 +5769,7 @@
     }
 
     function openSettingsModal(part = '') {
-      document.querySelectorAll('[data-pli^="p-"]').forEach(b => setPli(b.dataset.pli, b.dataset.pli === part));
+      document.querySelectorAll('#modal-settings [data-pli^="p-"]').forEach(b => setPli(b.dataset.pli, b.dataset.pli === part));
       renderLibreStatus();
       renderPhoneSteps();
       closeImport();
@@ -15451,6 +15454,7 @@ ${facts}` }] }] }, 25000);
       switchTab('sante');
       renderSante();
       window.scrollTo({ top: 0 });
+      if (fieldId && document.getElementById(fieldId).closest('#pli-p-mesure')) setPli('p-mesure', true);
       if (fieldId) document.getElementById(fieldId).focus({ preventScroll: true });
     }
     document.getElementById('btn-add-weight').addEventListener('click', () => openSante('poids', 'input-weight'));
@@ -17365,7 +17369,8 @@ Si la feuille montre plusieurs dates, prends seulement la plus récente.` }, ...
     // Pouls au repos, oxygène et VO2 max : même graphique, dans Santé > Mesures
     const SIGNS = [['repos', 'Pouls au repos', 'bpm'], ['calme', 'Pouls au repos, estimé', 'bpm'], ['oxy', 'Oxygène, moyenne du jour', '%'], ['oxymin', 'Oxygène, plus bas du jour', '%'], ['vo2', 'VO2 max', '']];
     const isSign = (k) => SIGNS.some(x => x[0] === k);
-    const bodyOf = (k) => [...BODY, ...SIGNS].find(x => x[0] === k);
+    const BODY_WEIGHT = ['poids', 'Poids', 'kg']; // lu dans state.poids, jamais copié dans la balance
+    const bodyOf = (k) => [BODY_WEIGHT, ...BODY, ...SIGNS].find(x => x[0] === k);
     const bodyDigits = (k) => (['metabo', 'age', 'repos', 'calme', 'oxymin'].includes(k) ? 0 : 1);
     const bodyShown = (k, v) => (bodyOf(k)[2] === 'kg' ? convertWeight(v, 'kg', state.unit) : v);
     const bodyNumber = (k, v) => v.toLocaleString(APP_LOCALE, { minimumFractionDigits: bodyDigits(k), maximumFractionDigits: bodyDigits(k) });
@@ -17374,10 +17379,10 @@ Si la feuille montre plusieurs dates, prends seulement la plus récente.` }, ...
     // Une valeur par jour, de la plus ancienne à la plus récente
     function bodySeries(k) {
       const by = {};
-      if (k !== 'imc') Object.entries(isSign(k) ? state.suivis.signes : state.suivis.corps).forEach(([d, x]) => { if (x[k]) by[d] = x[k]; });
+      if (k !== 'imc' && k !== 'poids') Object.entries(isSign(k) ? state.suivis.signes : state.suivis.corps).forEach(([d, x]) => { if (x[k]) by[d] = x[k]; });
       const m = Number(state.profile?.tailleCm) / 100;
-      if (k === 'gras' || (k === 'imc' && m)) [...state.poids].sort(byWeighTime).forEach(x => {
-        const v = k === 'gras' ? x.gras : convertWeight(x.valeur, x.unite, 'kg') / (m * m);
+      if (k === 'gras' || k === 'poids' || (k === 'imc' && m)) [...state.poids].sort(byWeighTime).forEach(x => {
+        const kg = convertWeight(x.valeur, x.unite, 'kg'), v = k === 'gras' ? x.gras : k === 'poids' ? kg : kg / (m * m);
         if (v) by[x.date] = v;
       });
       return Object.keys(by).sort().map(d => ({ d, v: by[d] }));
@@ -17388,7 +17393,7 @@ Si la feuille montre plusieurs dates, prends seulement la plus récente.` }, ...
       const avg = (from, to) => { const l = series.filter(x => x.d > shiftDateISO(last.d, -from) && x.d <= shiftDateISO(last.d, -to)); return l.length >= 2 ? l.reduce((n, x) => n + x.v, 0) / l.length : null; };
       return { last, week: avg(7, 0), before: avg(35, 21) };
     }
-    let bodyPick = 'gras', bodyDays = 90;
+    let bodyPick = 'poids', bodyDays = 90;
     let bodyForm = null; // saisie ouverte : { date, values, msg }
     let bodyRun = 0;
     function bodyChart(k, series, view) {
@@ -17416,7 +17421,7 @@ Si la feuille montre plusieurs dates, prends seulement la plus récente.` }, ...
       return `<div id="body-received" class="text-xs text-slate-500 dark:text-slate-400"><span class="font-semibold">Reçu du téléphone sur 30 jours :</span> <span data-noi18n>${BODY_PHONE.map(([k, name]) => `${tr(name)} : ${phoneState(k)}`).join(' · ')}</span></div>
         ${BODY_PHONE.some(([k]) => phoneHealth[k] === 'refuse') ? '<button type="button" data-phone-health class="w-full py-2.5 px-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold">Autoriser mes mesures de santé</button>' : ''}${only}`;
     }
-    const BODY_FIELDS = [['poids', 'Poids', 'kg'], ...BODY.filter(([k]) => k !== 'imc')];
+    const BODY_FIELDS = [BODY_WEIGHT, ...BODY.filter(([k]) => k !== 'imc')];
     function bodyFormHTML() {
       const { date, values, msg } = bodyForm;
       return `<form id="form-body" class="space-y-2 rounded-xl border border-slate-200 dark:border-slate-700 p-3">
@@ -17459,10 +17464,10 @@ Si la feuille montre plusieurs dates, prends seulement la plus récente.` }, ...
     function renderBody(force = false) {
       const view = document.getElementById('body-view');
       if (bodyForm && !force && view.querySelector('form')) return;
-      const all = BODY.map(([k, name]) => ({ k, name, series: bodySeries(k) })).filter(x => x.series.length);
+      const all = [BODY_WEIGHT, ...BODY].map(([k, name]) => ({ k, name, series: bodySeries(k) })).filter(x => x.series.length);
       view.innerHTML = `${all.length ? `${trendView(all, bodyPick, bodyDays, view, 'body')}
           <p class="text-xs text-slate-500 dark:text-slate-400">Une balance varie avec l'eau du corps : regardez la tendance, pas une seule mesure.</p>`
-        : '<p class="text-xs text-slate-600 dark:text-slate-300">Aucune mesure pour l\'instant, à part votre poids. Elles apparaîtront ici avec leur graphique.</p>'}
+        : '<p class="text-xs text-slate-600 dark:text-slate-300">Aucune mesure pour l\'instant. Elles apparaîtront ici avec leur graphique.</p>'}
         ${bodyForm ? bodyFormHTML() : `<div class="grid grid-cols-2 gap-2"><button type="button" data-body-photo class="${SKIN_SOFT} min-h-[44px]">📷 Lire une capture de Fitdays</button><button type="button" data-body-manual class="${SKIN_SOFT} min-h-[44px]">✏️ Noter à la main</button></div>`}
         ${bodySource()}`;
     }
@@ -17574,7 +17579,7 @@ Si la feuille montre plusieurs dates, prends seulement la plus récente.` }, ...
       saveSuivi('corps', date, row);
       bodyForm = null;
       const first = BODY.find(([k]) => row[k]);
-      if (first && !row[bodyPick]) bodyPick = first[0];
+      if (first && bodyPick !== 'poids' && !row[bodyPick]) bodyPick = first[0];
       renderAll();
       renderBody(true);
       showToast('Mesures enregistrées !');
