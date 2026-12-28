@@ -467,6 +467,17 @@
       </details>
       </div>
       </div>
+      <!-- Force pendant la perte de poids, et palier -->
+      <div id="strength-card" class="hidden scroll-mt-20 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800 text-sm">
+        <button type="button" data-pli="force" aria-expanded="false" aria-controls="pli-force" class="w-full px-4 py-3 flex items-center justify-between gap-3 text-left">
+            <span class="min-w-0">
+              <span class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">💪 Force et palier</span>
+              <span id="somme-force" class="block text-sm font-semibold text-slate-800 dark:text-slate-100 mt-0.5 empty:hidden"></span>
+            </span>
+            <span data-pli-label class="text-xs font-semibold text-blue-600 dark:text-blue-400 shrink-0">Afficher</span>
+          </button>
+        <div id="pli-force" class="hidden px-4 pb-4"><div id="strength-body" class="space-y-5"></div></div>
+      </div>
       <!-- Vraie dépense en calories et cible de la semaine -->
       <div id="energy-card" class="scroll-mt-20 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800 text-sm">
         <button type="button" data-pli="depense" aria-expanded="false" aria-controls="pli-depense" class="w-full px-4 py-3 flex items-center justify-between gap-3 text-left">
@@ -1677,7 +1688,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.91</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.92</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -3392,7 +3403,49 @@
       "Jusqu'ici": "Hasta ahora", "Piste à vérifier": "Pista por confirmar",
       "pas d'effet net de la marche sur vos montées.": "sin efecto claro de la caminata en sus subidas.", "le moment de la marche change peu la montée.": "el momento de la caminata cambia poco la subida.",
       "90 derniers jours, repas de 20 g de glucides et plus, marche ou cardio dans les 2 h, sans musculation. « Repas semblables » : vos repas sans marche, aux glucides proches. L'intensité, le contenu du repas et l'heure jouent aussi : ce n'est pas une preuve.": "Últimos 90 días, comidas de 20 g de carbohidratos o más, caminata o cardio en las 2 h siguientes, sin musculación. «Comidas semejantes»: sus comidas sin caminata, con carbohidratos parecidos. La intensidad, el contenido de la comida y la hora también influyen: no es una prueba.",
-      // Bilan de la semaine (v3.88)
+      // Force et palier (v3.92)
+      "💪 Force et palier": "💪 Fuerza y meseta",
+      "Est-ce un vrai palier ?": "¿Es una verdadera meseta?",
+      "Force en hausse": "Fuerza en aumento",
+      "Force maintenue": "Fuerza mantenida",
+      "Force en baisse": "Fuerza en descenso",
+      "Vous maigrissez et votre force monte : très bon signe.": "Está adelgazando y su fuerza aumenta: muy buena señal.",
+      "Vous maigrissez et votre force tient : bon signe pour vos muscles.": "Está adelgazando y su fuerza se mantiene: buena señal para sus músculos.",
+      "Votre force baisse en même temps que votre poids. À surveiller : assez de protéines, de repos, et un rythme de perte modéré.": "Su fuerza baja al mismo tiempo que su peso. Por vigilar: suficientes proteínas, descanso y un ritmo de pérdida moderado.",
+      "Votre force monte.": "Su fuerza aumenta.",
+      "Votre force est stable.": "Su fuerza es estable.",
+      "Votre force baisse. Quelques mauvaises séances ou une pause suffisent : regardez les deux prochaines semaines.": "Su fuerza baja. Bastan algunas malas sesiones o una pausa: observe las próximas dos semanas.",
+      "Pas encore assez de pesées": "Aún no hay suficientes pesajes",
+      "Il faut au moins deux pesées cette semaine et deux il y a deux semaines.": "Se necesitan al menos dos pesajes esta semana y dos hace dos semanas.",
+      "Pas de palier": "Sin meseta",
+      "Votre poids moyen baisse encore.": "Su peso medio sigue bajando.",
+      "Votre poids moyen monte depuis deux semaines. Quelques jours salés ou un début de gym peuvent suffire : l'eau pèse.": "Su peso medio sube desde hace dos semanas. Bastan unos días salados o empezar el gimnasio: el agua pesa.",
+      "Pas un vrai palier": "No es una verdadera meseta",
+      "La balance ne bouge pas, mais votre tour de taille diminue.": "La báscula no se mueve, pero su cintura disminuye.",
+      "Trop tôt pour le dire": "Demasiado pronto para decirlo",
+      "Deux semaines sans changement, cela peut être seulement de l'eau. Attendez une semaine de plus avant de conclure.": "Dos semanas sin cambio puede ser solo agua. Espere una semana más antes de concluir.",
+      "Probablement un vrai palier": "Probablemente una verdadera meseta",
+      "Votre poids moyen ne bouge plus depuis au moins trois semaines.": "Su peso medio no se mueve desde hace al menos tres semanas.",
+      "Vous mangez plus qu'avant, d'après vos repas notés.": "Come más que antes, según sus comidas anotadas.",
+      "Vous marchez moins qu'avant.": "Camina menos que antes.",
+      "Trop peu de jours de repas complets pour juger les calories.": "Muy pocos días de comidas completas para juzgar las calorías.",
+      "Mesurez votre tour de taille : c'est le meilleur moyen de trancher.": "Mida su cintura: es la mejor manera de decidir.",
+      "Ni les calories ni les pas n'expliquent ce palier. Un corps plus léger dépense aussi un peu moins : comparez avec « Ma vraie dépense ».": "Ni las calorías ni los pasos explican esta meseta. Un cuerpo más ligero también gasta un poco menos: compare con «Mi gasto real».",
+      "Ma force": "Mi fuerza",
+      "Il faut trois exercices avec poids, faits ces 14 derniers jours et aussi il y a trois semaines ou plus.": "Se necesitan tres ejercicios con peso, hechos en los últimos 14 días y también hace tres semanas o más.",
+      "Exercices maintenus ou en hausse": "Ejercicios mantenidos o en aumento",
+      "Poids, même période": "Peso, mismo período",
+      "Voir les exercices": "Ver los ejercicios",
+      "Vos meilleures séries des 14 derniers jours, comparées à celles d'il y a trois semaines ou plus.": "Sus mejores series de los últimos 14 días, comparadas con las de hace tres semanas o más.",
+      "Un bon signe, pas une mesure du muscle.": "Una buena señal, no una medida del músculo.",
+      "Poids moyen, sur 2 semaines": "Peso medio, en 2 semanas",
+      "Semaines sans changement": "Semanas sin cambio",
+      "Calories par jour": "Calorías por día",
+      "Mon poids stagne-t-il ?": "¿Se ha estancado mi peso?",
+      "Pistes": "Pistas",
+      "🔥 Voir ma vraie dépense": "🔥 Ver mi gasto real",
+      "Calories et pas : 14 derniers jours, comparés aux 14 d'avant. Des pistes, pas des preuves.": "Calorías y pasos: últimos 14 días, comparados con los 14 anteriores. Pistas, no pruebas.",
+      // Bilan de la semaine (v3.89)
       "📅 Bilan de la semaine": "📅 Balance de la semana",
       "Victoire": "Victoria",
       "À surveiller": "Por vigilar",
@@ -3475,6 +3528,7 @@
       [/^⚠️ Aucune copie de la feuille depuis le (.+)$/, (m) => `⚠️ Ninguna copia de la hoja desde el ${m[1]}`],
       [/^(\d+) repas, comparés à vos repas semblables sans marche\.$/, (m) => `${m[1]} comidas, comparadas con sus comidas semejantes sin caminata.`],
       [/^(\d+) g de glucides, note (\d+)\/10$/, (m) => `${m[1]} g de carbohidratos, nota ${m[2]}/10`],
+      [/^Pour l'instant : (\d+) sur (\d+)$/, (m) => `Por ahora: ${m[1]} de ${m[2]}`],
       [/^Marches de plus de (\d+) min après les repas$/, (m) => `Caminatas de más de ${m[1]} min después de las comidas`],
       [/^dans (\d+) jours$/, (m) => `en ${m[1]} días`],
       [/^(\d+) questions?$/, (m) => `${m[1]} ${pl(m[1], 'pregunta', 'preguntas')}`],
@@ -3852,7 +3906,7 @@
 
     // Sections qu'on peut masquer : le paramètre « sections » garde seulement celles qui sont masquées ({ off: [...] })
     const SECTIONS = [
-      ['Analyse', [['score', '🎚️ Note du jour', '#day-score'], ['bilan', '📅 Bilan de la semaine', '#health-week'], ['typique', '🕐 Ma journée type', '#typical-day'], ['defi', '🎯 Défi de la semaine', '#challenge'], ['repas', '🍽️ Analyser mes repas', '#cgm-rank'], ['marche', '🚶 Marcher après manger', '#walk-study'], ['gymGlucose', '🏋️ Gym et glycémie', '#gym-glucose'], ['tests', "🧪 Mes tests d'aliments", '#food-tests'], ['semaines', '🗓️ Glycémie et poids, 12 semaines', '#weeks-card'], ['poids', '⚖️ Mon poids', '#weight-card'], ['depense', '🔥 Ma vraie dépense', '#energy-card, #home-energy']]],
+      ['Analyse', [['score', '🎚️ Note du jour', '#day-score'], ['bilan', '📅 Bilan de la semaine', '#health-week'], ['typique', '🕐 Ma journée type', '#typical-day'], ['defi', '🎯 Défi de la semaine', '#challenge'], ['repas', '🍽️ Analyser mes repas', '#cgm-rank'], ['marche', '🚶 Marcher après manger', '#walk-study'], ['gymGlucose', '🏋️ Gym et glycémie', '#gym-glucose'], ['tests', "🧪 Mes tests d'aliments", '#food-tests'], ['semaines', '🗓️ Glycémie et poids, 12 semaines', '#weeks-card'], ['poids', '⚖️ Mon poids', '#weight-card'], ['force', '💪 Force et palier', '#strength-card'], ['depense', '🔥 Ma vraie dépense', '#energy-card, #home-energy']]],
       ['Repas', [['menus', '📋 Menus prévus', '#food-status-group, #food-planned-card'], ['jeunes', '🌙 Mes jeûnes de nuit', '#fast-history'], ['seuil', '🚦 Mon seuil avant de manger', '#gate-card']]],
       ['Gym', [['seances', '📋 Mes séances', '#templates-card'], ['volume', '🏋️ Volume du jour', '#day-volume'], ['rapport', '📅 Rapport de la semaine', '#week-report'], ['repos', '🔋 Repos des muscles', '#muscle-rest'], ['cardio', '💓 Cardio soutenu', '#hard-cardio'], ['stats', '📊 Mes statistiques', '#btn-gym-stats, #gym-stats-panel']]],
       ['Santé', [['journal', '📝 Journal du jour', '#journal-card'], ['peau', '🧴 Soins de la peau', '#skin-card'], ['sommeil', '😴 Sommeil', '#sleep-card, #home-sleep'], ['pression', '📈 Courbe de pression', '#btn-const-charts, #const-charts-panel'], ['douleurs', '🩹 Douleurs', '#pain-card, #btn-gym-pain'], ['labs', '🩸 Prises de sang', '#btn-labs, #labs-panel'], ['rdv', '🩺 Mon prochain rendez-vous', '#rdv-card'], ['prevention', '📆 Calendrier de prévention', '#prevention-card'], ['taille', '📏 Tour de taille', '#waist-card']]],
@@ -5818,6 +5872,7 @@
         const loseGoal = !state.weightGoal || t.losing;
         if (t.stale <= 10 && loseGoal && !t.reached && t.change14 !== undefined && Math.abs(kg(t.change14)) < 0.3)
           msg('warn', '⏸️ Palier : votre moyenne a très peu bougé depuis deux semaines. C\'est fréquent. Regardez aussi votre tour de taille.');
+        if (msgs.at(-1)?.includes('⏸️') && !sectionsOff.includes('force')) msgs.push('<button type="button" data-open-plateau class="min-h-[36px] font-semibold text-blue-600 dark:text-blue-400">Est-ce un vrai palier ?</button>');
         if (t.stale <= 10 && t.slope * 7 < -0.01 * t.smooth.val) {
           msg('warn', 'Rythme rapide : plus de 1 % de votre poids par semaine. Gardez assez de protéines. Si vous prenez un médicament pour le diabète ou la pression, parlez-en à votre médecin ou pharmacien : la dose peut devoir être revue.');
         }
@@ -6255,6 +6310,132 @@
       document.getElementById('energy-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
+    // --- Force pendant la perte de poids, et palier ---
+    // Force : meilleure série des 14 derniers jours contre celle de 14 jours finissant à la dernière séance d'il y a 3 semaines ou plus
+    // (60 jours au plus), même exercice, séries avec poids de 1 à 20 répétitions, force estimée d'Epley. Fenêtres égales : une fenêtre plus
+    // longue trouverait toujours une meilleure série. Exclus : assistance (dépend du poids du corps), étirements, exercice douloureux.
+    // Une force gardée est un bon signe, pas une preuve pour le muscle : en déficit de calories, la force peut monter sans que le muscle
+    // suive (Murphy et Koehler, 2022). Seuils de l'app : −5 % pour un exercice (environ 2 répétitions), −3 % pour la médiane.
+    const FORCE_DAYS = 14, FORCE_GAP = 21, FORCE_MIN = 3, FORCE_DROP = -5, FORCE_MED = -3, FORCE_UP = 2.5;
+    function strengthKept() {
+      const today = getTodayISO(), recent = shiftDateISO(today, 1 - FORCE_DAYS), limit = shiftDateISO(today, -FORCE_GAP), oldest = shiftDateISO(today, -60);
+      const rows = gymRows(oldest, today).filter(w => workoutWeight(w) > 0 && Number(w.reps) > 0 && Number(w.reps) <= 20
+        && !isHold(w.machine) && !isAssisted(w.machine) && exInfo(w.machine).muscle !== 'mob' && !painFor(w.machine));
+      const list = [...new Set(rows.filter(w => w.date >= recent).map(w => w.machine))].map(machine => {
+        const mine = rows.filter(w => w.machine === machine);
+        const last = mine.reduce((d, w) => (w.date <= limit && w.date > d ? w.date : d), '');
+        if (!last) return null;
+        const old = bestSet(mine.filter(w => w.date <= last && w.date > shiftDateISO(last, -FORCE_DAYS))), now = bestSet(mine.filter(w => w.date >= recent));
+        return { machine, old, now, pct: (now.score / old.score - 1) * 100 };
+      }).filter(Boolean).sort((a, b) => b.pct - a.pct);
+      if (list.length < FORCE_MIN) return { list, state: 'few' };
+      const p = list.map(x => x.pct), mid = p.length >> 1, pct = p.length % 2 ? p[mid] : (p[mid - 1] + p[mid]) / 2;
+      // Poids du corps aux mêmes moments : moyenne de 7 jours aujourd'hui, et autour des anciennes séances
+      const dates = list.map(x => x.old.date).sort(), from = dates[dates.length >> 1];
+      const w = dailyWeights('kg'), end = isoToDayNumber(today), a = smoothWeight(w, isoToDayNumber(from) + 3), b = smoothWeight(w, end);
+      const kg = a && b && a.n >= 2 && b.n >= 2 ? b.val - a.val : null;
+      return { list, state: pct >= FORCE_UP ? 'up' : pct > FORCE_MED ? 'kept' : 'down', pct, from, kg, days: end - isoToDayNumber(from),
+        kept: list.filter(x => x.pct > FORCE_DROP).length, body: kg === null ? '' : kg <= -0.005 * a.val ? 'loss' : kg >= 0.005 * a.val ? 'gain' : 'same' };
+    }
+
+    // Palier : la moyenne de 7 jours a bougé de moins de 0,3 kg en 2 semaines (même règle que « Mon poids »). Un palier de moins de
+    // 3 semaines peut n'être que de l'eau (repère de l'app). Une taille qui baisse d'au moins 1 cm l'emporte sur la balance.
+    const FLAT_KG = 0.3, FLAT_WEEKS = 3, WAIST_CM = 1, FLAT_KCAL = 150, FLAT_STEPS = 1000, FLAT_MIN_DAYS = 8;
+    function plateauStudy(force = strengthKept()) {
+      const t = weightTrend('kg');
+      if (state.weightGoal && t && (t.reached || dailyWeights('kg')[0].val < convertWeight(state.weightGoal.target, state.weightGoal.unite, 'kg'))) return null;
+      if (!t || t.stale > 10 || t.change14 === undefined) return { state: 'few' };
+      if (Math.abs(t.change14) >= FLAT_KG) return { state: t.change14 < 0 ? 'moving' : 'rising', kg: t.change14 };
+      let weeks = 2;
+      for (; weeks < 12; weeks++) {
+        const o = smoothWeight(t.pts, t.last.day - 7 * (weeks + 1));
+        if (!o || o.n < 2 || Math.abs(t.smooth.val - o.val) >= FLAT_KG) break;
+      }
+      const today = getTodayISO(), half = (k) => Array.from({ length: 14 }, (_, i) => shiftDateISO(today, -1 - i - 14 * k));
+      const cmp = (f) => { const [a, b] = [1, 0].map(k => half(k).map(f).filter(v => v > 0)); return a.length >= FLAT_MIN_DAYS && b.length >= FLAT_MIN_DAYS ? { old: avgOf(a), now: avgOf(b) } : null; };
+      const kcals = new Map(energyDays().filter(d => d.full).map(d => [d.date, d.kcal]));
+      // Taille : dernière mesure (10 jours au plus) contre la plus récente d'au moins 2 semaines avant (60 jours au plus)
+      const w1 = state.waist.at(-1), w0 = w1 && w1.date >= shiftDateISO(today, -10) ? state.waist.filter(x => x.date <= shiftDateISO(w1.date, -14) && x.date >= shiftDateISO(w1.date, -60)).at(-1) : null;
+      const waist = w0 ? { old: w0.cm, now: w1.cm, date: w0.date } : null;
+      const steps = cmp(stepsOn), kcal = cmp(d => kcals.get(d) || 0);
+      return { state: waist && waist.now - waist.old <= -WAIST_CM ? 'waist' : weeks < FLAT_WEEKS ? 'short' : 'true', weeks, kg: t.change14, waist, steps, kcal,
+        noted: half(0).filter(d => kcals.has(d)).length, moreKcal: Boolean(kcal) && kcal.now - kcal.old >= FLAT_KCAL, lessSteps: Boolean(steps) && steps.old - steps.now >= FLAT_STEPS, force };
+    }
+
+    const FORCE_WORDS = { up: 'Force en hausse', kept: 'Force maintenue', down: 'Force en baisse' };
+    const FORCE_TEXT = {
+      loss: { up: 'Vous maigrissez et votre force monte : très bon signe.', kept: 'Vous maigrissez et votre force tient : bon signe pour vos muscles.',
+        down: 'Votre force baisse en même temps que votre poids. À surveiller : assez de protéines, de repos, et un rythme de perte modéré.' },
+      other: { up: 'Votre force monte.', kept: 'Votre force est stable.', down: 'Votre force baisse. Quelques mauvaises séances ou une pause suffisent : regardez les deux prochaines semaines.' }
+    };
+    const PLATEAU_TEXT = {
+      few: ['Pas encore assez de pesées', 'Il faut au moins deux pesées cette semaine et deux il y a deux semaines.'],
+      moving: ['Pas de palier', 'Votre poids moyen baisse encore.'],
+      rising: ['Pas de palier', 'Votre poids moyen monte depuis deux semaines. Quelques jours salés ou un début de gym peuvent suffire : l\'eau pèse.'],
+      waist: ['Pas un vrai palier', 'La balance ne bouge pas, mais votre tour de taille diminue.'],
+      short: ['Trop tôt pour le dire', 'Deux semaines sans changement, cela peut être seulement de l\'eau. Attendez une semaine de plus avant de conclure.'],
+      true: ['Probablement un vrai palier', 'Votre poids moyen ne bouge plus depuis au moins trois semaines.']
+    };
+    const signedPct = (n) => { const v = Math.round(n); return `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)} %`; };
+    const pctNote = (n) => (Math.round(n) ? ` ${num(`(${signedPct(n)})`)}` : '');
+    const signedWeight = (kg) => { const v = convertWeight(kg, 'kg', state.unit).toFixed(1); return `${v > 0 ? '+' : v < 0 ? '−' : ''}${v.replace('-', '')} ${state.unit}`; };
+    // Pistes : seulement ce que les données montrent
+    function plateauClues(p) {
+      const out = [];
+      if (p.moreKcal) out.push('Vous mangez plus qu\'avant, d\'après vos repas notés.');
+      if (p.lessSteps) out.push('Vous marchez moins qu\'avant.');
+      if (p.noted < FLAT_MIN_DAYS) out.push('Trop peu de jours de repas complets pour juger les calories.');
+      if (!p.waist) out.push('Mesurez votre tour de taille : c\'est le meilleur moyen de trancher.');
+      if (p.state === 'true' && p.kcal && p.steps && !p.moreKcal && !p.lessSteps) out.push('Ni les calories ni les pas n\'expliquent ce palier. Un corps plus léger dépense aussi un peu moins : comparez avec « Ma vraie dépense ».');
+      return out;
+    }
+    function renderStrength() {
+      const f = strengthKept(), p = plateauStudy(f), flat = p && ['waist', 'short', 'true'].includes(p.state);
+      document.getElementById('strength-card').classList.toggle('hidden', !f.list.length && !flat);
+      const parts = [];
+      if (f.state !== 'few') parts.push(`<span>${FORCE_WORDS[f.state]}</span>${pctNote(f.pct)}`);
+      if (flat) parts.push(`<span>${PLATEAU_TEXT[p.state][0]}</span>`);
+      setSum('force', parts.join(' · ') || 'Pas encore assez de données');
+      const tone = { up: 'text-emerald-700 dark:text-emerald-400', kept: 'text-emerald-700 dark:text-emerald-400', down: 'text-amber-700 dark:text-amber-400' };
+      const h = (t) => `<h4 class="text-xs font-bold text-slate-500 dark:text-slate-400">${t}</h4>`;
+      const say = (t) => `<p class="text-slate-600 dark:text-slate-300">${t}</p>`;
+      const line = (label, val, sub = '', cls = '') => `<li class="flex items-baseline gap-2 py-1.5"><span class="flex-1 min-w-0 break-words">${label}</span><span class="shrink-0 text-right"><strong class="whitespace-nowrap ${cls || 'text-slate-900 dark:text-white'}" data-noi18n>${val}</strong>${sub ? `<span class="block text-xs text-slate-500 dark:text-slate-400" data-noi18n>${sub}</span>` : ''}</span></li>`;
+      const ul = (l) => `<ul class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-600 dark:text-slate-300">${l.join('')}</ul>`;
+      const force = f.state === 'few'
+        ? `${h('Ma force')}${say(`Il faut trois exercices avec poids, faits ces 14 derniers jours et aussi il y a trois semaines ou plus.`)}${say(`Pour l'instant : ${f.list.length} sur ${FORCE_MIN}`)}`
+        : `${h('Ma force')}
+          <div class="text-lg font-bold ${tone[f.state]}"><span>${FORCE_WORDS[f.state]}</span>${pctNote(f.pct)}</div>
+          ${say((f.body === 'loss' ? FORCE_TEXT.loss : FORCE_TEXT.other)[f.state])}
+          ${ul([line('Exercices maintenus ou en hausse', `${f.kept} / ${f.list.length}`), ...(f.kg === null ? [] : [line('Poids, même période', signedWeight(f.kg))])])}
+          <details><summary class="cursor-pointer py-2 text-xs font-semibold text-blue-600 dark:text-blue-400">Voir les exercices</summary>${ul(f.list.map(x => line(escapeHTML(x.machine), signedPct(x.pct), `${setText(x.machine, x.old)} → ${setText(x.machine, x.now)}`, x.pct > FORCE_DROP ? tone.kept : tone.down)))}</details>
+          ${hint('<span>Vos meilleures séries des 14 derniers jours, comparées à celles d\'il y a trois semaines ou plus.</span> <span>Un bon signe, pas une mesure du muscle.</span>')}`;
+      let plateau = '';
+      if (p) {
+        const [title, text] = PLATEAU_TEXT[p.state], whole = (v) => (Math.round(v / 10) * 10).toLocaleString(APP_LOCALE), pair = (x, fmt, u) => `${fmt(x.old)} → ${fmt(x.now)}${u}`;
+        const rows = !flat ? (p.kg === undefined ? [] : [line('Poids moyen, sur 2 semaines', signedWeight(p.kg))]) : [
+          line('Semaines sans changement', p.weeks), ...(p.waist ? [line('Tour de taille', pair(p.waist, v => waistVal(v).toFixed(1), ` ${waistUnit()}`))] : []),
+          ...(p.kcal ? [line('Calories par jour', pair(p.kcal, whole, ''))] : []), ...(p.steps ? [line('Pas par jour', pair(p.steps, whole, ''))] : [])];
+        const clues = flat ? plateauClues(p) : [];
+        plateau = `<div id="plateau-part" class="space-y-2">${h('Mon poids stagne-t-il ?')}<div class="text-lg font-bold text-slate-900 dark:text-white">${title}</div>${say(text)}${rows.length ? ul(rows) : ''}
+          ${clues.length ? `<div>${h('Pistes')}<ul class="mt-1 space-y-1 list-disc pl-5 text-slate-600 dark:text-slate-300">${clues.map(c => `<li>${c}</li>`).join('')}</ul></div>` : ''}
+          ${flat && !sectionsOff.includes('depense') ? '<button type="button" data-open-energy class="w-full px-3 py-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-xs font-semibold">🔥 Voir ma vraie dépense</button>' : ''}
+          ${flat ? hint('Calories et pas : 14 derniers jours, comparés aux 14 d\'avant. Des pistes, pas des preuves.') : ''}</div>`;
+      }
+      const open = document.querySelector('#strength-body details')?.open;
+      document.getElementById('strength-body').innerHTML = `<div id="strength-part" class="space-y-2">${force}</div>${plateau}`;
+      if (open) document.querySelector('#strength-body details')?.setAttribute('open', '');
+    }
+    const openCard = (pli, id) => { setPli(pli, true); document.getElementById(id).scrollIntoView({ block: 'start' }); window.scrollBy(0, -80); };
+    document.getElementById('strength-body').addEventListener('click', (e) => { if (e.target.closest('[data-open-energy]')) openCard('depense', 'energy-card'); });
+    document.getElementById('weight-trend-msgs').addEventListener('click', (e) => { if (e.target.closest('[data-open-plateau]')) openCard('force', document.getElementById('plateau-part') ? 'plateau-part' : 'strength-card'); });
+    // Pour le conseiller et le rapport de l'app : faits seulement
+    function strengthFacts() {
+      const f = strengthKept(), p = plateauStudy(f), out = [];
+      if (f.state !== 'few') out.push(`${FORCE_WORDS[f.state]} : ${signedPct(f.pct)} (médiane de ${f.list.length} exercices, ${f.kept} maintenus ou en hausse)${f.kg === null ? '' : ` ; poids sur la même période : ${signedWeight(f.kg)}`}`);
+      if (p && ['waist', 'short', 'true'].includes(p.state)) out.push(`Poids stable depuis ${p.weeks} semaines : ${PLATEAU_TEXT[p.state][0]}. ${plateauClues(p).join(' ')}`);
+      return out;
+    }
+
     // --- Glycémie et poids sur 12 semaines ---
     // Douze blocs de 7 jours, le dernier finit aujourd'hui. Une semaine compte avec au moins 3 journées de capteur
     // assez complètes (même règle que la note du jour) ou 2 jours de pesée ; sinon la ligne est coupée.
@@ -6368,6 +6549,7 @@
       renderWeightGoal(sortedAsc);
       renderWeightChart(sortedAsc);
       renderEnergy();
+      renderStrength();
 
       document.getElementById('weight-count').textContent = `${sortedDesc.length} entrée${sortedDesc.length > 1 ? 's' : ''}`;
       const list = document.getElementById('weight-list');
@@ -17190,6 +17372,8 @@ ${buildHealthContext()}` }] }],
       }
       const gymText = describeGymForAI();
       if (gymText) L.push(gymText);
+      const strength = strengthFacts();
+      if (strength.length) L.push(`FORCE ET PALIER (calculé par l'app ; une force gardée est un bon signe, pas une preuve pour le muscle) :\n- ${strength.join('\n- ')}`);
       const health = healthWeek(defaultHealthWeek());
       if (health.rows.some(x => x.now !== null)) L.push(`BILAN DE LA SEMAINE, toute la santé (semaine commençant le ${health.monday}, calculé par l'app, comparé à la semaine d'avant) :\n- ${healthFacts(health).join('\n- ')}`);
       const weekText = describeWeekForAI();
