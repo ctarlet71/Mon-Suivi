@@ -1783,7 +1783,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.117</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.118</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2874,7 +2874,7 @@
       "✨ Calculer les nutriments": "✨ Calcular los nutrientes", "⏳ Calcul en cours...": "⏳ Calculando...", "⏳ Calcul des nutriments...": "⏳ Calculando los nutrientes...",
       "Cases laissées vides : calculées automatiquement à l'ajout.": "Casillas vacías: se calculan automáticamente al añadir.",
       "Écrivez d'abord l'aliment ou le repas.": "Escriba primero el alimento o la comida.",
-      "Entrer les valeurs à la main": "Introducir los valores a mano", "Portion supposée": "Porción supuesta", "Diviser la portion par deux": "Dividir la porción entre dos", "Doubler la portion": "Duplicar la porción", "Votre portion": "Su porción", "Changez-la : les valeurs suivent.": "Cámbiela: los valores se ajustan.", "g ou ml": "g o ml",
+      "Entrer les valeurs à la main": "Introducir los valores a mano", "Portion déjà très grande": "La porción ya es muy grande", "Portion déjà très petite": "La porción ya es muy pequeña", "Portion": "Porción", "Portion supposée": "Porción supuesta", "Diviser la portion par deux": "Dividir la porción entre dos", "Doubler la portion": "Duplicar la porción", "Votre portion": "Su porción", "Changez-la : les valeurs suivent.": "Cámbiela: los valores se ajustan.", "g ou ml": "g o ml",
       "Pas de lecture": "Sin lectura", "Aucun repas dans les 3 heures avant.": "Ninguna comida en las 3 horas anteriores.",
       "Nutriments calculés !": "¡Nutrientes calculados!",
       "Non calculé : touchez le crayon du menu": "No calculado: toque el lápiz del menú",
@@ -4236,7 +4236,7 @@
       "Non noté": "Not logged", "Glucides nets": "Net carbs", "Glucides totaux": "Total carbs", "✨ Compléter": "✨ Fill in", "✨ Recalculer": "✨ Recalculate", "✨ Calculer les nutriments": "✨ Calculate nutrients",
       "⏳ Calcul en cours...": "⏳ Calculating...", "⏳ Calcul des nutriments...": "⏳ Calculating nutrients...",
       "Cases laissées vides : calculées automatiquement à l'ajout.": "Boxes left empty: calculated automatically when you add the meal.", "Écrivez d'abord l'aliment ou le repas.": "Write the food or meal first.",
-      "Entrer les valeurs à la main": "Enter the values by hand", "Portion supposée": "Assumed portion", "Diviser la portion par deux": "Halve the portion", "Doubler la portion": "Double the portion",
+      "Entrer les valeurs à la main": "Enter the values by hand", "Portion déjà très grande": "Portion already very large", "Portion déjà très petite": "Portion already very small", "Portion": "Portion", "Portion supposée": "Assumed portion", "Diviser la portion par deux": "Halve the portion", "Doubler la portion": "Double the portion",
       "Votre portion": "Your portion", "Changez-la : les valeurs suivent.": "Change it: the values follow.", "g ou ml": "g or ml", "Pas de lecture": "No reading",
       "Aucun repas dans les 3 heures avant.": "No meal in the 3 hours before.", "Nutriments calculés !": "Nutrients calculated!", "Non calculé : touchez le crayon du menu": "Not calculated: tap the pencil on the menu",
       "Non calculé : touchez ✨ Compléter": "Not calculated: tap ✨ Fill in", "Glucides = total, fibres incluses, comme sur les étiquettes canadiennes.": "Carbs = total, fibre included, as on Canadian labels.",
@@ -8003,8 +8003,8 @@
     }
 
     // --- Chrono de jeûne intermittent automatique (#7) ---
-    // Aliments sans effet sur le jeûne (ex. boisson zéro) : retenus par leur nom, sans la portion finale (« , 250 g » ou « (≈ 250 ml) »)
-    const noFastKey = (name) => String(name || '').trim().toLowerCase().replace(/\s*\(≈ [\d.,]+ (g|ml)\)$/, '').replace(/,\s*[\d.,]+\s*(g|ml)$/, '');
+    // Aliments sans effet sur le jeûne (ex. boisson zéro) : retenus par leur nom, sans la portion finale (« , 250 g », « (≈ 250 ml) » ou « (× 2) »)
+    const noFastKey = (name) => String(name || '').trim().toLowerCase().replace(/\s*\((?:≈ [\d.,]+ (?:g|ml)|[×÷] \d+)\)$/, '').replace(/,\s*[\d.,]+\s*(g|ml)$/, '');
     function setNoFastFoods(list) {
       const map = new Map();
       (Array.isArray(list) ? list : []).forEach(x => { const k = noFastKey(x && x.aliment); if (k) map.set(k, { aliment: String(x.aliment).trim() }); });
@@ -8421,40 +8421,57 @@ Retourne UNIQUEMENT un objet JSON avec :
       return foodPortion?.changed && g > 0 ? nameWithQty(name, g, foodPortion.unit) : name;
     }
 
-    // --- Portion estimée d'un repas déjà ajouté : ÷ 2 et × 2 dans le journal, pendant 15 minutes ---
-    // Même règle que dans le formulaire : une portion changée est notée à la fin du nom, une valeur corrigée n'est plus touchée.
+    // --- ÷ 2 et × 2 sur tout aliment déjà noté, sans limite de temps (journal et menus prévus) ---
+    // Portion connue (estimée, ou écrite à la fin du nom) : la nouvelle est notée à la fin du nom (« Spaghetti, 700 g »).
+    // Portion inconnue : « Biscuits (× 2) » ; les analyses par aliment ignorent déjà ce qui est entre parenthèses.
+    // foodAdjust garde les valeurs de départ, pour un aller-retour exact ; sans elles, on part de ce qui est noté.
     const foodAdjust = new Map();
-    const newAdjust = (name, grams, unit, values) => (grams > 0
-      ? { name, grams, unit: unit === 'ml' ? 'ml' : 'g', values, last: { ...values }, factor: 1, at: Date.now() } : null);
+    const NAME_TIMES = /\s*\(([×÷]) (\d+)\)$/;
+    const makeAdjust = (name, grams, unit, values, times = 1) => ({ name, shown: null, grams, times, unit: unit === 'ml' ? 'ml' : 'g', values, last: { ...values }, factor: 1 });
+    const newAdjust = (name, grams, unit, values) => (grams > 0 ? makeAdjust(name, grams, unit, values) : null);
     function scalePortion(item, st, by) {
       const factor = st.factor * by;
-      const g = st.grams * factor;
-      if (g < 1 || g > 5000) return false;
+      const g = st.grams && st.grams * factor;
+      const times = st.times * factor;
+      if (g ? g < 1 || g > 5000 : times < 1 / 8 || times > 8) return false;
       Object.entries(st.values).forEach(([k, v]) => {
         if (item[k] === st.last[k]) item[k] = st.last[k] = Math.round(v * factor);
       });
       st.factor = factor;
-      item.aliment = factor === 1 ? st.name : nameWithQty(st.name, Math.round(g), st.unit);
+      if (g) item.aliment = factor === 1 ? st.name : nameWithQty(st.name, Math.round(g), st.unit);
+      else item.aliment = times === 1 ? st.name : `${st.name} (${times > 1 ? `× ${times}` : `÷ ${1 / times}`})`;
+      st.shown = item.aliment;
       delete item.portion;
       delete item.portionUnite;
-      Object.assign(item, portionFields(item.aliment, g, st.unit));
+      if (g) Object.assign(item, portionFields(item.aliment, g, st.unit));
       return true;
     }
-    function liveAdjust(id) {
-      const st = foodAdjust.get(id);
-      if (st && Date.now() - st.at > 15 * 60000) foodAdjust.delete(id);
-      return foodAdjust.get(id) || null;
+    // Départ du calcul pour une ligne du journal ; repris de zéro si le nom ou une valeur a changé depuis (correction, synchro)
+    function rowAdjust(item) {
+      const values = knownMacros(item);
+      const start = (...args) => { const st = makeAdjust(...args); Object.keys(values).forEach(k => { st.last[k] = item[k]; }); return st; };
+      const kept = foodAdjust.get(item.id);
+      const last = kept && knownMacros(kept.last);
+      if (kept && (kept.shown ?? kept.name) === item.aliment && Object.keys(FOOD_MACROS).every(k => values[k] === last[k])) return kept;
+      const qty = item.portion ? null : item.aliment.match(NAME_QTY);
+      const grams = Number(item.portion) || (qty ? Number(qty[1].replace(',', '.')) : 0);
+      if (grams > 0) return start(item.aliment, grams, item.portionUnite || qty?.[2].toLowerCase(), values);
+      const m = item.aliment.match(NAME_TIMES);
+      const n = m ? Number(m[2]) : 1;
+      return n > 0 ? start(item.aliment.replace(NAME_TIMES, '') || item.aliment, 0, 'g', values, m?.[1] === '÷' ? 1 / n : n) : null;
     }
-    function portionAdjustHTML(attr, id, st) {
-      const btn = (by, sign, label) => `<button type="button" ${attr}="${id}" data-by="${by}" aria-label="${label}" class="px-3 py-1.5 rounded-lg bg-violet-50 hover:bg-violet-100 dark:bg-violet-950/60 dark:hover:bg-violet-900/60 border border-violet-200/70 dark:border-violet-800 text-violet-700 dark:text-violet-300 text-sm font-bold transition-colors">${sign}</button>`;
-      return `<div class="mt-1.5 flex items-center gap-2 flex-wrap text-xs text-slate-600 dark:text-slate-300"><span><span>${st.factor === 1 ? 'Portion supposée' : 'Votre portion'}</span> <strong data-noi18n>${Math.round(st.grams * st.factor)} ${st.unit}</strong></span><span class="flex gap-1.5">${btn(0.5, '÷ 2', 'Diviser la portion par deux')}${btn(2, '× 2', 'Doubler la portion')}</span></div>`;
-    }
+    const portionButtons = (attr, id) => [[0.5, '÷ 2', 'Diviser la portion par deux'], [2, '× 2', 'Doubler la portion']].map(([by, sign, label]) => `<button type="button" ${attr}="${id}" data-by="${by}" aria-label="${label}" class="px-3 py-1.5 rounded-lg bg-violet-50 hover:bg-violet-100 dark:bg-violet-950/60 dark:hover:bg-violet-900/60 border border-violet-200/70 dark:border-violet-800 text-violet-700 dark:text-violet-300 text-sm font-bold transition-colors">${sign}</button>`).join('');
+    const portionAdjustHTML = (attr, id, st) => `<div class="mt-1.5 flex items-center gap-2 flex-wrap text-xs text-slate-600 dark:text-slate-300"><span><span>${st.factor === 1 ? 'Portion supposée' : 'Votre portion'}</span> <strong data-noi18n>${Math.round(st.grams * st.factor)} ${st.unit}</strong></span><span class="flex gap-1.5">${portionButtons(attr, id)}</span></div>`;
+    // Ligne du journal : rien à doubler tant que les nutriments ne sont pas connus
+    const rowPortionHTML = (item) => (item.jeune || isUncounted(item) || foodCalcPending.has(item.id) ? ''
+      : `<div class="mt-1.5 flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300"><span>Portion</span>${portionButtons('data-adjust-food', item.id)}</div>`);
     function bindPortionAdjust(root) {
       root.querySelectorAll('[data-adjust-food]').forEach(btn => btn.addEventListener('click', () => {
         const item = state.nourriture.find(f => f.id === btn.dataset.adjustFood);
-        const st = foodAdjust.get(btn.dataset.adjustFood);
-        if (!item || !st || !scalePortion(item, st, Number(btn.dataset.by))) return;
-        st.at = Date.now();
+        const st = item && rowAdjust(item);
+        if (!st) return;
+        if (!scalePortion(item, st, Number(btn.dataset.by))) { showToast(Number(btn.dataset.by) > 1 ? 'Portion déjà très grande' : 'Portion déjà très petite'); return; }
+        foodAdjust.set(item.id, st);
         saveLocalData();
         renderAll();
         pushToSheets({ action: 'update', sheet: 'Nourriture', row: item });
@@ -8573,8 +8590,6 @@ ${listStr}` }] }],
         if (!todo.length) return;
         todo.forEach(k => { target[k] = v[k]; });
         Object.assign(target, portionFields(aliment, portion, unite));
-        const st = newAdjust(aliment, portion, unite, Object.fromEntries(todo.map(k => [k, v[k]])));
-        if (st) foodAdjust.set(id, st);
         saveLocalData();
         pushToSheets({ action: 'update', sheet: 'Nourriture', row: target });
         showToast(portion ? `Nutriments calculés (${portion} ${unite})` : 'Nutriments calculés !');
@@ -9127,8 +9142,6 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
       // Mangés : du matin au soir, selon l'heure et non l'ordre de saisie ; sans heure, à la fin
       const eatenItems = dayItems.filter(f => f.statut !== 'prevu')
         .sort((a, b) => (heureToMinutes(a.heure) ?? 1440) - (heureToMinutes(b.heure) ?? 1440));
-      const portionLine = (item) => { const st = liveAdjust(item.id); return st ? portionAdjustHTML('data-adjust-food', item.id, st) : ''; };
-      const portionChip = (item) => (portionText(item) && !liveAdjust(item.id) ? portionText(item) : '');
       // Menus prévus : le jour affiché et les 2 suivants
       const momentRank = { 'Déjeuner': 1, 'Dîner': 2, 'Collation': 3, 'Souper': 4 };
       const plannedDays = [0, 1, 2].map(n => shiftDateISO(state.foodDate, n));
@@ -9188,9 +9201,9 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
                 <span class="text-sm font-semibold text-slate-800 dark:text-slate-100 break-words">${escapeHTML(item.aliment)}</span>
               </div>
               <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                ${foodCalcPending.has(item.id) ? '⏳ Calcul des nutriments...' : `${portionChip(item) ? `${portionChip(item)} · ` : ''}${item.glucides || 0}g G · ${item.proteines || 0}g P · ${item.calories || 0} kcal`}
+                ${foodCalcPending.has(item.id) ? '⏳ Calcul des nutriments...' : `${portionText(item) ? `${portionText(item)} · ` : ''}${item.glucides || 0}g G · ${item.proteines || 0}g P · ${item.calories || 0} kcal`}
               </div>
-              ${foodCalcPending.has(item.id) ? '' : portionLine(item)}
+              ${rowPortionHTML(item)}
               ${foodCalcPending.has(item.id) ? '' : forecastLine(forecasts.get(item.id))}
             </div>
             <div class="flex items-center gap-1 shrink-0">
@@ -9262,7 +9275,7 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
               </div>
               ${item.jeune ? `<div class="text-xs font-medium text-blue-600 dark:text-blue-400 mt-0.5">Jeûne enregistré</div>` : foodCalcPending.has(item.id) ? `<div class="text-xs font-medium text-violet-600 dark:text-violet-400 mt-1">⏳ Calcul des nutriments...</div>` : `
                 <div class="flex items-center gap-2 mt-1 text-xs font-semibold flex-wrap">
-                  ${portionChip(item) ? `<span class="text-slate-700 dark:text-slate-200" data-noi18n>${portionChip(item)}</span><span class="text-slate-300 dark:text-slate-700">·</span>` : ''}
+                  ${portionText(item) ? `<span class="text-slate-700 dark:text-slate-200" data-noi18n>${portionText(item)}</span><span class="text-slate-300 dark:text-slate-700">·</span>` : ''}
                   <span class="text-amber-600 dark:text-amber-400">${item.glucides || 0}g G</span>
                   <span class="text-slate-300 dark:text-slate-700">·</span>
                   <span class="text-emerald-600 dark:text-emerald-400">${item.proteines || 0}g P</span>
@@ -9273,7 +9286,7 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
                   ${effect ? `<span class="px-1.5 py-0.5 rounded ${LEVEL_STYLES[effect.level].chip}">📈 ${riseText(effect)}</span>${effect.items > 1 ? '<span class="font-medium text-slate-500 dark:text-slate-400">repas entier</span>' : ''}` : ''}
                   ${proteinMeals.has(item.id) ? `<span data-protein-meal title="Repère de protéines atteint pour ce repas" class="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">✓ repas ${proteinMeals.get(item.id)}g P</span>` : ''}
                 </div>
-                ${portionLine(item)}
+                ${rowPortionHTML(item)}
               `}
             </div>
             <div class="flex items-center gap-0.5 shrink-0">
