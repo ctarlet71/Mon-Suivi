@@ -1783,7 +1783,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.115</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.116</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -5074,15 +5074,23 @@
       return getTodayISO();
     }
 
+    // Date en mots. Créer la mise en forme coûte bien plus que s'en servir : une seule par sorte de date.
+    // En UTC : le résultat reste juste si l'appareil change de fuseau pendant que l'app est ouverte.
+    const dateFormats = {};
+    function dateWords(iso, opts) {
+      const [y, m, d] = iso.split('-').map(Number), t = Date.UTC(y, m - 1, d);
+      if (isNaN(t)) return '';
+      return (dateFormats[JSON.stringify(opts)] ||= new Intl.DateTimeFormat(APP_LOCALE, { ...opts, timeZone: 'UTC' })).format(t);
+    }
+    const shortDay = (iso) => dateWords(iso, { day: 'numeric', month: 'short' });
+
     function formatDateFR(isoDate) {
       if (!isoDate) return '';
       const today = getTodayISO();
       if (isoDate === today) return "Aujourd'hui";
       if (isoDate === shiftDateISO(today, -1)) return 'Hier';
       if (isoDate === shiftDateISO(today, 1)) return 'Demain';
-      const [y, m, d] = isoDate.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      return dt.toLocaleDateString(APP_LOCALE, { day: 'numeric', month: 'short', year: y !== new Date().getFullYear() ? 'numeric' : undefined });
+      return dateWords(isoDate, { day: 'numeric', month: 'short', year: isoDate.slice(0, 4) !== today.slice(0, 4) ? 'numeric' : undefined });
     }
 
     function escapeHTML(str) {
@@ -5327,7 +5335,33 @@
       }
     }
 
+    // --- Entrées rangées par jour ---
+    // Chercher les repas ou les séances d'un jour relisait tout le journal, des milliers de fois par affichage : après
+    // un an, Discuter mettait plus de 10 secondes à s'ouvrir. Rangées une fois par jour, elles se trouvent tout de suite.
+    // Le rangement est oublié à la fin de l'affichage en cours et à chaque enregistrement : jamais une vieille valeur.
+    let dayIndex = {};
+    const forgetDays = () => { dayIndex = {}; };
+    const NO_ROWS = Object.freeze([]);
+    // Entrées d'un jour, dans l'ordre du journal ; key = 'nourriture', 'entrainement' ou 'constantes'. Liste à ne pas modifier.
+    function rowsOn(key, date) {
+      const list = state[key];
+      let ix = dayIndex[key];
+      if (!ix || ix.list !== list || ix.size !== list.length) {
+        if (!Object.keys(dayIndex).length) queueMicrotask(forgetDays);
+        ix = dayIndex[key] = { list, size: list.length, days: new Map() };
+        list.forEach(x => { const day = ix.days.get(x.date); if (day) day.push(x); else ix.days.set(x.date, [x]); });
+      }
+      return ix.days.get(date) || NO_ROWS;
+    }
+    // Entrées des jours que touche une plage de minutes, comptée depuis minuit de « date »
+    function rowsAround(key, date, from, to) {
+      const out = [];
+      for (let k = Math.floor(from / 1440); k <= Math.floor(to / 1440); k++) out.push(...rowsOn(key, shiftDateISO(date, k)));
+      return out;
+    }
+
     function saveLocalData() {
+      forgetDays();
       try {
         localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify({
           poids: state.poids,
@@ -6789,8 +6823,7 @@
       targetTextEl.textContent = `${targetVal.toFixed(1)} ${state.unit}`;
 
       const targetISO = state.projectionDate || getNextMarchFirstISO();
-      const [ty, tm, td] = targetISO.split('-').map(Number);
-      const targetLabel = new Date(ty, tm - 1, td).toLocaleDateString(APP_LOCALE, { day: 'numeric', month: 'short', year: 'numeric' });
+      const targetLabel = dateWords(targetISO, { day: 'numeric', month: 'short', year: 'numeric' });
       if (dateTextEl) dateTextEl.textContent = `pour le ${targetLabel}`;
 
       if (sortedAsc.length === 0) {
@@ -6980,7 +7013,8 @@
       const set = (id, txt, cls) => { const el = document.getElementById(id); el.textContent = txt; if (cls !== undefined) el.className = cls; };
       const u = state.unit;
       const sg = (v, d) => `${v > 0 ? '+' : ''}${v.toFixed(d)}`;
-      const day = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(APP_LOCALE, { day: 'numeric', month: 'short', ...(y !== new Date().getFullYear() && y !== new Date().getFullYear() + 1 ? { year: 'numeric' } : {}) }); };
+      const thisYear = new Date().getFullYear();
+      const day = (iso) => dateWords(iso, { day: 'numeric', month: 'short', ...([thisYear, thisYear + 1].includes(Number(iso.slice(0, 4))) ? {} : { year: 'numeric' }) });
       const msgs = [];
       const msg = (kind, text) => msgs.push(`<p class="px-3 py-2 rounded-xl ${kind === 'warn' ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200' : kind === 'ok' ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300' : 'bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300'}">${text}</p>`);
       if (!t) return;
@@ -7066,8 +7100,7 @@
       const targetDayNum = isoToDayNumber(targetISO);
       const daysUntilTarget = targetDayNum - latestPt.dayNum;
 
-      const [ty, tm, td] = targetISO.split('-').map(Number);
-      const targetLabel = new Date(ty, tm - 1, td).toLocaleDateString(APP_LOCALE, { day: 'numeric', month: 'short' });
+      const targetLabel = shortDay(targetISO);
       document.getElementById('stat-weight-proj-label').textContent = `À -0.25 lbs/j, au ${targetLabel}`;
       const trendDateEl = document.getElementById('trend-target-date');
       if (trendDateEl) trendDateEl.textContent = `Date cible : ${targetLabel}`;
@@ -7373,7 +7406,7 @@
       showToast(ok ? 'Nouvelle cible enregistrée' : 'Cible inchangée');
     }
 
-    const energyDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(APP_LOCALE, { day: 'numeric', month: 'long' }); };
+    const energyDate = (iso) => dateWords(iso, { day: 'numeric', month: 'long' });
     const perWeekText = (kgPerDay) => { const v = convertWeight(kgPerDay * 7, 'kg', state.unit); return `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)} ${state.unit}`; };
     function renderEnergy() {
       const e = energyEstimate();
@@ -7796,7 +7829,6 @@
       setSum('semaines', [lastOf('glucose', GLU_UNIT), lastOf('poids', state.unit)].filter(Boolean).join(' · '));
       const W = Math.max(240, box.clientWidth || 330), H = 84, pT = 20, pB = 8;
       const x = (i) => ((i + 0.5) / WEEKS_SHOWN) * W;
-      const day = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(APP_LOCALE, { day: 'numeric', month: 'short' }); };
       // minSpan : une petite variation ne doit pas ressembler à une grande pente
       const panel = (k, title, unit, minSpan, need) => {
         const pts = weeks.map((w, i) => ({ i, v: w[k] })).filter(p => p.v !== null);
@@ -7825,9 +7857,9 @@
       box.innerHTML = `<div class="relative space-y-3">
           ${panel('glucose', 'Glycémie moyenne', GLU_UNIT, 1, 'Il faut 2 semaines avec au moins 3 journées complètes de capteur.')}
           ${panel('poids', 'Poids moyen', state.unit, state.unit === 'kg' ? 2 : 4, 'Il faut 2 semaines avec au moins 2 jours de pesée.')}
-          <div class="absolute inset-0 !mt-0 grid grid-cols-12">${weeks.map((q, i) => `<button type="button" data-week="${i}" data-noi18n aria-pressed="${i === weekPick}" aria-label="${day(q.from)} – ${day(q.to)}"></button>`).join('')}</div>
+          <div class="absolute inset-0 !mt-0 grid grid-cols-12">${weeks.map((q, i) => `<button type="button" data-week="${i}" data-noi18n aria-pressed="${i === weekPick}" aria-label="${shortDay(q.from)} – ${shortDay(q.to)}"></button>`).join('')}</div>
         </div>
-        <div class="pt-1 flex justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">${w ? `<span class="w-full text-center font-semibold">Du ${day(w.from)} au ${day(w.to)}</span>` : '<span>Il y a 12 semaines</span><span>7 derniers jours</span>'}</div>
+        <div class="pt-1 flex justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">${w ? `<span class="w-full text-center font-semibold">Du ${shortDay(w.from)} au ${shortDay(w.to)}</span>` : '<span>Il y a 12 semaines</span><span>7 derniers jours</span>'}</div>
         <p class="pt-2 text-xs text-slate-400">Chaque point est la moyenne de 7 jours. Touchez une semaine pour voir ses valeurs.</p>`;
       if (focused !== undefined) box.querySelector(`[data-week="${focused}"]`)?.focus({ preventScroll: true });
     }
@@ -11527,10 +11559,6 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     document.getElementById('gym-next-day').addEventListener('click', () => setGymDate(shiftDateISO(state.gymDate, 1)));
     document.getElementById('gym-today-btn').addEventListener('click', () => setGymDate(getTodayISO()));
 
-    const shortDay = (iso) => {
-      const [y, m, d] = iso.split('-').map(Number);
-      return new Date(y, m - 1, d).toLocaleDateString(APP_LOCALE, { day: 'numeric', month: 'short' });
-    };
     function renderWeekVolume() {
       const box = document.getElementById('week-vol-chart');
       const thisMonday = getStartOfWeekISO();
@@ -11909,7 +11937,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       const { width: W, height: H } = chartSize(box, 128);
       const week = range === 7;
       const pB = 16, pT = week ? 16 : 4, slot = W / range, gap = week ? 5 : 1, max = Math.max(...shown.map(x => x.n), 1);
-      const weekday = (iso) => { const [y, m, d] = iso.split('-').map(Number); return `${new Date(y, m - 1, d).toLocaleDateString(APP_LOCALE, { weekday: 'short' }).replace('.', '')} ${d}`; };
+      const weekday = (iso) => `${isoToWeekday(iso)} ${Number(iso.slice(8))}`;
       box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-full" data-noi18n>
         ${shown.map((x, i) => {
           const h = (x.n / max) * (H - pT - pB);
@@ -12541,7 +12569,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     }
     // Pas du jour : le total de la montre ou les pas saisis, le plus grand des deux (jamais la somme)
     function stepsOn(date) {
-      const typed = state.entrainement.filter(w => w.date === date).reduce((n, w) => n + (Number(w.pas) || 0), 0);
+      const typed = rowsOn('entrainement', date).reduce((n, w) => n + (Number(w.pas) || 0), 0);
       return Math.max(typed, state.pas[date] || 0);
     }
     function stepsBetween(from, to) {
@@ -12598,8 +12626,8 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
 
     // Repas d'un jour : les aliments mangés à 30 minutes ou moins du premier forment un repas
     function mealGroups(date) {
-      const items = state.nourriture
-        .filter(f => f.date === date && f.statut !== 'prevu' && !f.jeune && heureToMinutes(f.heure) !== null)
+      const items = rowsOn('nourriture', date)
+        .filter(f => f.statut !== 'prevu' && !f.jeune && heureToMinutes(f.heure) !== null)
         .map(f => ({ f, t: heureToMinutes(f.heure) })).sort((a, b) => a.t - b.t);
       const groups = [];
       items.forEach(x => {
@@ -12664,8 +12692,8 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
 
     // Marches et cardio d'un jour ayant une heure de début : [{ t, end, min, type }]
     function activitiesOn(date) {
-      return state.entrainement
-        .filter(w => w.date === date && (w.type === 'Marche' || w.type === 'Cardio') && heureToMinutes(w.heure) !== null)
+      return rowsOn('entrainement', date)
+        .filter(w => (w.type === 'Marche' || w.type === 'Cardio') && heureToMinutes(w.heure) !== null)
         .map(w => ({ t: heureToMinutes(w.heure), min: Number(w.duree) || 0, type: w.type, w }))
         .map(a => ({ ...a, end: a.t + a.min })).sort((a, b) => a.t - b.t);
     }
@@ -12698,7 +12726,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     const setsMinutes = (sets) => (sets > 1 ? Math.round(sets * 5 / 3) : 0);
     function gymSessionsOn(date) {
       const out = [];
-      state.entrainement.filter(w => w.date === date && w.type === 'Musculation' && heureToMinutes(w.heure) !== null)
+      rowsOn('entrainement', date).filter(w => w.type === 'Musculation' && heureToMinutes(w.heure) !== null)
         .map(w => ({ t: heureToMinutes(w.heure), sets: Number(w.series) || 0 })).sort((a, b) => a.t - b.t)
         .forEach(x => {
           const g = out.at(-1);
@@ -13348,7 +13376,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       const stat = (label, key, more = '') => `<div><span>${label}</span><div class="text-sm font-bold text-slate-800 dark:text-slate-100" data-noi18n>${now[key]}</div>${old.any ? `<span class="text-slate-400">avant : ${old[key]}</span>` : ''}${more}</div>`;
       const count = (x) => `${x.meals} repas`;
       const rises = topRises(last.date, 7, 3);
-      const lastDay = new Date(`${last.date}T12:00`).toLocaleDateString(APP_LOCALE, { day: 'numeric', month: 'long' });
+      const lastDay = energyDate(last.date);
       body.innerHTML = `<div class="text-xs font-bold text-slate-500 dark:text-slate-400">${last.date === getTodayISO() ? '7 derniers jours' : `7 jours jusqu'au ${lastDay}`}</div>
         <div class="grid grid-cols-3 gap-2 text-center text-xs text-slate-500 dark:text-slate-400">${stat('Moyenne', 'avg')}${stat('Dans la bande', 'band')}${stat('Note des repas', 'note', `<div class="text-slate-400"><span>${count(now)}</span>${old.any ? ` <span class="whitespace-nowrap">(avant : ${old.meals})</span>` : ''}</div>`)}</div>
         ${rises.length ? `<div><div class="text-xs font-bold text-slate-500 dark:text-slate-400">Plus fortes montées</div>
@@ -13788,13 +13816,13 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     const nowMinutes = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
     // Capteur et mesures notées, dans l'ordre
     function glucoseBetween(date, from, to) {
-      const noted = state.constantes.filter(c => Number(c.glucose) > 0).map(c => ({ t: minutesFrom(date, c), v: Number(c.glucose) }))
+      const noted = rowsAround('constantes', date, from, to).filter(c => Number(c.glucose) > 0).map(c => ({ t: minutesFrom(date, c), v: Number(c.glucose) }))
         .filter(x => x.t !== null && x.t >= from && x.t <= to);
       return [...cgmBetween(date, from, to), ...noted].sort((a, b) => a.t - b.t);
     }
     // Activités qui touchent une plage : [{ t, end }]. Une marche de moins de 10 min ne compte pas.
     function activityBetween(date, from, to) {
-      return state.entrainement.map(w => ({ t: minutesFrom(date, w), min: Number(w.duree) || 0, walk: w.type === 'Marche' || w.type === 'Cardio' })).filter(a => a.t !== null && (!a.min || a.min >= 10))
+      return rowsAround('entrainement', date, from - 1440, to).map(w => ({ t: minutesFrom(date, w), min: Number(w.duree) || 0, walk: w.type === 'Marche' || w.type === 'Cardio' })).filter(a => a.t !== null && (!a.min || a.min >= 10))
         .map(a => ({ t: a.t, end: a.t + a.min, walk: a.walk })).filter(a => a.end > from && a.t < to).sort((a, b) => a.t - b.t);
     }
     // Courbe stable : capteur seulement, écart d'au plus 0,7 mmol/L pendant l'heure qui précède. null = trop peu de lectures.
@@ -13858,14 +13886,14 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       const issues = [];
       const small = (f) => asPast && carbsOf(items) >= 5 && (Number(f.glucides) || 0) < 5;
       let day = false; // repas passé pris de 3 à 6 h après un autre : mesurable, mais pas à jeun, donc compté à part
-      state.nourriture.filter(f => !items.includes(f) && breaksFast(f)).map(f => ({ f, x: minutesFrom(row.date, f) })).filter(o => o.x !== null).sort((a, b) => a.x - b.x).forEach(({ f, x }) => {
+      rowsAround('nourriture', row.date, t - TEST_FAST_MIN, until).filter(f => !items.includes(f) && breaksFast(f)).map(f => ({ f, x: minutesFrom(row.date, f) })).filter(o => o.x !== null).sort((a, b) => a.x - b.x).forEach(({ f, x }) => {
         if (x >= t && x < until) { if (!small(f) && x < t + long + (asPast ? PAST_WAIT : TEST_MIN)) issues.push(`autre aliment à ${hhmm(x % 1440)}`); }
         else if (x < t && x > t - TEST_FAST_MIN) {
           if (!asPast) issues.push('moins de 6 h de jeûne avant');
           else { day = true; if (x > t - PAST_FAST_MIN && !small(f)) issues.push('moins de 3 h depuis un autre aliment'); }
         }
       });
-      if (asPast && state.nourriture.some(f => f.date === row.date && breaksFast(f) && (Number(f.glucides) || 0) >= 5 && heureToMinutes(f.heure) === null)) issues.push('aliment sans heure ce jour-là');
+      if (asPast && rowsOn('nourriture', row.date).some(f => breaksFast(f) && (Number(f.glucides) || 0) >= 5 && heureToMinutes(f.heure) === null)) issues.push('aliment sans heure ce jour-là');
       // Test « avec marche » : la marche des 2 h qui suivent fait partie du test, et doit durer au moins 10 min
       const walkMin = activeMinutesAfter(row.date, t, t + long);
       const walk = state.foodTests.walks.includes(id) || (asPast && walkMin >= 10); // repas passé : la marche notée décide
@@ -14894,8 +14922,7 @@ ${facts}` }] }] }, 25000);
       }).join('')}</div>`;
     }
     function isoToWeekday(date) {
-      const [y, m, d] = date.split('-').map(Number);
-      return new Date(y, m - 1, d).toLocaleDateString(APP_LOCALE, { weekday: 'short' }).replace('.', '');
+      return dateWords(date, { weekday: 'short' }).replace('.', '');
     }
     function challengeVerdict(c, r) {
       const by = r.diff === null ? '' : glu(Math.abs(r.diff));
@@ -18086,11 +18113,10 @@ Si la feuille montre plusieurs dates, prends seulement la plus récente.` }, ...
       return v.length ? hhmm((Math.round(v.reduce((a, b) => a + b, 0) / v.length) + 720) % 1440) : '';
     }
     // « Du dimanche 27 au lundi 28 décembre » : la date enregistrée est celle du réveil
-    const sleepDay = (iso, opts) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(APP_LOCALE, opts); };
     function nightName(date) {
       const eve = shiftDateISO(date, -1), sameMonth = eve.slice(0, 7) === date.slice(0, 7);
       const month = { day: 'numeric', month: 'long' }, w = { weekday: 'long' };
-      const from = `${sleepDay(eve, w)} ${sameMonth && APP_LANG === 'fr' ? Number(eve.slice(8)) : sleepDay(eve, month)}`, to = `${sleepDay(date, w)} ${sleepDay(date, month)}`;
+      const from = `${dateWords(eve, w)} ${sameMonth && APP_LANG === 'fr' ? Number(eve.slice(8)) : dateWords(eve, month)}`, to = `${dateWords(date, w)} ${dateWords(date, month)}`;
       return byLang(`Du ${from} au ${to}`, `${from} to ${to}`, `Del ${from} al ${to}`);
     }
     // Sous les heures : l'oxygène de la nuit et la glycémie au réveil, côte à côte
@@ -18169,7 +18195,7 @@ Si la feuille montre plusieurs dates, prends seulement la plus récente.` }, ...
       if (!rows.includes(sleepEdit)) sleepEdit = '';
       form.classList.toggle('hidden', !sleepEdit);
       if (!sleepEdit) return;
-      const cur = sleepOn(sleepEdit), eve = shiftDateISO(sleepEdit, -1), day = (d) => sleepDay(d, { weekday: 'long' });
+      const cur = sleepOn(sleepEdit), eve = shiftDateISO(sleepEdit, -1), day = (d) => dateWords(d, { weekday: 'long' });
       body.querySelector(`[data-sleep-slot="${sleepEdit}"]`).append(form);
       document.getElementById('label-sleep-from').textContent = byLang(`Couché ${day(eve)} soir`, `To bed ${day(eve)} night`, `Acostado el ${day(eve)}`);
       document.getElementById('label-sleep-to').textContent = byLang(`Levé ${day(sleepEdit)}`, `Up on ${day(sleepEdit)}`, `Levantado el ${day(sleepEdit)}`);
@@ -18890,8 +18916,7 @@ ${text}` }] }],
     function missedDaysHtml(days) {
       const runs = [];
       days.forEach(d => { const x = runs.at(-1); if (x && shiftDateISO(x[1], 1) === d) x[1] = d; else runs.push([d, d]); });
-      const short = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(APP_LOCALE, { day: 'numeric', month: 'short' }); };
-      const text = runs.slice(-8).map(([x, y]) => (x === y ? short(x) : `${short(x)} – ${short(y)}`)).join(', ');
+      const text = runs.slice(-8).map(([x, y]) => (x === y ? shortDay(x) : `${shortDay(x)} – ${shortDay(y)}`)).join(', ');
       return text ? `<span data-noi18n>${runs.length > 8 ? '… ' : ''}${text}</span>` : '--';
     }
 
@@ -19154,10 +19179,7 @@ ${buildHealthContext()}` }] }],
     let reportDays = 30;
     let reportKind = 'sante'; // 'sante' ou 'tests' (tests d'aliments)
     let testReportDays = 0;   // 0 = tous les tests
-    const reportDate = (iso) => {
-      const [y, m, d] = iso.split('-').map(Number);
-      return new Date(y, m - 1, d).toLocaleDateString(APP_LOCALE, { day: 'numeric', month: 'short', year: 'numeric' });
-    };
+    const reportDate = (iso) => dateWords(iso, { day: 'numeric', month: 'short', year: 'numeric' });
     const reportHeading = (title) => `<h2 class="text-base font-bold border-b border-slate-300 pb-1 mb-2">${title}</h2>`;
     const reportTable = (heads, rows) => `<table class="w-full text-xs border-collapse"><thead><tr>${heads.map(x => `<th class="text-left font-bold border-b border-slate-400 py-1 pr-2">${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td class="align-top border-b border-slate-200 py-1 pr-2">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 

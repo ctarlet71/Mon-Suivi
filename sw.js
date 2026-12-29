@@ -5,7 +5,8 @@ const CACHE = 'mon-suivi-v1';
 const PAGE = new URL('./', self.registration.scope).href;
 
 async function fetchPage() {
-  const res = await fetch(PAGE, { cache: 'no-store' });
+  // « no-cache » demande toujours à GitHub s'il y a du nouveau : sinon, rien n'est téléchargé (0 octet au lieu de 460 Ko)
+  const res = await fetch(PAGE, { cache: 'no-cache' });
   if (!res.ok) throw new Error('HTTP ' + res.status);
   const cache = await caches.open(CACHE);
   await cache.put(PAGE, res.clone());
@@ -46,7 +47,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Police Inter
+  // Police Figtree
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
     e.respondWith((async () => {
       const cache = await caches.open(CACHE);
