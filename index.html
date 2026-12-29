@@ -889,6 +889,9 @@
           <button id="btn-hold" type="button" data-hold="form" class="hidden w-full py-2.5 rounded-xl bg-violet-50 dark:bg-violet-950/40 border border-violet-200 dark:border-violet-900 text-violet-700 dark:text-violet-300 text-sm font-semibold">⏱️ Chronométrer</button>
         </div>
 
+        <!-- Activités du type Autre : pelleter la neige, tondre le gazon -->
+        <div id="workout-activities" class="hidden grid grid-cols-2 gap-2"></div>
+
         <!-- Date & Heure (pré-remplie automatiquement) -->
         <button type="button" data-pli="gym-quand" aria-expanded="false" aria-controls="pli-gym-quand" class="w-full py-1 flex items-center justify-between gap-3 text-left"><span class="text-sm text-slate-600 dark:text-slate-300">🕒 <span id="when-workout"></span></span><span data-pli-label="Changer" class="text-xs font-semibold text-blue-600 dark:text-blue-400 shrink-0">Changer</span></button>
         <div id="pli-gym-quand" class="hidden grid grid-cols-2 gap-2">
@@ -1752,7 +1755,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.107</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.108</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2898,7 +2901,7 @@
       "Mollets debout à la machine": "Gemelos de pie en máquina", "Mollets assis à la machine": "Gemelos sentado en máquina", "Mollets debout aux haltères": "Gemelos de pie con mancuernas",
       "Mollets debout": "Gemelos de pie", "Planche": "Plancha", "Planche latérale": "Plancha lateral",
       "Redressement assis": "Abdominales", "Crunch à la machine": "Crunch en máquina", "Crunch à la poulie": "Crunch en polea",
-      "Relevé de jambes suspendu": "Elevación de piernas colgado", "Relevé de jambes au sol": "Elevación de piernas en el suelo", "Rotation russe": "Giro ruso",
+      "Relevé de jambes suspendu": "Elevación de piernas colgado", "Relevé de jambes au sol": "Elevación de piernas en el suelo", "Pelleter la neige": "Palear nieve", "Tondre le gazon": "Cortar el césped", "Rotation russe": "Giro ruso",
       "💓 Cardio soutenu": "💓 Cardio intenso", "Cardio soutenu": "Cardio intenso", "+ Noter une séance": "+ Anotar una sesión", "+ Soutenu": "+ Intenso", "💓 Soutenu": "💓 Intenso",
       "Compter comme cardio soutenu": "Contar como cardio intenso", "Cardio soutenu (parler devient difficile)": "Cardio intenso (cuesta hablar)", "Aucune séance cette semaine.": "Ninguna sesión esta semana.",
       "Un effort où parler devient difficile, environ 20 minutes : vélo, marche en pente, natation. Vos marches habituelles ne comptent pas. Une séance déjà importée ? Touchez « + Soutenu » dans le journal du jour. Touchez « 💓 Soutenu » pour l'enlever : votre choix est gardé. Un jour compte une seule fois.": "Un esfuerzo en el que cuesta hablar, unos 20 minutos: bicicleta, caminata en pendiente, natación. Sus caminatas habituales no cuentan. ¿Una sesión ya importada? Toque «+ Intenso» en el diario del día. Toque «💓 Intenso» para quitarlo: su elección se conserva. Un día cuenta una sola vez.",
@@ -4193,7 +4196,7 @@
       "Extension de la hanche à la machine": "Machine hip extension", "Balancé kettlebell": "Kettlebell swing", "Marche latérale à l'élastique": "Band lateral walk", "Squat sumo à l'haltère": "Dumbbell sumo squat",
       "Mollets debout à la machine": "Machine standing calf raise", "Mollets assis à la machine": "Machine seated calf raise", "Mollets debout aux haltères": "Dumbbell standing calf raise", "Mollets debout": "Standing calf raise",
       "Planche": "Plank", "Planche latérale": "Side plank", "Redressement assis": "Sit-ups", "Crunch à la machine": "Machine crunch", "Crunch à la poulie": "Cable crunch", "Relevé de jambes suspendu": "Hanging leg raise",
-      "Relevé de jambes au sol": "Lying leg raise", "Rotation russe": "Russian twist", "💓 Cardio soutenu": "💓 Vigorous cardio", "Cardio soutenu": "Vigorous cardio", "+ Noter une séance": "+ Log a session",
+      "Relevé de jambes au sol": "Lying leg raise", "Pelleter la neige": "Shovel snow", "Tondre le gazon": "Mow the lawn", "Rotation russe": "Russian twist", "💓 Cardio soutenu": "💓 Vigorous cardio", "Cardio soutenu": "Vigorous cardio", "+ Noter une séance": "+ Log a session",
       "+ Soutenu": "+ Vigorous", "💓 Soutenu": "💓 Vigorous", "Compter comme cardio soutenu": "Count as vigorous cardio", "Cardio soutenu (parler devient difficile)": "Vigorous cardio (talking becomes difficult)",
       "Aucune séance cette semaine.": "No session this week.",
       "Un effort où parler devient difficile, environ 20 minutes : vélo, marche en pente, natation. Vos marches habituelles ne comptent pas. Une séance déjà importée ? Touchez « + Soutenu » dans le journal du jour. Touchez « 💓 Soutenu » pour l'enlever : votre choix est gardé. Un jour compte une seule fois.": "An effort where talking becomes difficult, about 20 minutes: cycling, uphill walking, swimming. Your usual walks do not count. Session already imported? Tap “+ Vigorous” in the daily log. Tap “💓 Vigorous” to remove it: your choice is kept. A day counts only once.",
@@ -6060,7 +6063,7 @@
         const types = ['Musculation', 'Marche', 'Cardio', 'Mobilité', 'Autre'];
         const splits = ['', 'Push', 'Pull', 'Leg', 'Divers', 'Soutenu'];
         const allMachines = typeof GYM_MACHINES !== 'undefined'
-          ? Object.values(GYM_MACHINES).flat().map(m => m.name)
+          ? Object.values(GYM_MACHINES).flat().concat(ACTIVITIES).map(m => m.name)
           : [];
         if (item.machine && !allMachines.includes(item.machine)) allMachines.unshift(item.machine);
         editFieldsEl.innerHTML = `
@@ -9292,7 +9295,19 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       mac: 'L 30,79 30,16 90,16 90,79;L 60,16 60,30;L 42,34 42,30 78,30 78,34;P 60,44 60,62;P 48,64 72,64;L 60,66 60,79', pou: 'T 88;L 88,14 50,14;C 50,14 50,50;L 38,52 62,52',
       bar: 'R 46 40', cor: 'f 32 53 6,65 7,78 17,40 11,50', ela: 'E 34,60 26,46 34,32 86,32 94,46 86,60 34,60'
     };
+    // Dessins des activités : même personnage que les exercices, plus le décor
+    const ACTIVITY_DRAW = {
+      act_neige: () => '<path d="M74 80 Q80 64 92 62 Q106 60 116 80 Z" fill="#ffffff" stroke="#b7cedb" stroke-width="1"/>'
+        + drawExercise('l 43,53 37,66 29,78;a 53,34 47,45 54,51;s 60,23 53,34 43,53 55,64 52,78 63,45 68,56')
+        + '<line x1="48" y1="47" x2="83" y2="66" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"/><path d="M80 59 L99 70 L96 77 L78 71 Z" fill="#dc2626"/><path d="M82 60 Q91 53 100 69 Z" fill="#ffffff" stroke="#b7cedb" stroke-width="1"/><circle cx="68" cy="56" r="2.8" fill="#d9a066"/>'
+        + [[16, 18], [34, 32], [84, 16], [104, 34], [18, 52], [92, 42]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.2" fill="#ffffff"/>`).join(''),
+      act_gazon: () => '<rect x="4" y="78" width="112" height="6" rx="3" fill="#65a30d"/><path d="M100 79 l2 -9 l2 9 l2 -11 l2 11 l2 -9 l2 9 Z" fill="#4d7c0f"/>'
+        + drawExercise('l 32,52 26,65 17,76;s 40,21 38,32 32,52 43,63 40,77 45,44 56,45')
+        + '<path d="M54 44 L59 47 L74 66" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="56" cy="45" r="2.8" fill="#d9a066"/><rect x="78" y="54" width="12" height="9" rx="2" fill="#334155"/><path d="M68 72 L70 63 L94 63 Q99 64 99 72 Z" fill="#dc2626"/>'
+        + drawExercise('b 72,74;b 94,74')
+    };
     function exerciseSvg(key) {
+      if (ACTIVITY_DRAW[key]) return ACTIVITY_DRAW[key]();
       const lib = EX_BY_NAME.get(key);
       if (lib) return drawExercise(lib.draw);
       if (key === 'eq_ket') return `<g transform="translate(-60 -52) scale(2)">${drawExercise('K 60,44')}</g>`;
@@ -9360,7 +9375,30 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       return Number(convertWeight(n, w.unite === 'kg' ? 'kg' : 'lbs', state.gymUnit).toFixed(1));
     }
 
+    // Activités du type Autre : le nom va dans la colonne machine, avec une durée, sans série ni charge
+    const ACTIVITIES = [{ name: 'Pelleter la neige', svg: 'act_neige' }, { name: 'Tondre le gazon', svg: 'act_gazon' }];
+    const isActivity = (name) => ACTIVITIES.some(a => a.name === name);
+    let workoutActivity = '';
+    function renderActivities() {
+      const box = document.getElementById('workout-activities');
+      box.classList.toggle('hidden', state.workoutType !== 'Autre');
+      box.innerHTML = ACTIVITIES.map(a => {
+        const on = a.name === workoutActivity;
+        return `<button type="button" data-activity="${a.name}" aria-pressed="${on}" class="p-1.5 rounded-xl border text-center transition-all ${on ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/50 ring-2 ring-blue-500/40' : 'border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60'}">
+          <span class="block rounded-lg overflow-hidden">${getGymMachineSvg(a.svg)}</span>
+          <span class="block mt-1 text-xs font-semibold text-slate-800 dark:text-slate-100">${a.name}</span></button>`;
+      }).join('');
+    }
+    document.getElementById('workout-activities').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-activity]');
+      if (!btn) return;
+      workoutActivity = workoutActivity === btn.dataset.activity ? '' : btn.dataset.activity; // toucher encore : aucune
+      renderActivities();
+    });
+
     function getMachineMeta(machineName) {
+      const activity = ACTIVITIES.find(a => a.name === machineName);
+      if (activity) return activity;
       for (const group of Object.values(GYM_MACHINES)) {
         const found = group.find(m => m.name === machineName);
         if (found) return found;
@@ -10777,7 +10815,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     templateModalEl.addEventListener('click', (e) => { if (e.target === templateModalEl) closeTemplateModal(); });
     document.getElementById('btn-template-from-day').addEventListener('click', () => {
       const counts = {};
-      state.entrainement.filter(w => w.date === state.gymDate && w.machine)
+      state.entrainement.filter(w => w.date === state.gymDate && w.machine && !isActivity(w.machine))
         .forEach(w => { counts[w.machine] = (counts[w.machine] || 0) + (Number(w.series) || 0); });
       if (!Object.keys(counts).length) { showToast('Aucune musculation ce jour-là.'); return; }
       fillTemplateSets(counts);
@@ -10829,6 +10867,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       // Coché d'emblée pour Cardio seulement : ses marches habituelles ne comptent pas
       document.getElementById('workout-hard-row').classList.toggle('hidden', !['Marche', 'Cardio'].includes(state.workoutType));
       document.getElementById('input-workout-hard').checked = state.workoutType === 'Cardio';
+      renderActivities();
       renderEffortPrompt();
       renderLogButton();
     }
@@ -10874,7 +10913,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
         heure: heureVal,
         type: state.workoutType,
         categorie: isMuscu ? state.gymSplit : ['Marche', 'Cardio'].includes(state.workoutType) && document.getElementById('input-workout-hard').checked ? 'Soutenu' : '',
-        machine: isMuscu ? state.gymMachine : '',
+        machine: isMuscu ? state.gymMachine : state.workoutType === 'Autre' ? workoutActivity : '',
         poids: isMuscu ? (Number(weightEl.value) || 0) : 0,
         unite: isMuscu && Number(weightEl.value) > 0 ? state.gymUnit : '',
         series: isMuscu ? Math.max(1, Math.round(Number(setsEl.value) || 1)) : 0,
@@ -10897,6 +10936,8 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       durEl.value = '';
       stepsEl.value = '';
       notesEl.value = '';
+      workoutActivity = '';
+      renderActivities();
       document.getElementById('input-workout-hard').checked = state.workoutType === 'Cardio';
 
       let beatPR = false;
@@ -10910,7 +10951,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       if (beatPR) {
         showToast(`🏆 Nouveau record sur ${row.machine} !`);
       } else {
-        showToast(isMuscu ? `${row.machine} enregistré !` : 'Entraînement enregistré !');
+        showToast(row.machine ? `${row.machine} enregistré !` : 'Entraînement enregistré !');
       }
       pushToSheets({ action: 'add', sheet: 'Entrainement', row });
       // Pas de repos pour une série d'un autre jour, ni pour plusieurs notées d'un coup
@@ -16156,7 +16197,7 @@ Machines Gym connues : ${machineCatalog}.
 Analyse le texte libre et extrais TOUS les éléments pertinents dans les tableaux JSON correspondants :
 - poids : pesées mentionnées (valeur numérique, unite "lbs" ou "kg", note).
 - nourriture : aliments, collations, boissons ou repas (même un simple nom de produit québécois/français sans verbe : suppose 1 portion standard et estime glucides totaux en g (fibres incluses), fibres en g, proteines en g, lipides en g, calories en kcal). Donne toujours portion : le poids total estimé en g, ou le volume total en ml pour une boisson ou un liquide, jamais 0, avec unite "g" ou "ml". Indique statut "prevu" seulement si prévu/à venir, sinon "mange". Tout ce qui se mange ou se boit comme aliment va ici (steak, œufs, yogourt, café...), même écrit seul en un mot.
-- entrainement : activités physiques (type parmi Musculation, Marche, Cardio, Mobilité, Autre). Si l'utilisateur cite une machine de musculation, renseigne categorie ("Push", "Pull", "Leg" ou "Divers" pour le gainage, les isométriques et les étirements), machine (nom exact de la liste si possible), poids (le nombre dit, sans le convertir), unite ("lbs" ou "kg"), series (1 par défaut si non précisé), reps (en secondes pour une position tenue comme la planche); sinon duree en minutes, pas, note, et categorie "Soutenu" seulement si l'utilisateur dit qu'une marche ou un cardio était soutenu, intense ou essoufflant.
+- entrainement : activités physiques (type parmi Musculation, Marche, Cardio, Mobilité, Autre). Si l'utilisateur cite une machine de musculation, renseigne categorie ("Push", "Pull", "Leg" ou "Divers" pour le gainage, les isométriques et les étirements), machine (nom exact de la liste si possible), poids (le nombre dit, sans le convertir), unite ("lbs" ou "kg"), series (1 par défaut si non précisé), reps (en secondes pour une position tenue comme la planche); sinon duree en minutes, pas, note, machine "Pelleter la neige" ou "Tondre le gazon" avec le type Autre s'il a fait l'une de ces deux activités, et categorie "Soutenu" seulement si l'utilisateur dit qu'une marche ou un cardio était soutenu, intense ou essoufflant.
 - sante : seulement les médicaments et les suppléments en pilule, capsule, poudre, goutte ou injection (categorie "medicament" ou "supplement", nom, dose, note). Jamais un aliment ordinaire. Dans le doute entre un aliment et un supplément, choisis nourriture, sauf pour sa liste habituelle : ${[...new Set(state.santeRoutine.map(x => x.nom))].join(', ') || 'vide'}.
 - constantes : mesures de pression artérielle (systolique, diastolique, pouls en bpm) et/ou glucose sanguin (glucose : le nombre donné, sans le convertir ; glucoseUnite : "mmol/L" ou "mg/dL" seulement si l'utilisateur la dit, sinon vide ; contexte parmi "À jeun", "Avant repas", "Après repas (2h)", "Au coucher", "Autre", note), et/ou corps cétoniques mesurés au souffle (cetones : le nombre donné, sans le convertir ; cetonesUnite : "ppm" ou "mmol/L" seulement si l'utilisateur la dit, sinon vide).`;
 
@@ -16292,11 +16333,11 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
         });
         (parsed.entrainement || []).forEach(w => {
           if (w.type || w.machine) {
-            const isMuscu = Boolean(w.machine) || w.type === 'Musculation';
+            const isMuscu = !isActivity(w.machine) && (Boolean(w.machine) || w.type === 'Musculation');
             items.push({
               kind: 'entrainement',
               checked: true,
-              type: isMuscu ? 'Musculation' : String(w.type || 'Autre'),
+              type: isMuscu ? 'Musculation' : isActivity(w.machine) ? 'Autre' : String(w.type || 'Autre'),
               categorie: isMuscu ? String(w.categorie || '').replace('Soutenu', '') : isHardCardio(w) ? 'Soutenu' : '',
               machine: String(w.machine || ''),
               poids: Number(w.poids) || 0,
