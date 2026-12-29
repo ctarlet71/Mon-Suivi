@@ -1782,7 +1782,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.112</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.113</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2610,14 +2610,15 @@
       "Cible proposée cette semaine": "Objetivo propuesto esta semana", "par jour": "por día", "Accepter": "Aceptar", "Refuser": "Rechazar", "Nouvelle cible enregistrée": "Nuevo objetivo guardado", "Cible inchangée": "Objetivo sin cambios",
       "Repas passés utilisables": "Comidas pasadas utilizables",
       "Fermer les repas passés": "Cerrar las comidas pasadas",
-      "Repas déjà notés, suivis de 3 h sans autre aliment. Les ajouter garde leur effet dans « Mes tests d'aliments ».": "Comidas ya anotadas, seguidas de 3 h sin otro alimento. Al añadirlas, su efecto se guarda en «Mis pruebas de alimentos».",
+      "Repas déjà notés, suivis de 3 h sans autre aliment. Les services pris à moins de 90 minutes l'un de l'autre comptent comme un seul repas. Les ajouter garde leur effet dans « Mes tests d'aliments ».": "Comidas ya anotadas, seguidas de 3 h sin otro alimento. Los platos tomados con menos de 90 minutos entre uno y otro cuentan como una sola comida. Al añadirlas, su efecto se guarda en «Mis pruebas de alimentos».",
       "Résultats fiables": "Resultados fiables",
       "Départ stable et rien pour brouiller la mesure : ils comptent dans vos moyennes.": "Inicio estable y nada que altere la medición: cuentan en sus promedios.",
       "Résultats approximatifs": "Resultados aproximados",
       "Un départ instable, une activité ou un autre aliment peut fausser la montée : gardés à titre d'indice, hors des moyennes.": "Un inicio inestable, una actividad u otro alimento puede alterar la subida: se guardan como indicio, fuera de los promedios.",
       "Aucun nouveau repas utilisable pour l'instant.": "Ninguna comida nueva utilizable por ahora.",
       "Repas écartés": "Comidas descartadas",
-      "autre aliment trop proche": "otro alimento demasiado cercano",
+      "Bientôt prêts": "Pronto listas", "repas de plus de 4 h": "comida de más de 4 h",
+      "Mesurés 3 h après la dernière bouchée. Un autre aliment avant la fin mélange les deux effets.": "Se miden hasta 3 h después del último bocado. Otro alimento antes del final mezcla los dos efectos.",
       "autre activité, avant ou pendant": "otra actividad, antes o durante",
       "aliment sans heure ce jour-là": "alimento sin hora ese día",
       "moins de 3 h depuis un autre aliment": "menos de 3 h desde otro alimento",
@@ -3778,6 +3779,7 @@
       [/^Repas passés utilisables \((\d+)\)$/, (m) => `Comidas pasadas utilizables (${m[1]})`],
       [/^Ajouter les (\d+) repas$/, (m) => `Añadir las ${m[1]} comidas`],
       [/^(\d+) repas ajoutés à vos tests$/, (m) => `${m[1]} comidas añadidas a sus pruebas`],
+      [/^prêt à (\d+h\d+)$/, (m) => `lista a las ${m[1]}`],
       [/^autre aliment à (\d+h\d+)$/, (m) => `otro alimento a las ${m[1]}`],
       [/^activité à (\d+h\d+)$/, (m) => `actividad a las ${m[1]}`],
       [/^départ ([\d.]+)$/, (m) => `inicio ${m[1]}`],
@@ -4047,14 +4049,15 @@
       "Cible proposée cette semaine": "Target suggested this week", "par jour": "per day", "Accepter": "Accept", "Refuser": "Decline", "Nouvelle cible enregistrée": "New target saved", "Cible inchangée": "Target unchanged",
       "Repas passés utilisables": "Usable past meals",
       "Fermer les repas passés": "Close past meals",
-      "Repas déjà notés, suivis de 3 h sans autre aliment. Les ajouter garde leur effet dans « Mes tests d'aliments ».": "Meals already logged, followed by 3 h with no other food. Adding them keeps their effect in “My food tests”.",
+      "Repas déjà notés, suivis de 3 h sans autre aliment. Les services pris à moins de 90 minutes l'un de l'autre comptent comme un seul repas. Les ajouter garde leur effet dans « Mes tests d'aliments ».": "Meals already logged, followed by 3 h with no other food. Courses eaten less than 90 minutes apart count as one meal. Adding them keeps their effect in “My food tests”.",
       "Résultats fiables": "Reliable results",
       "Départ stable et rien pour brouiller la mesure : ils comptent dans vos moyennes.": "Steady start and nothing to blur the measurement: they count in your averages.",
       "Résultats approximatifs": "Approximate results",
       "Un départ instable, une activité ou un autre aliment peut fausser la montée : gardés à titre d'indice, hors des moyennes.": "An unsteady start, an activity or other food may skew the rise: kept as a clue, outside the averages.",
       "Aucun nouveau repas utilisable pour l'instant.": "No new usable meal for now.",
       "Repas écartés": "Meals set aside",
-      "autre aliment trop proche": "other food too close",
+      "Bientôt prêts": "Ready soon", "repas de plus de 4 h": "meal longer than 4 h",
+      "Mesurés 3 h après la dernière bouchée. Un autre aliment avant la fin mélange les deux effets.": "Measured until 3 h after the last bite. Other food before the end mixes the two effects.",
       "autre activité, avant ou pendant": "other activity, before or during",
       "aliment sans heure ce jour-là": "food with no time that day",
       "moins de 3 h depuis un autre aliment": "less than 3 h since other food",
@@ -4672,6 +4675,7 @@
       [/^Repas passés utilisables \((\d+)\)$/, (m) => `Usable past meals (${m[1]})`],
       [/^Ajouter les (\d+) repas$/, (m) => `Add all ${m[1]} meals`],
       [/^(\d+) repas ajoutés à vos tests$/, (m) => `${m[1]} meals added to your tests`],
+      [/^prêt à (\d+h\d+)$/, (m) => `ready at ${m[1]}`],
       [/^autre aliment à (\d+h\d+)$/, (m) => `other food at ${m[1]}`],
       [/^activité à (\d+h\d+)$/, (m) => `activity at ${m[1]}`],
       [/^départ ([\d.]+)$/, (m) => `start ${m[1]}`],
@@ -13720,32 +13724,60 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       return { gap, ok: gap <= TEST_STABLE };
     }
 
-    // Un repas passé repris comme test : tous ses aliments pris à 30 minutes ou moins du premier comptent ensemble
+    // Un repas passé repris comme test : les services rapprochés (moins de 90 min entre deux) forment un seul repas
     // La vie de tous les jours est moins stricte qu'un test préparé : un ajout de moins de 5 g de glucides est toléré (comme
     // dans mealEffect), un départ à 1,0 mmol/L près aussi, et une activité commencée plus de 2 h après ne compte pas.
     const PAST_FAST_MIN = 180, PAST_STABLE = 1.0;
     const carbsOf = (list) => list.reduce((n, f) => n + (Number(f.glucides) || 0), 0);
-    function pastMealItems(first) {
-      const t = heureToMinutes(first.heure);
-      const items = state.nourriture.filter(f => f.id === first.id || (f.date === first.date && breaksFast(f) && heureToMinutes(f.heure) !== null && heureToMinutes(f.heure) >= t && heureToMinutes(f.heure) - t <= 30));
-      const sum = (k) => items.reduce((n, f) => n + (Number(f[k]) || 0), 0);
-      return { items, row: { ...first, aliment: items.map(f => f.aliment).join(' + '), glucides: sum('glucides'), calories: sum('calories') } };
+    const mealNames = (items) => {
+      const n = new Map();
+      items.forEach(f => n.set(f.aliment, (n.get(f.aliment) || 0) + 1));
+      return [...n].map(([name, k]) => (k > 1 ? `${name} (×${k})` : name)).join(' + ');
+    };
+    const PAST_WAIT = TEST_MIN - 15; // 3 h, à un quart d'heure près : l'heure notée n'est jamais exacte
+    // [{ date, at, end, items, carbs }], en minutes absolues ; end = dernier service de 5 g de glucides et plus.
+    // Une bouchée de moins de 5 g loin des services n'entre pas dans le repas (elle est tolérée ou forme son propre repas).
+    function pastMeals() {
+      const list = state.nourriture.filter(f => f.date && breaksFast(f) && heureToMinutes(f.heure) !== null)
+        .map(f => ({ f, at: isoToDayNumber(f.date) * 1440 + heureToMinutes(f.heure) })).sort((a, b) => a.at - b.at);
+      const meals = [];
+      let big = null; // dernier repas de 5 g et plus
+      list.forEach(({ f, at }) => {
+        const main = Number(f.glucides) >= 5, last = meals.at(-1);
+        const m = big && at - big.end <= 30 ? big : last && at - last.at <= 30 ? last : main && big && at - big.end < MEAL_GAP ? big : null;
+        if (m) {
+          m.items.push(f);
+          if (main || m !== big) m.end = at;
+          if (main) big = m;
+        } else {
+          meals.push({ date: f.date, at, end: at, items: [f] });
+          if (main) big = meals.at(-1);
+        }
+      });
+      meals.forEach(m => { m.carbs = carbsOf(m.items); });
+      return meals;
     }
+    const pastMealOf = (id, meals = pastMeals()) => meals.find(m => m.items.some(f => f.id === id)) || null;
 
     // Tout ce qu'on sait d'un test ; null si son repas n'est plus au journal
-    function foodTest(id, asPast = state.foodTests.past.includes(id)) {
-      const first = state.nourriture.find(f => f.id === id);
+    // meal : le repas passé (pastMeals) dont fait partie cet aliment ; null pour un test démarré à l'avance
+    function foodTest(id, meal = state.foodTests.past.includes(id) ? pastMealOf(id) : null) {
+      const asPast = Boolean(meal);
+      const items = asPast ? meal.items : state.nourriture.filter(f => f.id === id);
+      const first = items[0];
       const t = first ? heureToMinutes(first.heure) : null;
       if (t === null || !first.date) return null;
-      const { items, row } = asPast ? pastMealItems(first) : { items: [first], row: first };
+      const long = asPast ? meal.end - meal.at : 0; // durée du repas, de 0 à 4 h
+      const row = asPast ? { ...first, aliment: mealNames(items), glucides: carbsOf(items) } : first;
       const elapsed = minutesFrom(row.date, { date: getTodayISO(), heure: hhmm(nowMinutes()) }) - t;
-      const done = elapsed >= TEST_MIN;
-      const until = t + Math.min(TEST_MIN, Math.max(0, elapsed));
+      const span = long + TEST_MIN;
+      const done = elapsed >= span;
+      const until = t + Math.min(span, Math.max(0, elapsed));
       const issues = [];
       const small = (f) => asPast && carbsOf(items) >= 5 && (Number(f.glucides) || 0) < 5;
       let day = false; // repas passé pris de 3 à 6 h après un autre : mesurable, mais pas à jeun, donc compté à part
       state.nourriture.filter(f => !items.includes(f) && breaksFast(f)).map(f => ({ f, x: minutesFrom(row.date, f) })).filter(o => o.x !== null).sort((a, b) => a.x - b.x).forEach(({ f, x }) => {
-        if (x >= t && x < until) { if (!small(f)) issues.push(`autre aliment à ${hhmm(x % 1440)}`); }
+        if (x >= t && x < until) { if (!small(f) && x < t + long + (asPast ? PAST_WAIT : TEST_MIN)) issues.push(`autre aliment à ${hhmm(x % 1440)}`); }
         else if (x < t && x > t - TEST_FAST_MIN) {
           if (!asPast) issues.push('moins de 6 h de jeûne avant');
           else { day = true; if (x > t - PAST_FAST_MIN && !small(f)) issues.push('moins de 3 h depuis un autre aliment'); }
@@ -13753,55 +13785,58 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       });
       if (asPast && state.nourriture.some(f => f.date === row.date && breaksFast(f) && (Number(f.glucides) || 0) >= 5 && heureToMinutes(f.heure) === null)) issues.push('aliment sans heure ce jour-là');
       // Test « avec marche » : la marche des 2 h qui suivent fait partie du test, et doit durer au moins 10 min
-      const walkMin = activeMinutesAfter(row.date, t);
+      const walkMin = activeMinutesAfter(row.date, t, t + long);
       const walk = state.foodTests.walks.includes(id) || (asPast && walkMin >= 10); // repas passé : la marche notée décide
       if (walk && done && walkMin < 10) issues.push('marche non notée');
-      activityBetween(row.date, t - 60, until).filter(a => !(walk && a.walk && a.t >= t && a.t < t + 120) && !(asPast && a.t >= t + 120)).forEach(a => issues.push(asPast ? 'autre activité, avant ou pendant' : `activité à ${hhmm(((a.t % 1440) + 1440) % 1440)}`));
+      activityBetween(row.date, t - 60, until).filter(a => !(walk && a.walk && a.t >= t && a.t < t + long + 120) && !(asPast && a.t >= t + long + 120)).forEach(a => issues.push(asPast ? 'autre activité, avant ou pendant' : `activité à ${hhmm(((a.t % 1440) + 1440) % 1440)}`));
       const stable = stableBefore(row.date, t);
       if (stable && !(asPast ? stable.gap <= PAST_STABLE : stable.ok)) issues.push('départ instable');
       else if (!stable && done) issues.push('départ non vérifié');
       const pts = glucoseBetween(row.date, t + 1, until);
       const low = pts.some(x => x.v < 4);
       if (low) issues.push('passage sous 4,0');
-      const e = mealEffect({ date: row.date, t, end: t });
-      const enough = Boolean(e) && e.pts.at(-1).t >= TEST_MIN - 30;
+      const effect = mealEffect({ date: row.date, t, end: t + long });
+      const e = effect && !effect.tooLong ? effect : null;
+      const enough = Boolean(e) && e.pts.at(-1).t >= span - 30;
       if (done && !enough && !issues.length) issues.push('pas assez de lectures');
-      return { id, row, items, past: asPast, day, walk, walkMin, food: items.map(f => testKey(f.aliment)).sort().join(' + '), name: (day ? '🕒 ' : '') + (walk ? '🚶 ' : '') + row.aliment, date: row.date, t, elapsed, done, e, enough, low, issues: [...new Set(issues)], base: glucoseBetween(row.date, t - 30, t + 5).at(-1) || null, last: pts.at(-1) || null, usable: done && enough && !issues.length };
+      return { id, row, items, past: asPast, long, day, walk, walkMin, food: items.map(f => testKey(f.aliment)).sort().join(' + '), name: (day ? '🕒 ' : '') + (walk ? '🚶 ' : '') + row.aliment, date: row.date, t, elapsed, done, e, enough, low, issues: [...new Set(issues)], base: glucoseBetween(row.date, t - 30, t + 5).at(-1) || null, last: pts.at(-1) || null, usable: done && enough && !issues.length };
     }
-    const allFoodTests = () => state.foodTests.tests.map(id => foodTest(id)).filter(Boolean).sort((a, b) => b.date.localeCompare(a.date) || b.t - a.t);
+    const allFoodTests = () => {
+      const { tests, past } = state.foodTests, meals = past.length ? pastMeals() : [], seen = new Set();
+      return tests.map(id => {
+        const m = past.includes(id) ? pastMealOf(id, meals) : null;
+        if (m && seen.has(m)) return null; // deux ajouts devenus un seul repas
+        if (m) seen.add(m);
+        return foodTest(id, m);
+      }).filter(Boolean).sort((a, b) => b.date.localeCompare(a.date) || b.t - a.t);
+    };
     const testGroupKey = (x) => x.food + (x.day ? '#jour' : '') + (x.walk ? '#marche' : '');
 
-    // Repas du journal utilisables comme tests : rien d'autre dans les 3 h suivantes, ni dans les 90 min d'avant (les deux
-    // montées ne se sépareraient plus). found = { good: comparables, rough: approximatifs }, du plus récent au plus ancien ;
-    // near et readings : repas écartés.
+    // Repas du journal utilisables comme tests : rien d'autre dans les 3 h après le dernier service. good : comparables,
+    // rough : approximatifs, out : écartés, avec la raison [{ m, why }], wait : 3 h pas encore passées. Du plus récent au plus ancien.
     function pastMealTests() {
-      const list = state.nourriture.filter(f => f.date && breaksFast(f) && heureToMinutes(f.heure) !== null && f.date <= getTodayISO())
-        .map(f => ({ f, at: isoToDayNumber(f.date) * 1440 + heureToMinutes(f.heure) })).sort((a, b) => a.at - b.at);
-      const meals = [];
-      list.forEach(x => {
-        const m = meals.at(-1);
-        if (m && m.date === x.f.date && x.at - m.at <= 30) { m.items.push(x.f); m.end = x.at; }
-        else meals.push({ date: x.f.date, at: x.at, end: x.at, items: [x.f] });
-      });
-      meals.forEach(m => { m.carbs = carbsOf(m.items); });
+      const meals = pastMeals();
       const known = new Set(state.foodTests.tests);
       const now = isoToDayNumber(getTodayISO()) * 1440 + nowMinutes();
-      const out = { good: [], rough: [], near: 0, readings: 0 };
+      const res = { good: [], rough: [], out: [], wait: [] };
       meals.forEach((m, i) => {
-        if (now - m.at < TEST_MIN || m.items.some(f => known.has(f.id)) || !m.items.some(f => Number(f.glucides) > 0 || Number(f.calories) > 0)) return;
+        if (m.at > now || m.items.some(f => known.has(f.id)) || !m.items.some(f => Number(f.glucides) > 0 || Number(f.calories) > 0)) return;
+        const skip = (why) => { res.out.push({ m, why }); };
         const counts = (o) => m.carbs < 5 || o.items.some(f => Number(f.glucides) >= 5);
-        let near = false;
-        for (let j = i - 1; !near && j >= 0 && m.at - meals[j].end < MEAL_GAP; j--) near = counts(meals[j]);
-        for (let j = i + 1; !near && j < meals.length && meals[j].at - m.at < TEST_MIN; j++) near = counts(meals[j]);
-        if (near) { out.near++; return; }
-        const x = cgmDay(m.date).length ? foodTest(m.items[0].id, true) : null;
-        if (!x || !x.enough) { out.readings++; return; }
-        (x.usable ? out.good : out.rough).push(x);
+        const next = meals.slice(i + 1).find(o => o.at > m.end && counts(o));
+        const before = meals.slice(0, i).findLast(counts);
+        if (next && next.at - m.end < PAST_WAIT) { skip(`autre aliment à ${hhmm(next.at % 1440)}`); return; }
+        if (now - m.end < TEST_MIN) { res.wait.push({ m, why: `prêt à ${hhmm((m.end + TEST_MIN) % 1440)}` }); return; }
+        if (before && m.at - before.end < MEAL_GAP) { skip(`autre aliment à ${hhmm(before.end % 1440)}`); return; }
+        if (m.end - m.at > 240) { skip('repas de plus de 4 h'); return; }
+        const x = cgmDay(m.date).length ? foodTest(m.items[0].id, m) : null;
+        if (!x || !x.enough) { skip('pas assez de lectures'); return; }
+        (x.usable ? res.good : res.rough).push(x);
       });
-      out.good.reverse();
-      out.rough.reverse();
-      return out;
+      Object.values(res).forEach(l => l.reverse());
+      return res;
     }
+    const mealHours = (t, long) => (long ? `${hhmm(t)} – ${hhmm((t + long) % 1440)}` : hhmm(t));
     const PAST_DAY_HINT = '🕒 : pris moins de 6 h après un autre aliment, donc pas à jeun. Ces repas sont comptés à part.';
     function addPastTests(ids) {
       const t = state.foodTests, room = 500 - t.tests.length; // cleanFoodTests garde 500 tests : ne jamais pousser les anciens dehors
@@ -13977,22 +14012,28 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     }
 
     // Repas passés utilisables, à ajouter un par un ou tous ensemble
-    function renderPastTests({ good, rough, near, readings }) {
+    function renderPastTests({ good, rough, out, wait }) {
       const box = document.getElementById('coach-past');
       const all = [...good, ...rough];
+      const wasOpen = Boolean(box.querySelector('details[open]'));
+      const other = ({ m, why }) => `<li class="py-2"><div class="break-words font-semibold text-slate-800 dark:text-slate-100" data-noi18n>${escapeHTML(mealNames(m.items))}</div>
+          <div class="flex flex-wrap gap-x-2"><span>${formatDateFR(m.date)}</span><span data-noi18n>${mealHours(m.at % 1440, m.end - m.at)}</span><span class="text-amber-700 dark:text-amber-300">${why}</span></div></li>`;
       const line = (x) => `<li class="py-2 flex items-center gap-2">
           <div class="flex-1 min-w-0"><div class="break-words font-semibold text-slate-900 dark:text-white" data-noi18n>${escapeHTML(x.name)}</div>
-            <div class="flex flex-wrap gap-x-2 text-xs text-slate-500 dark:text-slate-400"><span>${formatDateFR(x.date)}</span><span data-noi18n>${hhmm(x.t)}</span><span>${Math.round(x.row.glucides)}g G</span><span>${x.day ? 'pas à jeun' : 'à jeun'}</span>${testIssues(x)}</div></div>
+            <div class="flex flex-wrap gap-x-2 text-xs text-slate-500 dark:text-slate-400"><span>${formatDateFR(x.date)}</span><span data-noi18n>${mealHours(x.t, x.long)}</span><span>${Math.round(x.row.glucides)}g G</span><span>${x.day ? 'pas à jeun' : 'à jeun'}</span>${testIssues(x)}</div></div>
           <strong class="shrink-0 text-slate-800 dark:text-slate-100" data-noi18n>${x.usable ? '' : '≈ '}${riseText(x.e)}</strong>
           <button type="button" data-past-add="${x.id}" class="shrink-0 min-h-[44px] px-3 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 text-xs font-semibold">Ajouter</button></li>`;
       const part = (key, title, text, list) => (list.length ? `<div class="space-y-1"><div class="font-bold text-slate-900 dark:text-white">${title}</div>${hint(text)}
           <ul class="divide-y divide-slate-100 dark:divide-slate-800">${list.map(line).join('')}</ul>
           ${list.length > 1 ? `<button type="button" data-past-all="${key}" class="w-full py-2.5 rounded-xl text-xs font-semibold ${key === 'good' ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200'}">Ajouter les ${list.length} repas</button>` : ''}</div>` : '');
-      box.innerHTML = `<p class="text-xs text-slate-600 dark:text-slate-300">Repas déjà notés, suivis de 3 h sans autre aliment. Les ajouter garde leur effet dans « Mes tests d'aliments ».</p>
+      box.innerHTML = `<p class="text-xs text-slate-600 dark:text-slate-300">Repas déjà notés, suivis de 3 h sans autre aliment. Les services pris à moins de 90 minutes l'un de l'autre comptent comme un seul repas. Les ajouter garde leur effet dans « Mes tests d'aliments ».</p>
         ${part('good', 'Résultats fiables', 'Départ stable et rien pour brouiller la mesure : ils comptent dans vos moyennes.', good)}
         ${part('rough', 'Résultats approximatifs', "Un départ instable, une activité ou un autre aliment peut fausser la montée : gardés à titre d'indice, hors des moyennes.", rough)}
         ${all.length ? '' : `<p class="text-slate-700 dark:text-slate-200">Aucun nouveau repas utilisable pour l'instant.</p>`}
-        ${near + readings ? `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-600 dark:text-slate-300"><div class="font-bold">Repas écartés</div><ul class="mt-1 space-y-0.5">${[[near, 'autre aliment trop proche'], [readings, 'pas assez de lectures']].filter(([n]) => n).map(([n, label]) => `<li class="flex justify-between gap-2"><span>${label}</span><strong data-noi18n>${n}</strong></li>`).join('')}</ul></div>` : ''}
+        ${wait.length ? `<div class="text-xs text-slate-500 dark:text-slate-400"><div class="font-bold text-slate-900 dark:text-white">Bientôt prêts</div><ul>${wait.map(other).join('')}</ul></div>` : ''}
+        ${out.length ? `<details class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-500 dark:text-slate-400"${wasOpen ? ' open' : ''}><summary class="font-bold text-slate-700 dark:text-slate-200 cursor-pointer"><span>Repas écartés</span> <span data-noi18n>(${out.length})</span></summary>
+          <p class="mt-2">Mesurés 3 h après la dernière bouchée. Un autre aliment avant la fin mélange les deux effets.</p>
+          <ul class="mt-1 divide-y divide-slate-200 dark:divide-slate-700">${out.map(other).join('')}</ul></details>` : ''}
         ${all.some(x => x.day) ? hint(PAST_DAY_HINT) : ''}
         ${all.some(x => x.walk) ? hint("🚶 : suivi d'au moins 10 minutes de marche ou de cardio.") : ''}`;
       box.querySelectorAll('[data-past-add]').forEach(btn => btn.addEventListener('click', () => addPastTests([btn.dataset.pastAdd])));
@@ -14172,7 +14213,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
             ${g.n ? `<span class="block h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><span class="block h-full rounded-full bg-violet-500" style="width:${Math.round((g.rise / max) * 100)}%"></span></span>` : ''}
             <span class="flex flex-wrap gap-x-2 text-xs text-slate-500 dark:text-slate-400"><span>${g.carbs}g G</span>${g.n === 1 ? '<span>1 test valable, à confirmer</span>' : g.n ? `<span>${g.n} tests valables</span>` : ''}</span></button>
           ${open ? `<ul class="mb-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 divide-y divide-slate-200 dark:divide-slate-700">${g.tests.map(x => `<li class="py-2 first:pt-0 last:pb-0 space-y-1 text-xs text-slate-500 dark:text-slate-400">
-              <div class="flex items-center justify-between gap-2"><span class="font-semibold text-slate-800 dark:text-slate-100"><span>${formatDateFR(x.date)}</span> <span data-noi18n>${hhmm(x.t)}${x.e ? ` · ${riseText(x.e)}` : ''}</span></span>${testChip(x)}</div>
+              <div class="flex items-center justify-between gap-2"><span class="font-semibold text-slate-800 dark:text-slate-100"><span>${formatDateFR(x.date)}</span> <span data-noi18n>${mealHours(x.t, x.long)}${x.e ? ` · ${riseText(x.e)}` : ''}</span></span>${testChip(x)}</div>
               <div class="flex flex-wrap gap-x-2">${x.past ? '<span>repas passé</span>' : ''}${testFacts(x)}${testIssues(x)}</div>
               <div class="flex flex-wrap gap-x-4 font-semibold"><button type="button" data-test-day="${x.date}" class="py-1.5 text-blue-600 dark:text-blue-400">Voir la courbe</button>${!x.past && x.walk !== (x.walkMin >= 10) ? `<button type="button" data-test-way="${x.id}" class="py-1.5 text-blue-600 dark:text-blue-400">${x.walk ? 'Classer sans marche' : 'Classer avec marche'}</button>` : ''}<button type="button" data-test-remove="${x.id}" class="py-1.5">Retirer</button></div></li>`).join('')}</ul>` : ''}</li>`;
       }).join('')}</ul>
@@ -19453,7 +19494,7 @@ Tests d'aliments : l'utilisateur teste une ou deux fois par semaine un seul alim
 - Un bon test : au moins 1 h après le réveil, à jeun depuis au moins 6 h, courbe stable depuis environ 1 h, portion pesée, puis seulement de l'eau et ni marche ni gym pendant 3 h (sauf la marche voulue d'un test « avec marche »). Chaque aliment se teste au moins 2 fois.
 - Pour dire si c'est un bon moment, reprends l'état du coach fourni dans les données ; n'invente pas une stabilité que les lectures ne montrent pas. Le test se démarre avec le bouton « Préparer un test », juste au-dessus de la discussion : tu ne peux pas le démarrer toi-même.
 - Un aliment peut être testé de deux façons : sans marche, ou suivi d'une marche de 15 minutes. Compare ces façons entre elles, sans mélanger leurs résultats ; même chose pour deux recettes (avec et sans beurre).
-- Un repas passé du journal peut devenir un test après coup (bouton « Repas passés utilisables ») si rien d'autre n'a été mangé dans les 3 h suivantes ; il est « approximatif » et hors des moyennes si le départ était instable ou si une activité ou un autre aliment a pu brouiller la mesure. Il peut contenir plusieurs aliments : l'effet est alors celui du repas entier, pas d'un seul aliment. Ne mélange pas les repas pris à jeun et ceux qui ne le sont pas.
+- Un repas passé du journal peut devenir un test après coup (bouton « Repas passés utilisables ») si rien d'autre n'a été mangé dans les 3 h suivantes ; il est « approximatif » et hors des moyennes si le départ était instable ou si une activité ou un autre aliment a pu brouiller la mesure. Il peut contenir plusieurs aliments ou services rapprochés (moins de 90 min) : l'effet est alors celui du repas entier, pas d'un seul aliment. Ne mélange pas les repas pris à jeun et ceux qui ne le sont pas.
 - Compare seulement les tests valables, rappelle les différences de glucides et le petit nombre d'essais, et note que le gras (beurre, mayonnaise) peut retarder la montée au-delà de 3 h.
 - Glycémie sous 4,0 mmol/L avant ou pendant un test : l'hypoglycémie se traite d'abord, le test est abandonné. S'il prend de l'insuline ou un médicament qui peut causer une hypoglycémie, il doit en parler à son médecin ou à son pharmacien avant ces tests.
 
