@@ -75,7 +75,7 @@
     .ico ~ [data-pli-label], .ico ~ [id$="-label"] { font-size: 0; width: 20px; height: 20px; background: currentColor; color: rgb(var(--s400)); -webkit-mask: var(--chevron) center / 20px no-repeat; mask: var(--chevron) center / 20px no-repeat; transition: transform .15s; }
     [aria-expanded="true"] > .ico ~ [data-pli-label], [aria-expanded="true"] > .ico ~ [id$="-label"] { transform: rotate(180deg); }
     :root { --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
-    /* Courbe de glycémie : carte blanche le jour, bleu nuit en mode sombre seulement (demande de Christian) */
+    /* Courbe de glycémie : carte blanche le jour, bleu nuit en mode sombre seulement (choix de l'utilisateur) */
     .dark #cgm-card { background: #122457; --s100: 236 241 255; --s200: 214 223 248; --s300: 184 198 236; --s400: 146 163 212; --s500: 120 138 190; --s700: 62 82 142; --s800: 31 52 110; --s900: 18 36 87; }
     .cgm-valeur { font-size: 2.5rem; line-height: 1; font-weight: 700; letter-spacing: -.02em; color: rgb(var(--s900)); }
     .dark .cgm-valeur { color: #fff; }
@@ -91,7 +91,7 @@
     .cgm-valeur::after { content: ' ' attr(data-u); font-size: .9375rem; font-weight: 500; letter-spacing: 0; color: rgb(var(--s500)); }
     .dark .cgm-valeur::after { color: rgb(var(--s300)); }
     .code-barres:lang(fr) { white-space: nowrap; letter-spacing: -.02em; }
-    /* Menus prévus : reste petit (choix de Christian) */
+    /* Menus prévus : reste petit (choix de l'utilisateur) */
     #food-planned-card > button { padding-block: .5rem; }
     #food-planned-card .ico { width: 28px; height: 28px; border-radius: 8px; }
     @media (max-width: 400px) { [data-meal-view] { font-size: .75rem !important; letter-spacing: -.01em; padding-inline: 0 !important; } }
@@ -246,7 +246,7 @@
           <p id="cgm-empty-msg"></p>
           <button id="btn-cgm-last-day" type="button" class="hidden px-3 py-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-xs font-semibold"></button>
         </div>
-        <!-- Toujours visibles (choix de Christian) : moyenne, temps dans la bande, effet de chaque repas -->
+        <!-- Toujours visibles (choix de l'utilisateur) : moyenne, temps dans la bande, effet de chaque repas -->
         <div id="cgm-stats" class="grid grid-cols-2 gap-2 text-center text-xs text-slate-500 dark:text-slate-400 empty:hidden"></div>
         <div id="cgm-meals" class="empty:hidden"></div>
         <button type="button" data-pli="journee" aria-expanded="false" aria-controls="pli-journee" class="w-full py-1 flex items-center justify-between gap-3 text-left text-xs font-semibold text-blue-600 dark:text-blue-400"><span>Activités et détails de la journée</span><span data-pli-label class="shrink-0">Afficher</span></button>
@@ -973,7 +973,7 @@
           <div id="gym-pr-panel" class="hidden rounded-xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/80">
             <button type="button" data-pli="record" aria-expanded="false" aria-controls="pli-record" class="w-full px-3 py-2 flex items-center justify-between gap-2 text-xs"><span id="gym-pr-badge" class="font-bold text-amber-800 dark:text-amber-300">🏆 Record : --</span><span data-pli-label class="font-semibold text-blue-600 dark:text-blue-400 shrink-0">Afficher</span></button>
             <div id="pli-record" class="hidden px-3 pb-3 space-y-2">
-              <div class="inline-flex rounded-lg bg-slate-200/70 dark:bg-slate-900 p-0.5 text-xs font-semibold">
+              <div id="gym-pr-modes" class="inline-flex rounded-lg bg-slate-200/70 dark:bg-slate-900 p-0.5 text-xs font-semibold">
                 <button type="button" data-pr-mode="weight" class="gym-pr-mode-btn px-2 py-0.5 rounded-md transition-all">Poids max</button>
                 <button type="button" data-pr-mode="volume" class="gym-pr-mode-btn px-2 py-0.5 rounded-md transition-all">Volume</button>
               </div>
@@ -1590,7 +1590,7 @@
       </div>
       </div>
 
-      <!-- Journal du jour : une ligne une fois rempli (voir renderJournal) ; au bas de la page, au choix de Christian -->
+      <!-- Journal du jour : une ligne une fois rempli (voir renderJournal) ; au bas de la page (choix de l'utilisateur) -->
       <div id="journal-card" data-ligne class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm">
         <button id="btn-journal" type="button" aria-expanded="false" aria-controls="journal-body" class="w-full px-4 py-3 flex items-center gap-3 text-left"><span class="ico"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/></svg></span>
           <span class="min-w-0"><span class="block titre">Journal du jour</span><span id="journal-summary" class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5"></span></span>
@@ -1783,7 +1783,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.116</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.117</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2307,7 +2307,7 @@
     </div>
   </div>
 <!-- ========================================== -->
-  <!-- LOGIQUE APPLICATIVE & SYNCHRO SHEETS (v3.4)-->
+  <!-- LOGIQUE APPLICATIVE & SYNCHRO SHEETS -->
   <!-- ========================================== -->
   <script>
     const DEFAULT_SYNC_URL = ""; // <-- Laisser vide sur GitHub pour garder votre URL privée (collez-la dans Paramètres ⚙️)
@@ -2392,7 +2392,7 @@
     const STORAGE_CHAT_MODEL_KEY = 'mon_suivi_chat_model';
     const CHAT_MODEL_TIERS = {
       // firstTextMs : délai max avant le premier mot (réflexion comprise) ; au-delà, on passe au modèle suivant
-      rapide: { models: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'], thinkingLevel: null, firstTextMs: 15000, timeout: 45000 },
+      rapide: { models: ['gemini-3.5-flash-lite', 'gemini-3.6-flash'], thinkingLevel: null, firstTextMs: 15000, timeout: 45000 },
       equilibre: { models: ['gemini-helium', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'], thinkingLevel: 'low', firstTextMs: 20000, timeout: 60000 },
       avance: { models: ['gemini-3.1-pro-preview', 'gemini-3.8-flash'], thinkingLevel: 'medium', firstTextMs: 45000, timeout: 90000 }
     };
@@ -2608,6 +2608,7 @@
       "Votre date demanderait un rythme plus rapide. Cette cible reste dans une limite prudente.": "Su fecha exigiría un ritmo más rápido. Este objetivo se mantiene dentro de un límite prudente.",
       "Votre date demanderait de manger encore moins. L'app ne propose pas de descendre plus bas.": "Su fecha exigiría comer aún menos. La app no propone bajar más.",
       "Si vous prenez un médicament pour le diabète ou la pression, parlez-en à votre médecin ou à votre pharmacien avant de manger moins.": "Si toma un medicamento para la diabetes o la presión, hable con su médico o farmacéutico antes de comer menos.",
+      "Vous perdez déjà à un bon rythme : vous pouvez manger un peu plus, ou garder votre cible.": "Ya pierde peso a buen ritmo: puede comer un poco más o mantener su objetivo.", "sans date cible": "sin fecha objetivo",
       "Vous perdez déjà plus vite que votre date ne le demande : vous pouvez manger un peu plus, ou garder votre cible.": "Ya pierde peso más rápido de lo que exige su fecha: puede comer un poco más o mantener su objetivo.",
       "Cible proposée cette semaine": "Objetivo propuesto esta semana", "par jour": "por día", "Accepter": "Aceptar", "Refuser": "Rechazar", "Nouvelle cible enregistrée": "Nuevo objetivo guardado", "Cible inchangée": "Objetivo sin cambios",
       "Repas passés utilisables": "Comidas pasadas utilizables",
@@ -3054,7 +3055,6 @@
       "-- / sem.": "-- / sem.",
       "Au 1 mars": "Al 1 de marzo",
       "Date atteinte": "Fecha alcanzada",
-      "Ajoutez au moins 2 pesées sur des jours différents pour calculer le % de baisse, la moyenne par jour et la projection d'ici le 1er mars.": "Añada al menos 2 pesajes en días distintos para calcular el % de bajada, el promedio diario y la proyección.",
       "Objectif de poids": "Objetivo de peso",
       "Modifier": "Modificar",
       "Définir": "Definir",
@@ -3410,6 +3410,8 @@
       "Ajoutez votre URL Google Apps Script pour activer la synchronisation.": "Añada su URL de Google Apps Script para activar la sincronización.",
       "Données synchronisées !": "¡Datos sincronizados!",
       "Erreur de synchro Google Sheets": "Error de sincronización con Google Sheets",
+      "Google Sheets ne répond pas. Réessayez plus tard.": "Google Sheets no responde. Inténtelo más tarde.",
+      "Pas de connexion à Internet": "Sin conexión a Internet", "Connexion à Gemini impossible": "No se puede conectar con Gemini",
       "Fichier CSV téléchargé !": "¡Archivo CSV descargado!",
       "Saisie Intelligente (IA)": "Entrada inteligente (IA)",
       "Saisie intelligente (IA)": "Entrada inteligente (IA)",
@@ -3428,7 +3430,6 @@
       "🩺 Const.": "🩺 Vit.",
       "Aucun élément reconnu dans cette phrase. Essayez de préciser (ex: « Développé assis 120 lbs 10 reps » ou « Pression 122/78 »).": "No se reconoció ningún elemento en esta frase. Intente precisar (ej.: «Press de pecho 120 lbs 10 reps» o «Presión 122/78»).",
       "Ajoutez votre clé API Gemini dans Paramètres (⚙️)": "Añada su clave API de Gemini en Ajustes (⚙️)",
-      "Délai dépassé (serveur lent)": "Tiempo de espera agotado (servidor lento)",
       "Erreur inconnue": "Error desconocido",
       "Modifier l'entrée": "Modificar la entrada",
       "Modifier la pesée": "Modificar el pesaje",
@@ -3499,7 +3500,6 @@
       "Impossible de contacter Gemini": "No se pudo contactar con Gemini",
       "Format JSON invalide retourné par Gemini": "Gemini devolvió un JSON no válido",
       "Clé API Gemini manquante": "Falta la clave API de Gemini",
-      "Délai dépassé": "Tiempo de espera agotado",
       "Rythme requis :": "Ritmo necesario:",
       "contexte non précisé": "contexto no especificado",
       "Langue de l'interface": "Idioma de la interfaz",
@@ -3729,7 +3729,7 @@
       [/^Vérifiez (.+) : valeur attendue en (.+)$/, (m) => `Verifique ${m[1]}: valor esperado en ${m[2]}`],
       [/^✓ Résultats lus : (\d+)\. Comparez-les à la feuille avant d'enregistrer\.$/, (m) => `✓ Resultados leídos: ${m[1]}. Compárelos con la hoja antes de guardar.`],
       [/^✓ Résultats lus : (\d+)\. Date introuvable : entrez-la, puis comparez les valeurs à la feuille\.$/, (m) => `✓ Resultados leídos: ${m[1]}. No se encontró la fecha: introdúzcala y compare los valores con la hoja.`],
-      [/^Impossible de lire cette feuille \((.+)\)\.$/, (m) => `No se pudo leer esta hoja (${m[1]}).`],
+      [/^Impossible de lire cette feuille \((.+)\)\.$/, (m) => `No se pudo leer esta hoja (${tr(m[1])}).`],
       [/^(\d+) jours complets sur (\d+)$/, (m) => `${m[1]} días completos de ${m[2]}`],
       [/^Prochaine proposition le (.+)\.$/, (m) => `Próxima propuesta el ${m[1]}.`],
       [/^Vers votre objectif, à environ (.+) par semaine(?:\. Atteint vers le (.+))?\.$/, (m) => `Hacia su objetivo, a unos ${m[1]} por semana${m[2] ? `. Alcanzado hacia el ${m[2]}` : ''}.`],
@@ -3864,11 +3864,11 @@
       [/^(.+) enregistré !$/, (m) => `¡${tr(m[1])} registrado!`],
       [/^🏆 Nouveau record sur (.+) !$/, (m) => `🏆 ¡Nuevo récord en ${tr(m[1])}!`],
       [/^🏆 Record volume : (.+)$/, (m) => `🏆 Récord de volumen: ${m[1]}`],
+      [/^🏆 Moins d'aide : (.+)$/, (m) => `🏆 Menos ayuda: ${m[1]}`],
       [/^🏆 Record : (.+)$/, (m) => `🏆 Récord: ${m[1]}`],
       [/^🎉 Objectif atteint ! \((.+)\)$/, (m) => `🎉 ¡Objetivo alcanzado! (${m[1]})`],
       [/^Reste ([+-].+)$/, (m) => `Faltan ${m[1]}`],
       [/^Départ : (.+)$/, (m) => `Inicio: ${m[1]}`],
-      [/^Date cible : (.+)$/, (m) => `Fecha objetivo: ${m[1]}`],
       [/^pour le (.+)$/, (m) => `para el ${m[1]}`],
       [/^depuis (.+)$/, (m) => `desde ${tr(m[1])}`],
       [/^dans (\d+)j \((.+)\)$/, (m) => `en ${m[1]} d (${m[2]})`],
@@ -4049,6 +4049,7 @@
       "Votre date demanderait un rythme plus rapide. Cette cible reste dans une limite prudente.": "Your date would require a faster pace. This target stays within a safe limit.",
       "Votre date demanderait de manger encore moins. L'app ne propose pas de descendre plus bas.": "Your date would require eating even less. The app does not suggest going any lower.",
       "Si vous prenez un médicament pour le diabète ou la pression, parlez-en à votre médecin ou à votre pharmacien avant de manger moins.": "If you take medication for diabetes or blood pressure, talk to your doctor or pharmacist before eating less.",
+      "Vous perdez déjà à un bon rythme : vous pouvez manger un peu plus, ou garder votre cible.": "You are already losing at a good pace: you can eat a little more, or keep your target.", "sans date cible": "no target date",
       "Vous perdez déjà plus vite que votre date ne le demande : vous pouvez manger un peu plus, ou garder votre cible.": "You are already losing faster than your date requires: you can eat a little more, or keep your target.",
       "Cible proposée cette semaine": "Target suggested this week", "par jour": "per day", "Accepter": "Accept", "Refuser": "Decline", "Nouvelle cible enregistrée": "New target saved", "Cible inchangée": "Target unchanged",
       "Repas passés utilisables": "Usable past meals",
@@ -4327,7 +4328,6 @@
       "Exporter en CSV": "Export to CSV", "État de la synchronisation": "Sync status", "Local": "Local", "Synchronisé": "Synced", "Synchro...": "Syncing...", "Erreur": "Error", "Aujourd'hui": "Today", "Hier": "Yesterday",
       "Demain": "Tomorrow", "Suivi du poids": "Weight tracking", "Dernier": "Latest", "7 jours": "7 days", "Total": "Total", "Tendances & Projection": "Trends & projection", "Baisse (%)": "Loss (%)",
       "depuis le début": "since the start", "Moy. / jour": "Avg. / day", "-- / sem.": "-- / wk.", "Au 1 mars": "By March 1", "Date atteinte": "Date reached",
-      "Ajoutez au moins 2 pesées sur des jours différents pour calculer le % de baisse, la moyenne par jour et la projection d'ici le 1er mars.": "Add at least 2 weigh-ins on different days to calculate the % lost, the average per day and the projection to March 1.",
       "Objectif de poids": "Weight goal", "Modifier": "Edit", "Définir": "Set", "Aucun objectif défini. Touchez": "No goal set. Tap",
       "pour fixer votre poids cible et votre date dans le profil.": "to set your target weight and date in your profile.", "Cible :": "Target:", "Ajoutez une pesée": "Add a weigh-in", "✨ Générer": "✨ Generate",
       "Cliquez sur": "Click",
@@ -4432,13 +4432,14 @@
       "Test de connexion au Sheet en cours...": "Testing the connection to the Sheet...", "Paramètres enregistrés et Sheet synchronisé !": "Settings saved and Sheet synced!",
       "Clé sauvegardée, mais impossible de joindre l'URL du Sheet (/exec).": "Key saved, but the Sheet URL (/exec) could not be reached.",
       "Ajoutez votre URL Google Apps Script pour activer la synchronisation.": "Add your Google Apps Script URL to turn on sync.", "Données synchronisées !": "Data synced!",
+      "Google Sheets ne répond pas. Réessayez plus tard.": "Google Sheets is not responding. Try again later.", "Pas de connexion à Internet": "No Internet connection", "Connexion à Gemini impossible": "Cannot connect to Gemini",
       "Erreur de synchro Google Sheets": "Google Sheets sync error", "Fichier CSV téléchargé !": "CSV file downloaded!", "Saisie Intelligente (IA)": "Smart Entry (AI)", "Saisie intelligente (IA)": "Smart entry (AI)",
       "Poids, repas, machines, pression, glucose, médicaments : écrivez ou dictez, l'IA trie tout.": "Weight, meals, machines, blood pressure, glucose, medications: write or dictate, and AI sorts it all.",
       "Ex: 205 lbs, 3 œufs, développé assis 120 lbs 10 reps, pression 122/78, glucose 5.6...": "E.g., 205 lbs, 3 eggs, chest press 120 lbs 10 reps, blood pressure 122/78, glucose 5.6...", "Analyser": "Analyze",
       "📅 Enregistrer à la date :": "📅 Save to this date:", "Éléments détectés (décochez pour ignorer) :": "Items detected (uncheck to ignore):", "Tout enregistrer": "Save all", "Menus prévus": "Planned menus", "C'est un aliment": "It's a food", "Ce n'est pas un aliment": "It's not a food", "Nutriments calculés après l'enregistrement": "Nutrients calculated after saving", "📋 Prévu": "📋 Planned", "⚡ Gym": "⚡ Gym",
       "💊 Méd.": "💊 Meds", "🌿 Supp.": "🌿 Supp.", "🩺 Const.": "🩺 Vitals",
       "Aucun élément reconnu dans cette phrase. Essayez de préciser (ex: « Développé assis 120 lbs 10 reps » ou « Pression 122/78 »).": "Nothing recognized in this sentence. Try to be more specific (e.g., “Chest press 120 lbs 10 reps” or “Blood pressure 122/78”).",
-      "Ajoutez votre clé API Gemini dans Paramètres (⚙️)": "Add your Gemini API key in Settings (⚙️)", "Délai dépassé (serveur lent)": "Timed out (slow server)", "Erreur inconnue": "Unknown error",
+      "Ajoutez votre clé API Gemini dans Paramètres (⚙️)": "Add your Gemini API key in Settings (⚙️)", "Erreur inconnue": "Unknown error",
       "Modifier l'entrée": "Edit the entry", "Modifier la pesée": "Edit the weigh-in", "Modifier le repas": "Edit the meal", "Modifier l'entraînement": "Edit the workout", "Modifier la liste classique": "Edit the usual list",
       "Modifier la prise": "Edit the dose", "Modifier la constante": "Edit the reading", "Date": "Date", "Unité": "Unit", "Note": "Note", "Heure": "Time", "Aliment / Repas": "Food / Meal", "Statut": "Status",
       "Moment": "Time of day", "Aucun": "None", "Aucune": "None", "Glucides (g)": "Carbs (g)", "Protéines (g)": "Protein (g)", "Type": "Type", "Machine / Exercice": "Machine / Exercise", "Durée (min)": "Duration (min)",
@@ -4457,7 +4458,7 @@
       "Glycémie sous 4,0 : pas de prévision. Traitez d'abord l'hypoglycémie.": "Glucose below 4.0: no forecast. Treat the low blood sugar first.",
       "Sans activité dans les 2 h. Estimation seulement : ne vous en servez pas pour décider d'un traitement ou d'une dose.": "With no activity within 2 h. Estimate only: do not use it to decide on a treatment or a dose.",
       "Format d’image non supporté": "Image format not supported", "Impossible de lire la photo": "Could not read the photo", "Impossible de contacter Gemini": "Could not reach Gemini",
-      "Format JSON invalide retourné par Gemini": "Invalid JSON format returned by Gemini", "Clé API Gemini manquante": "Gemini API key missing", "Délai dépassé": "Timed out", "Rythme requis :": "Required pace:",
+      "Format JSON invalide retourné par Gemini": "Invalid JSON format returned by Gemini", "Clé API Gemini manquante": "Gemini API key missing", "Rythme requis :": "Required pace:",
       "contexte non précisé": "context not specified", "Langue de l'interface": "Interface language", "pas": "steps", "min": "min", "🗓️ Glycémie et poids, 12 semaines": "🗓️ Glucose and weight, 12 weeks",
       "Poids moyen": "Average weight", "Pas assez de mesures cette semaine-là.": "Not enough readings that week.",
       "Il faut 2 semaines avec au moins 3 journées complètes de capteur.": "2 weeks with at least 3 full sensor days are needed.",
@@ -4762,11 +4763,11 @@
       [/^(.+) enregistré !$/, (m) => `${tr(m[1])} saved!`],
       [/^🏆 Nouveau record sur (.+) !$/, (m) => `🏆 New record on ${tr(m[1])}!`],
       [/^🏆 Record volume : (.+)$/, (m) => `🏆 Volume record: ${m[1]}`],
+      [/^🏆 Moins d'aide : (.+)$/, (m) => `🏆 Least assistance: ${m[1]}`],
       [/^🏆 Record : (.+)$/, (m) => `🏆 Record: ${m[1]}`],
       [/^🎉 Objectif atteint ! \((.+)\)$/, (m) => `🎉 Goal reached! (${m[1]})`],
       [/^Reste ([+-].+)$/, (m) => `${m[1]} to go`],
       [/^Départ : (.+)$/, (m) => `Start: ${m[1]}`],
-      [/^Date cible : (.+)$/, (m) => `Target date: ${m[1]}`],
       [/^pour le (.+)$/, (m) => `by ${m[1]}`],
       [/^depuis (.+)$/, (m) => `since ${tr(m[1])}`],
       [/^dans (\d+)j \((.+)\)$/, (m) => `in ${m[1]} d (${m[2]})`],
@@ -4983,14 +4984,12 @@
         <div class="titre">${tab}</div>
         <div class="divide-y divide-slate-100 dark:divide-slate-800">${list.map(([id, name]) => `<label class="flex items-center justify-between gap-3 min-h-[44px] text-sm text-slate-800 dark:text-slate-100 cursor-pointer"><span>${name}</span>
           <span class="relative shrink-0"><input type="checkbox" role="switch" data-section="${id}" checked class="peer sr-only" /><span aria-hidden="true" class="block w-11 h-6 rounded-full bg-slate-300 dark:bg-slate-600 peer-checked:bg-blue-600 peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-blue-500 transition-colors"></span><span aria-hidden="true" class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span></span></label>`).join('')}</div></div>`).join('');
-    try { applySections(JSON.parse(localStorage.getItem(STORAGE_SECTIONS_KEY) || 'null')); } catch (_) { applySections(null); }
     document.getElementById('sections-list').addEventListener('change', (e) => {
       const id = e.target.dataset.section;
       if (!id) return;
       applySections({ off: e.target.checked ? sectionsOff.filter(x => x !== id) : [...sectionsOff, id] });
-      localStorage.setItem(STORAGE_SECTIONS_KEY, JSON.stringify({ off: sectionsOff }));
+      saveSetting('sections');
       if (sectionsOff.includes('menus') && state.foodStatus === 'prevu') document.querySelector('[data-food-status="mange"]').click();
-      syncParamToSheets('sections', { off: sectionsOff });
       redrawVisibleCharts();
     });
 
@@ -5047,14 +5046,6 @@
       const [y, m, d] = isoDate.split('-').map(Number);
       const dt = new Date(y, m - 1, d + deltaDays);
       return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-    }
-
-    function getNextMarchFirstISO() {
-      const now = new Date();
-      const year = (now.getMonth() > 2 || (now.getMonth() === 2 && now.getDate() >= 1))
-        ? now.getFullYear() + 1
-        : now.getFullYear();
-      return `${year}-03-01`;
     }
 
     function isoToDayNumber(isoDate) {
@@ -5173,7 +5164,7 @@
       weightRange: 'objectif',
       stepsRange: 30, // carte « Mes pas » : 1 (jour choisi), 7 ou 30 jours
       weightGoal: null,
-      projectionDate: localStorage.getItem(STORAGE_PROJ_DATE_KEY) || getNextMarchFirstISO(),
+      projectionDate: '', // date cible du poids ; vide = aucune choisie
       macroTargets: { carbs: 0, protein: 0, cals: 0, meal: 30 },
       foodFavorites: [],
       noFastFoods: [], // aliments qui ne coupent pas le jeûne : [{ aliment }]
@@ -5214,7 +5205,6 @@
       constantes: [],
       offlineQueue: [],
       suivis: { journal: {}, sommeil: {}, corps: {}, signes: {}, coeur: {} }, // historiques par jour, voir SUIVIS
-      syncedParamIds: new Set(),
       aiPendingItems: [],
       editingContext: null,
       profile: null,
@@ -5249,90 +5239,103 @@
       }
     }
 
+    // --- Réglages ---
+    // Une seule liste, dont se servent l'ouverture, la synchro, la sauvegarde et la restauration : un nouveau réglage s'ajoute
+    // ici et nulle part ailleurs. Écrite à la main à quatre endroits, elle en avait oublié quatre dans la sauvegarde.
+    // key : où il est gardé sur l'appareil. get : valeur actuelle. set : la vérifie et l'applique ; reçoit null si rien n'est gardé.
+    // fits : ce que la feuille peut donner (un objet, sauf mention contraire). merge : ce que devient le réglage à la
+    // restauration d'une sauvegarde ; ce qui est déjà dans l'app l'emporte toujours.
+    const isObject = (v) => Boolean(v) && typeof v === 'object';
+    const listOf = (v) => (Array.isArray(v) ? v : []);
+    // Liste actuelle, complétée par les entrées d'une autre qu'elle n'a pas
+    function unionBy(key, cur, old) {
+      const name = (x) => String(x[key]).toLowerCase(), have = new Set(cur.map(name));
+      return [...cur, ...listOf(old).filter(x => x && x[key] && !have.has(name(x)) && have.add(name(x)))];
+    }
+    const SETTINGS = {
+      weightGoal: { key: STORAGE_WEIGHT_GOAL_KEY, get: () => state.weightGoal, fits: (v) => v === null || Number(v?.target) > 0,
+        set: (v) => { state.weightGoal = Number(v?.target) > 0 ? { target: Number(v.target), unite: v.unite === 'kg' ? 'kg' : 'lbs' } : null; },
+        merge: (old) => state.weightGoal || old },
+      // Gardée telle quelle, sans guillemets. Vide = aucune date choisie. Elle suit le poids cible restauré.
+      projectionDate: { key: STORAGE_PROJ_DATE_KEY, text: true, get: () => state.projectionDate, fits: (v) => typeof v === 'string',
+        set: (v) => { state.projectionDate = v ? normalizeDate(v) : ''; }, merge: (old) => (state.weightGoal && state.projectionDate) || old },
+      macroTargets: { key: STORAGE_MACRO_TARGETS_KEY, get: () => state.macroTargets,
+        set: (v) => { const n = (k) => Math.max(0, Number(v?.[k]) || 0); state.macroTargets = { carbs: n('carbs'), protein: n('protein'), cals: n('cals'), net: Boolean(v?.net), meal: cleanMealProtein(v?.meal) }; },
+        merge: (old) => { const t = state.macroTargets; return t.carbs || t.protein || t.cals ? t : old; } },
+      foodFavorites: { key: STORAGE_FOOD_FAVORITES_KEY, get: () => state.foodFavorites, fits: Array.isArray,
+        set: (v) => { state.foodFavorites = listOf(v).filter(x => x && x.aliment); }, merge: (old) => unionBy('aliment', state.foodFavorites, old) },
+      noFastFoods: { key: STORAGE_NO_FAST_KEY, get: () => state.noFastFoods, fits: Array.isArray, set: setNoFastFoods, merge: (old) => unionBy('aliment', state.noFastFoods, old) },
+      foodTests: { key: STORAGE_FOOD_TESTS_KEY, get: () => state.foodTests, set: setFoodTests, merge: (old) => {
+        const cur = state.foodTests, was = cleanFoodTests(old), both = (k) => [...was[k], ...cur[k]];
+        return cleanFoodTests({ foods: cur.foods && was.foods ? [...cur.foods, ...was.foods] : cur.foods || was.foods, tests: both('tests'), walks: both('walks'), past: both('past'), wake: cur.wake || was.wake });
+      } },
+      defis: { key: STORAGE_CHALLENGES_KEY, get: () => state.challenges, fits: Array.isArray, set: setChallenges, merge: (old) => cleanChallenges([...state.challenges, ...listOf(old)]) },
+      energyPlan: { key: STORAGE_ENERGY_KEY, get: () => state.energyPlan, set: (v) => { state.energyPlan = cleanEnergyPlan(v); },
+        merge: (old) => (state.energyPlan.last || Object.keys(state.energyPlan.days).length ? state.energyPlan : cleanEnergyPlan(old)) },
+      seuilRepas: { key: STORAGE_GATE_KEY, get: () => state.gate, set: (v) => { state.gate = cleanGate(v); }, merge: (old) => (state.gate.v === null ? cleanGate(old) : state.gate) },
+      profile: { key: STORAGE_PROFILE_KEY, get: () => state.profile, set: (v) => { state.profile = isObject(v) ? v : null; }, merge: (old) => state.profile || old },
+      customMachines: { key: STORAGE_MACHINES_KEY, get: () => state.customMachines, fits: Array.isArray, set: setCustomMachines, merge: (old) => unionBy('name', state.customMachines, old) },
+      workoutTemplates: { key: STORAGE_TEMPLATES_KEY, get: () => state.templates, fits: Array.isArray, set: setTemplates, merge: (old) => unionBy('name', state.templates, old) },
+      waist: { key: STORAGE_WAIST_KEY, get: () => state.waist, fits: Array.isArray, set: setWaist, merge: (old) => unionBy('date', state.waist, old) },
+      labs: { key: STORAGE_LABS_KEY, get: () => state.labs, set: setLabs, merge: (old) => {
+        const was = cleanLabs(old);
+        return cleanLabs({ tests: [...was.tests, ...state.labs.tests], refs: { ...was.refs, ...state.labs.refs } });
+      } },
+      peau: { key: STORAGE_SKIN_KEY, get: () => state.skin, set: (v) => { state.skin = cleanSkin(v); }, merge: (old) => {
+        const cur = state.skin, was = cleanSkin(old);
+        return cleanSkin({ steps: cur.steps.length ? cur.steps : was.steps, past: [...cur.past, ...was.past], log: { ...was.log, ...cur.log } });
+      } },
+      rdv: { key: STORAGE_RDV_KEY, get: () => state.rdv, set: (v) => { state.rdv = cleanRdv(v); }, merge: (old) => {
+        const cur = state.rdv, was = cleanRdv(old);
+        return cleanRdv({ next: cur.next.date ? cur.next : was.next, visits: [...was.visits, ...cur.visits], questions: [...cur.questions, ...was.questions] });
+      } },
+      prevention: { key: STORAGE_PREVENTION_KEY, get: () => state.prevention, set: (v) => { state.prevention = cleanPrevention(v); }, merge: (old) => cleanPrevention({ items: [...state.prevention.items, ...cleanPrevention(old).items] }) },
+      repos: { key: STORAGE_RECOVERY_KEY, get: () => state.recovery, set: (v) => { state.recovery = cleanRecovery(v); }, merge: (old) => {
+        const cur = state.recovery, was = cleanRecovery(old);
+        return { effort: { ...cur.effort, ...was.effort, ...cur.effort }, margin: cur.margin ?? was.margin };
+      } },
+      reglages: { key: STORAGE_SETUP_KEY, get: () => state.setups, set: (v) => { state.setups = cleanSetups(v); }, merge: (old) => ({ ...state.setups, ...cleanSetups(old), ...state.setups }) },
+      douleurs: { key: STORAGE_PAIN_KEY, get: () => ({ list: state.pains }), set: (v) => { state.pains = cleanPains(v); }, merge: (old) => ({ list: unionBy('id', state.pains, cleanPains(old)) }) },
+      momentMinutes: { key: STORAGE_MOMENTS_KEY, get: () => ({ ...MOMENT_MINUTES }), set: setMomentMinutes, merge: (old) => (JSON.stringify(MOMENT_MINUTES) === JSON.stringify(MOMENT_DEFAULTS) ? old : MOMENT_MINUTES) },
+      sections: { key: STORAGE_SECTIONS_KEY, get: () => ({ off: sectionsOff }), set: applySections, merge: (old) => ({ off: sectionsOff.length ? sectionsOff : cleanSections(old) }) },
+      efforts: { key: STORAGE_EFFORTS_KEY, get: () => efforts, set: setEfforts, merge: (old) => ({ seuil: efforts.seuil || Number(old.seuil) || 0, vus: { ...efforts.vus, ...old.vus, ...efforts.vus } }) },
+      // Marches, pesées et pressions du téléphone déjà traitées : une entrée supprimée ne revient pas
+      marchesVues: { key: STORAGE_PHONE_WALKS_KEY, get: () => phoneWalksSeen, fits: Array.isArray, set: (v) => { phoneWalksSeen = listOf(v).filter(x => x && x.id); }, merge: (old) => unionBy('id', phoneWalksSeen, old) },
+      peseesVues: { key: STORAGE_PHONE_WEIGHTS_KEY, get: () => phoneWeightsSeen, fits: Array.isArray, set: (v) => { phoneWeightsSeen = listOf(v).filter(x => x && x.id); }, merge: (old) => unionBy('id', phoneWeightsSeen, old) },
+      pressionsVues: { key: STORAGE_PHONE_BP_KEY, get: () => phonePressuresSeen, fits: Array.isArray, set: (v) => { phonePressuresSeen = listOf(v).filter(x => x && x.id); }, merge: (old) => unionBy('id', phonePressuresSeen, old) }
+    };
+    const settingFits = (id, v) => (SETTINGS[id].fits || isObject)(v);
+    function storeSetting(id) {
+      const { key, get, text } = SETTINGS[id], v = get();
+      if (v === null || v === '') localStorage.removeItem(key); else localStorage.setItem(key, text ? v : JSON.stringify(v));
+    }
+    // Réglage qui vient de changer : gardé ici, puis envoyé à la feuille
+    function saveSetting(id) {
+      storeSetting(id);
+      syncParamToSheets(id, SETTINGS[id].get());
+    }
+
+    // Chaque chose est lue à part : une valeur abîmée ne perd qu'elle, et la synchro la ramène de la feuille. Lues d'un
+    // seul coup, tout ce qui suivait restait vide, dont les envois en attente.
     function loadLocalData() {
-      try {
-        const raw = localStorage.getItem(STORAGE_DATA_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state.poids = Array.isArray(parsed.poids) ? parsed.poids : [];
-          state.nourriture = Array.isArray(parsed.nourriture)
-            ? parsed.nourriture.map(r => ({ ...r, heure: normalizeTime(r.heure) }))
-            : [];
-          state.entrainement = Array.isArray(parsed.entrainement)
-            ? parsed.entrainement.map(r => ({ ...r, heure: normalizeTime(r.heure) }))
-            : [];
-          state.santeRoutine = Array.isArray(parsed.santeRoutine) ? parsed.santeRoutine : [];
-          state.santePrises = Array.isArray(parsed.santePrises)
-            ? parsed.santePrises.map(r => ({ ...r, heure: normalizeTime(r.heure) }))
-            : [];
-          state.constantes = Array.isArray(parsed.constantes)
-            ? parsed.constantes.map(r => ({ ...r, heure: normalizeTime(r.heure) }))
-            : [];
-        }
-        const rawGoal = localStorage.getItem(STORAGE_WEIGHT_GOAL_KEY);
-        if (rawGoal) {
-          const parsedGoal = JSON.parse(rawGoal);
-          if (parsedGoal && Number(parsedGoal.target) > 0) {
-            state.weightGoal = {
-              target: Number(parsedGoal.target),
-              unite: parsedGoal.unite === 'kg' ? 'kg' : 'lbs'
-            };
-          }
-        }
-        const rawTargets = localStorage.getItem(STORAGE_MACRO_TARGETS_KEY);
-        if (rawTargets) {
-          const t = JSON.parse(rawTargets);
-          state.macroTargets = {
-            carbs: Math.max(0, Number(t.carbs) || 0),
-            protein: Math.max(0, Number(t.protein) || 0),
-            cals: Math.max(0, Number(t.cals) || 0),
-            net: Boolean(t.net),
-            meal: cleanMealProtein(t.meal)
-          };
-        }
-        setNoFastFoods(JSON.parse(localStorage.getItem(STORAGE_NO_FAST_KEY) || '[]'));
-        setFoodTests(JSON.parse(localStorage.getItem(STORAGE_FOOD_TESTS_KEY) || 'null'));
-        setChallenges(JSON.parse(localStorage.getItem(STORAGE_CHALLENGES_KEY) || 'null'));
-        setLabs(JSON.parse(localStorage.getItem(STORAGE_LABS_KEY) || 'null'));
-        state.skin = cleanSkin(JSON.parse(localStorage.getItem(STORAGE_SKIN_KEY) || 'null'));
-        state.rdv = cleanRdv(JSON.parse(localStorage.getItem(STORAGE_RDV_KEY) || 'null'));
-        state.prevention = cleanPrevention(JSON.parse(localStorage.getItem(STORAGE_PREVENTION_KEY) || 'null'));
-        state.recovery = cleanRecovery(JSON.parse(localStorage.getItem(STORAGE_RECOVERY_KEY) || 'null'));
-        state.setups = cleanSetups(JSON.parse(localStorage.getItem(STORAGE_SETUP_KEY) || 'null'));
-        state.pains = cleanPains(JSON.parse(localStorage.getItem(STORAGE_PAIN_KEY) || 'null'));
-        state.gate = cleanGate(JSON.parse(localStorage.getItem(STORAGE_GATE_KEY) || 'null'));
-        state.energyPlan = cleanEnergyPlan(JSON.parse(localStorage.getItem(STORAGE_ENERGY_KEY) || 'null'));
-        const rawFavs = localStorage.getItem(STORAGE_FOOD_FAVORITES_KEY);
-        if (rawFavs) {
-          const favs = JSON.parse(rawFavs);
-          if (Array.isArray(favs)) state.foodFavorites = favs;
-        }
-        const rawProfile = localStorage.getItem(STORAGE_PROFILE_KEY);
-        if (rawProfile) {
-          const prof = JSON.parse(rawProfile);
-          if (prof && typeof prof === 'object') state.profile = prof;
-        }
-        setCustomMachines(JSON.parse(localStorage.getItem(STORAGE_MACHINES_KEY) || '[]'));
-        setMomentMinutes(JSON.parse(localStorage.getItem(STORAGE_MOMENTS_KEY) || 'null'));
-        const rawCgm = JSON.parse(localStorage.getItem(STORAGE_CGM_KEY) || '{}');
-        setCgm(rawCgm.cgm);
-        setPas(rawCgm.pas);
-        setEfforts(JSON.parse(localStorage.getItem(STORAGE_EFFORTS_KEY) || 'null'));
-        phoneWalksSeen = JSON.parse(localStorage.getItem(STORAGE_PHONE_WALKS_KEY) || '[]');
-        phoneWeightsSeen = JSON.parse(localStorage.getItem(STORAGE_PHONE_WEIGHTS_KEY) || '[]');
-        phonePressuresSeen = JSON.parse(localStorage.getItem(STORAGE_PHONE_BP_KEY) || '[]');
-        setTemplates(JSON.parse(localStorage.getItem(STORAGE_TEMPLATES_KEY) || '[]'));
-        setWaist(JSON.parse(localStorage.getItem(STORAGE_WAIST_KEY) || '[]'));
-        const rawChat = localStorage.getItem(STORAGE_CHAT_KEY);
-        if (rawChat) {
-          const chat = JSON.parse(rawChat);
-          if (Array.isArray(chat)) state.chat = chat;
-        }
-        loadSuivis(JSON.parse(localStorage.getItem(STORAGE_SUIVIS_KEY) || 'null'));
-        loadOfflineQueue();
-      } catch (e) {
-        console.error('Erreur lecture localStorage:', e);
-      }
+      const part = (name, load) => { try { load(); } catch (e) { console.error('Lecture impossible sur cet appareil :', name, e); } };
+      const stored = (key) => JSON.parse(localStorage.getItem(key) || 'null');
+      loadOfflineQueue();
+      part(STORAGE_DATA_KEY, () => {
+        const rows = stored(STORAGE_DATA_KEY) || {};
+        const timed = (k) => listOf(rows[k]).filter(Boolean).map(x => ({ ...x, heure: normalizeTime(x.heure) }));
+        state.poids = listOf(rows.poids).filter(Boolean);
+        state.santeRoutine = listOf(rows.santeRoutine).filter(Boolean);
+        ['nourriture', 'entrainement', 'santePrises', 'constantes'].forEach(k => { state[k] = timed(k); });
+      });
+      Object.entries(SETTINGS).forEach(([id, { key, text, set }]) => {
+        let v = null;
+        part(id, () => { v = text ? localStorage.getItem(key) : stored(key); });
+        part(id, () => set(v));
+      });
+      part(STORAGE_CGM_KEY, () => { const x = stored(STORAGE_CGM_KEY) || {}; setCgm(x.cgm); setPas(x.pas); });
+      part(STORAGE_CHAT_KEY, () => { state.chat = listOf(stored(STORAGE_CHAT_KEY)); });
+      part(STORAGE_SUIVIS_KEY, () => loadSuivis(stored(STORAGE_SUIVIS_KEY)));
     }
 
     // --- Entrées rangées par jour ---
@@ -5417,25 +5420,38 @@
     // Erreur renvoyée par le script (réponse reçue, mais { status: 'error' })
     class SheetsServerError extends Error {}
 
+    // Limite d'attente, réponse complète comprise. Une connexion peut rester ouverte sans jamais rien donner : la file d'envoi
+    // et la synchro restaient alors bloquées. Une erreur « AbortError » veut dire que la limite est passée.
+    const SEND_WAIT_MS = 60000, READ_WAIT_MS = 90000;
+    async function fetchWithin(ms, url, options, read) {
+      const stop = new AbortController(), timer = setTimeout(() => stop.abort(), ms);
+      try {
+        return await read(await fetch(url, { ...options, signal: stop.signal }));
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     async function sendPostRequest(url, payload) {
       // On n'envoie pas le compteur interne de tentatives au script
       const { _attempts, ...body } = payload;
       // Un ajout part comme une modification : le script ajoute la ligne si elle n'existe pas encore. Renvoyé
       // après une réponse perdue (réseau coupé, app fermée), un « add » s'écrivait deux fois.
       if (body.action === 'add') body.action = 'update';
-      const res = await fetch(url, {
+      const data = await fetchWithin(SEND_WAIT_MS, url, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(body)
+      }, async (res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        try {
+          return await res.json();
+        } catch (e) {
+          if (e.name !== 'SyntaxError') throw e; // réseau coupé ou limite passée au milieu de la réponse
+          // Page HTML au lieu de JSON : déploiement non public ou URL invalide
+          throw new Error('Réponse non JSON du script (vérifiez le déploiement « Tout le monde »)');
+        }
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      let data = null;
-      try {
-        data = await res.json();
-      } catch (_) {
-        // Page HTML au lieu de JSON : déploiement non public ou URL invalide
-        throw new Error('Réponse non JSON du script (vérifiez le déploiement « Tout le monde »)');
-      }
       if (!data || data.status !== 'ok') {
         throw new SheetsServerError((data && data.message) || 'Erreur inconnue du script');
       }
@@ -5536,7 +5552,8 @@
     function pushToSheets(payload) {
       if (!getSyncUrl()) return;
       localMutationSeq++;
-      state.offlineQueue.push(payload.row ? { ...payload, row: rowForSheet(payload.sheet, payload.row) } : payload);
+      const forSheet = (row) => rowForSheet(payload.sheet, row);
+      state.offlineQueue.push({ ...payload, ...(payload.row && { row: forSheet(payload.row) }), ...(payload.rows && { rows: payload.rows.map(forSheet) }) });
       saveOfflineQueue();
       flushOfflineQueue(true);
     }
@@ -5558,7 +5575,6 @@
       // Toujours 'update' : le script ajoute la ligne si elle n'existe pas encore.
       // Un 'add' créait des doublons, et la valeur relue au rechargement pouvait être l'ancienne.
       const text = JSON.stringify(valueObj);
-      state.syncedParamIds.add(id);
       if (getSyncUrl() && text.length > PARAM_CELL * (scriptVersion() >= 380 ? PARAM_COLS.length : 1)) {
         setHeld(id, text);
         return;
@@ -5570,111 +5586,17 @@
     }
 
     function applyRemoteParametres(paramRows) {
-      if (!Array.isArray(paramRows)) return;
-      paramRows.forEach(p => {
-        const id = String(p.id || '').trim();
-        if (!id) return;
-        state.syncedParamIds.add(id);
-        if (id in heldParams) return; // la feuille a encore l'ancienne valeur
-        let parsed = p.valeur2 ? PARAM_COLS.map(c => p[c] ?? '').join('') : p.valeur;
-        if (typeof parsed === 'string') {
-          try { parsed = JSON.parse(parsed); } catch (_) {}
-        }
-        if (id === 'weightGoal') {
-          if (parsed && Number(parsed.target) > 0) {
-            state.weightGoal = {
-              target: Number(parsed.target),
-              unite: parsed.unite === 'kg' ? 'kg' : 'lbs'
-            };
-            localStorage.setItem(STORAGE_WEIGHT_GOAL_KEY, JSON.stringify(state.weightGoal));
-          } else if (parsed === null) {
-            state.weightGoal = null;
-            localStorage.removeItem(STORAGE_WEIGHT_GOAL_KEY);
-          }
-        } else if (id === 'projectionDate' && typeof parsed === 'string' && parsed) {
-          state.projectionDate = normalizeDate(parsed);
-          localStorage.setItem(STORAGE_PROJ_DATE_KEY, state.projectionDate);
-          const projInput = document.getElementById('input-projection-date');
-          if (projInput) projInput.value = state.projectionDate;
-        } else if (id === 'macroTargets' && parsed && typeof parsed === 'object') {
-          state.macroTargets = {
-            carbs: Math.max(0, Number(parsed.carbs) || 0),
-            protein: Math.max(0, Number(parsed.protein) || 0),
-            cals: Math.max(0, Number(parsed.cals) || 0),
-            net: Boolean(parsed.net),
-            meal: cleanMealProtein(parsed.meal)
-          };
-          localStorage.setItem(STORAGE_MACRO_TARGETS_KEY, JSON.stringify(state.macroTargets));
-        } else if (id === 'foodFavorites' && Array.isArray(parsed)) {
-          state.foodFavorites = parsed;
-          localStorage.setItem(STORAGE_FOOD_FAVORITES_KEY, JSON.stringify(state.foodFavorites));
-        } else if (id === 'profile' && parsed && typeof parsed === 'object') {
-          state.profile = parsed;
-          localStorage.setItem(STORAGE_PROFILE_KEY, JSON.stringify(state.profile));
-        } else if (id === 'customMachines' && Array.isArray(parsed)) {
-          setCustomMachines(parsed);
-          localStorage.setItem(STORAGE_MACHINES_KEY, JSON.stringify(state.customMachines));
-        } else if (id === 'efforts' && parsed && typeof parsed === 'object') {
-          setEfforts(parsed);
-          localStorage.setItem(STORAGE_EFFORTS_KEY, JSON.stringify(efforts));
-        } else if (id === 'pressionsVues' && Array.isArray(parsed)) {
-          phonePressuresSeen = parsed;
-          localStorage.setItem(STORAGE_PHONE_BP_KEY, JSON.stringify(parsed));
-        } else if (id === 'peseesVues' && Array.isArray(parsed)) {
-          phoneWeightsSeen = parsed;
-          localStorage.setItem(STORAGE_PHONE_WEIGHTS_KEY, JSON.stringify(parsed));
-        } else if (id === 'marchesVues' && Array.isArray(parsed)) {
-          phoneWalksSeen = parsed;
-          localStorage.setItem(STORAGE_PHONE_WALKS_KEY, JSON.stringify(parsed));
-        } else if (id === 'workoutTemplates' && Array.isArray(parsed)) {
-          setTemplates(parsed);
-          localStorage.setItem(STORAGE_TEMPLATES_KEY, JSON.stringify(state.templates));
-        } else if (id === 'noFastFoods' && Array.isArray(parsed)) {
-          setNoFastFoods(parsed);
-          localStorage.setItem(STORAGE_NO_FAST_KEY, JSON.stringify(state.noFastFoods));
-        } else if (id === 'foodTests' && parsed && typeof parsed === 'object') {
-          setFoodTests(parsed);
-          localStorage.setItem(STORAGE_FOOD_TESTS_KEY, JSON.stringify(state.foodTests));
-        } else if (id === 'defis' && Array.isArray(parsed)) {
-          setChallenges(parsed);
-          localStorage.setItem(STORAGE_CHALLENGES_KEY, JSON.stringify(state.challenges));
-        } else if (id === 'seuilRepas' && parsed && typeof parsed === 'object') {
-          state.gate = cleanGate(parsed);
-          localStorage.setItem(STORAGE_GATE_KEY, JSON.stringify(state.gate));
-        } else if (id === 'energyPlan' && parsed && typeof parsed === 'object') {
-          state.energyPlan = cleanEnergyPlan(parsed);
-          localStorage.setItem(STORAGE_ENERGY_KEY, JSON.stringify(state.energyPlan));
-        } else if (id === 'douleurs' && parsed && typeof parsed === 'object') {
-          state.pains = cleanPains(parsed);
-          localStorage.setItem(STORAGE_PAIN_KEY, JSON.stringify({ list: state.pains }));
-        } else if (id === 'reglages' && parsed && typeof parsed === 'object') {
-          state.setups = cleanSetups(parsed);
-          localStorage.setItem(STORAGE_SETUP_KEY, JSON.stringify(state.setups));
-        } else if (id === 'repos' && parsed && typeof parsed === 'object') {
-          state.recovery = cleanRecovery(parsed);
-          localStorage.setItem(STORAGE_RECOVERY_KEY, JSON.stringify(state.recovery));
-        } else if (id === 'labs' && parsed && typeof parsed === 'object') {
-          setLabs(parsed);
-          localStorage.setItem(STORAGE_LABS_KEY, JSON.stringify(state.labs));
-        } else if (id === 'peau' && parsed && typeof parsed === 'object') {
-          state.skin = cleanSkin(parsed);
-          localStorage.setItem(STORAGE_SKIN_KEY, JSON.stringify(state.skin));
-        } else if (id === 'rdv' && parsed && typeof parsed === 'object') {
-          state.rdv = cleanRdv(parsed);
-          localStorage.setItem(STORAGE_RDV_KEY, JSON.stringify(state.rdv));
-        } else if (id === 'prevention' && parsed && typeof parsed === 'object') {
-          state.prevention = cleanPrevention(parsed);
-          localStorage.setItem(STORAGE_PREVENTION_KEY, JSON.stringify(state.prevention));
-        } else if (id === 'sections' && parsed && typeof parsed === 'object') {
-          applySections(parsed);
-          localStorage.setItem(STORAGE_SECTIONS_KEY, JSON.stringify({ off: sectionsOff }));
-        } else if (id === 'waist' && Array.isArray(parsed)) {
-          setWaist(parsed);
-          localStorage.setItem(STORAGE_WAIST_KEY, JSON.stringify(state.waist));
-        } else if (id === 'momentMinutes' && parsed && typeof parsed === 'object') {
-          setMomentMinutes(parsed);
-          localStorage.setItem(STORAGE_MOMENTS_KEY, JSON.stringify(MOMENT_MINUTES));
-        }
+      listOf(paramRows).forEach(p => {
+        const id = String(p?.id || '').trim();
+        // Retenu : la feuille a encore l'ancienne valeur. Cellule vide : rien d'enregistré.
+        if (!Object.hasOwn(SETTINGS, id) || id in heldParams || p.valeur === '' || p.valeur === undefined) return;
+        let v = p.valeur2 ? PARAM_COLS.map(c => p[c] ?? '').join('') : p.valeur;
+        if (typeof v === 'string') { try { v = JSON.parse(v); } catch (_) { /* texte simple */ } }
+        if (!settingFits(id, v)) return;
+        try {
+          SETTINGS[id].set(v);
+          storeSetting(id);
+        } catch (e) { console.error('Réglage de la feuille illisible :', id, e); }
       });
     }
 
@@ -5732,11 +5654,12 @@
     // Plusieurs dates à la fois : les nouvelles partent en un seul envoi
     function saveSuivis(kind, rows) {
       const ready = getSyncUrl() && scriptVersion() >= 380;
-      const added = ready ? Object.keys(rows).filter(d => !state.suivis[kind][d] && cleanSuivi(kind, rows[d])) : [];
+      const added = Object.keys(rows).filter(d => !state.suivis[kind][d] && cleanSuivi(kind, rows[d]));
       added.forEach(d => { state.suivis[kind][d] = cleanSuivi(kind, rows[d]); });
       if (added.length) {
+        if (!ready) suivisWait[kind] = [...new Set([...(suivisWait[kind] || []), ...added])];
         storeSuivis();
-        pushToSheets({ action: 'lot', sheet: SUIVIS[kind].sheet, headers: ['date', ...Object.keys(SUIVIS[kind].cols)], rows: added.map(d => ({ id: d, date: d, ...state.suivis[kind][d] })) });
+        if (ready) pushToSheets({ action: 'lot', sheet: SUIVIS[kind].sheet, headers: ['date', ...Object.keys(SUIVIS[kind].cols)], rows: added.map(d => ({ id: d, date: d, ...state.suivis[kind][d] })) });
       }
       Object.keys(rows).filter(d => !added.includes(d)).forEach(d => saveSuivi(kind, d, rows[d]));
     }
@@ -5886,9 +5809,10 @@
       const seqAtStart = localMutationSeq;
       setSyncStatus('syncing');
       try {
-        const res = await fetch(url, { method: 'GET', cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+        const data = await fetchWithin(READ_WAIT_MS, url, { method: 'GET', cache: 'no-store' }, (res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        });
 
         // Une saisie faite pendant le téléchargement serait écrasée par des données
         // déjà périmées : on garde l'état local, la prochaine synchro le confirmera.
@@ -5968,7 +5892,7 @@
       } catch (e) {
         console.error('Erreur synchronisation GET:', e);
         setSyncStatus(state.offlineQueue.length > 0 ? 'pending' : 'error');
-        if (showNotify) showToast('Erreur de synchro Google Sheets');
+        if (showNotify) showToast(e.name === 'AbortError' ? 'Google Sheets ne répond pas. Réessayez plus tard.' : 'Erreur de synchro Google Sheets');
         return false;
       }
     }
@@ -6616,8 +6540,6 @@
       const lbsBtn = document.getElementById('unit-lbs');
       const kgBtn = document.getElementById('unit-kg');
       document.getElementById('input-weight-unit').textContent = state.unit;
-      const goalUnitEl = document.getElementById('input-weight-goal-unit');
-      if (goalUnitEl) goalUnitEl.textContent = state.unit;
       if (state.unit === 'lbs') {
         lbsBtn.className = 'px-3 py-1 rounded-lg transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm';
         kgBtn.className = 'px-3 py-1 rounded-lg transition-all text-slate-500 dark:text-slate-400';
@@ -6735,8 +6657,7 @@
     }
     function saveWaist(list) {
       setWaist(list);
-      localStorage.setItem(STORAGE_WAIST_KEY, JSON.stringify(state.waist));
-      syncParamToSheets('waist', state.waist);
+      saveSetting('waist');
       renderWaist();
     }
     const waistUnit = () => state.unit === 'kg' ? 'cm' : 'po';
@@ -6822,9 +6743,9 @@
       const targetVal = convertWeight(state.weightGoal.target, state.weightGoal.unite, state.unit);
       targetTextEl.textContent = `${targetVal.toFixed(1)} ${state.unit}`;
 
-      const targetISO = state.projectionDate || getNextMarchFirstISO();
+      const targetISO = state.projectionDate;
       const targetLabel = dateWords(targetISO, { day: 'numeric', month: 'short', year: 'numeric' });
-      if (dateTextEl) dateTextEl.textContent = `pour le ${targetLabel}`;
+      dateTextEl.textContent = targetISO ? `pour le ${targetLabel}` : 'sans date cible';
 
       if (sortedAsc.length === 0) {
         diffBadgeEl.textContent = 'Ajoutez une pesée';
@@ -6852,9 +6773,11 @@
         diffBadgeEl.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300';
       }
 
-      const daysLeft = isoToDayNumber(targetISO) - isoToDayNumber(getTodayISO());
+      const daysLeft = targetISO ? isoToDayNumber(targetISO) - isoToDayNumber(getTodayISO()) : null;
       if (paceEl) {
-        if (!reached && daysLeft > 0) {
+        if (daysLeft === null) {
+          paceEl.classList.add('hidden');
+        } else if (!reached && daysLeft > 0) {
           const reqPerDay = (targetVal - currentVal) / daysLeft;
           const reqPerWeek = reqPerDay * 7;
           const sign = reqPerDay > 0 ? '+' : '';
@@ -6920,7 +6843,7 @@
       const t = ketoneText({ cetones: row.cetones, cetonesUnite });
       return { ...row, cetones: t, note: [t && `Cétones au souffle ${t}`, row.note].filter(Boolean).join(' · ') };
     };
-    // L'appareil de Christian affiche des ppm ; une mesure déjà notée dans une autre unité garde la sienne
+    // En ppm, comme l'affichent les appareils au souffle ; une mesure déjà notée dans une autre unité garde la sienne
     function ketoneFromForm(valueId, unit = 'ppm') {
       const raw = document.getElementById(valueId).value;
       return raw === '' ? { cetones: null, cetonesUnite: '' } : { cetones: Number(Number(raw).toFixed(2)), cetonesUnite: unit };
@@ -7035,8 +6958,9 @@
         else if (t.eta) {
           set('stat-weight-eta', day(t.eta.date));
           if (t.eta.from !== t.eta.to) set('stat-weight-eta-sub', `entre ${day(t.eta.from)} et ${day(t.eta.to)}`);
-          const late = isoToDayNumber(t.eta.date) - isoToDayNumber(state.projectionDate || getNextMarchFirstISO());
-          if (late > 3) msg('info', `À ce rythme, la cible arriverait ${late} jours après votre date.`);
+          const late = state.projectionDate ? isoToDayNumber(t.eta.date) - isoToDayNumber(state.projectionDate) : null;
+          if (late === null) { /* aucune date choisie : rien à comparer */ }
+          else if (late > 3) msg('info', `À ce rythme, la cible arriverait ${late} jours après votre date.`);
           else msg('ok', late < -3 ? `À ce rythme, la cible arriverait ${-late} jours avant votre date.` : 'À ce rythme, vous arrivez à votre date.');
         } else if (!state.weightGoal) msg('info', 'Fixez un poids cible pour voir la date prévue.');
         else msg('info', t.etaWhy === 'away' ? 'Votre poids ne se dirige pas vers la cible en ce moment : aucune date prévue.' : 'Vos pesées varient trop pour prévoir une date fiable.');
@@ -7096,14 +7020,14 @@
 
       renderSmoothTrend();
 
-      const targetISO = state.projectionDate || getNextMarchFirstISO();
+      const targetISO = state.projectionDate;
+      document.getElementById('weight-proj-card').classList.toggle('hidden', !targetISO);
+      if (!targetISO) return;
       const targetDayNum = isoToDayNumber(targetISO);
       const daysUntilTarget = targetDayNum - latestPt.dayNum;
 
       const targetLabel = shortDay(targetISO);
       document.getElementById('stat-weight-proj-label').textContent = `À -0.25 lbs/j, au ${targetLabel}`;
-      const trendDateEl = document.getElementById('trend-target-date');
-      if (trendDateEl) trendDateEl.textContent = `Date cible : ${targetLabel}`;
 
       const projEl = document.getElementById('stat-weight-proj');
       const projSubEl = document.getElementById('stat-weight-proj-sub');
@@ -7133,7 +7057,6 @@
       const legendEl = document.getElementById('weight-chart-legend');
       const isGoalView = state.weightRange === 'objectif';
       legendEl.classList.remove('hidden');
-      legendEl.querySelectorAll('[data-goal-only]').forEach(el => el.classList.toggle('hidden', !isGoalView));
 
       let data = sortedAsc;
       if (state.weightRange !== 'all' && !isGoalView) {
@@ -7150,12 +7073,13 @@
       const values = data.map(d => convertWeight(d.valeur, d.unite, state.unit));
       const dayNums = data.map(d => isoToDayNumber(d.date));
       const goalVal = state.weightGoal ? convertWeight(state.weightGoal.target, state.weightGoal.unite, state.unit) : null;
-      const targetISO = state.projectionDate || getNextMarchFirstISO();
-      const targetDayNum = isoToDayNumber(targetISO);
+      const targetISO = state.projectionDate;
+      const targetDayNum = targetISO ? isoToDayNumber(targetISO) : 0;
 
       let projectedVal = null;
       const lastDayNum = dayNums[dayNums.length - 1];
       const showProjection = isGoalView && targetDayNum > lastDayNum;
+      legendEl.querySelectorAll('[data-goal-only]').forEach(el => el.classList.toggle('hidden', !showProjection));
 
       if (showProjection) {
         const extrapRatePerDay = -convertWeight(0.25, 'lbs', state.unit);
@@ -7180,20 +7104,14 @@
       const plotW = width - padL - padR;
       const plotH = height - padT - padB;
 
-      const xMinDay = dayNums[0];
-      const xMaxDay = showProjection ? Math.max(lastDayNum, targetDayNum) : lastDayNum;
-      const xSpanDays = Math.max(1, xMaxDay - xMinDay);
-
-      const mapX = (dayNum, idx) => {
-        if (isGoalView && xMaxDay > xMinDay) {
-          return padL + ((dayNum - xMinDay) / xSpanDays) * plotW;
-        }
-        return padL + (idx / (data.length - 1)) * plotW;
-      };
+      // Chaque pesée à son jour et à son heure (sans heure connue : à la fin du jour, comme dans la liste)
+      const at = data.map((d, i) => dayNums[i] + (heureToMinutes(weighTime(d)) ?? 1439) / 1440);
+      const xMin = at[0], xMax = showProjection ? targetDayNum : at.at(-1);
+      const mapX = (when, idx) => padL + (xMax > xMin ? (when - xMin) / (xMax - xMin) : idx / (data.length - 1)) * plotW;
       const mapY = (v) => padT + (1 - (v - yMin) / (yMax - yMin)) * plotH;
 
       const points = data.map((d, i) => ({
-        x: mapX(dayNums[i], i),
+        x: mapX(at[i], i),
         y: mapY(values[i]),
         val: values[i],
         date: d.date
@@ -7289,8 +7207,7 @@
     }
     function saveEnergyPlan(change) {
       state.energyPlan = cleanEnergyPlan({ ...state.energyPlan, ...change });
-      localStorage.setItem(STORAGE_ENERGY_KEY, JSON.stringify(state.energyPlan));
-      syncParamToSheets('energyPlan', state.energyPlan);
+      saveSetting('energyPlan');
     }
 
     // Les 28 derniers jours terminés, du plus récent au plus ancien. full = repas notés au complet
@@ -7372,10 +7289,10 @@
       const gap = target - e.kg;
       const losing = dailyWeights('kg')[0].val >= target;
       if ((trend && trend.reached) || (losing ? gap >= 0 : gap <= 0)) return hold('reached');
-      const daysLeft = isoToDayNumber(state.projectionDate || getNextMarchFirstISO()) - isoToDayNumber(getTodayISO());
+      const by = state.projectionDate, daysLeft = by ? isoToDayNumber(by) - isoToDayNumber(getTodayISO()) : 0; // sans date : rythme modéré
       const most = (losing ? 0.01 : 0.005) * e.kg / 7;
       const wanted = daysLeft >= 7 ? Math.abs(gap) / daysLeft : 0.005 * e.kg / 7;
-      let limit = daysLeft < 7 ? 'date' : wanted > most ? 'pace' : '';
+      let limit = by && daysLeft < 7 ? 'date' : wanted > most ? 'pace' : '';
       let cals = Math.round((e.tdee + Math.sign(gap) * Math.min(wanted, most) * KCAL_PER_KG) / 50) * 50;
       if (losing) {
         const floor = Math.ceil(Math.max(e.rest || 0, (state.profile || {}).sexe === 'femme' ? 1200 : 1500) / 50) * 50;
@@ -7399,8 +7316,7 @@
       saveEnergyPlan({ last: { date: getTodayISO(), cals, ok, goal: energyGoalKey() } });
       if (ok) {
         state.macroTargets = { ...state.macroTargets, cals };
-        localStorage.setItem(STORAGE_MACRO_TARGETS_KEY, JSON.stringify(state.macroTargets));
-        syncParamToSheets('macroTargets', state.macroTargets);
+        saveSetting('macroTargets');
       }
       renderAll();
       showToast(ok ? 'Nouvelle cible enregistrée' : 'Cible inchangée');
@@ -7450,6 +7366,7 @@
       document.querySelectorAll('[data-energy-day]').forEach(b => b.addEventListener('click', () => {
         saveEnergyPlan({ days: { ...state.energyPlan.days, [b.dataset.energyDay]: Number(b.dataset.full) } });
         renderEnergy();
+        renderStrength(); // l'étude du palier compte les mêmes jours
       }));
 
       const home = document.getElementById('home-energy');
@@ -7470,7 +7387,7 @@
         <div class="flex flex-wrap items-baseline gap-x-2"><span class="text-xl font-bold text-slate-900 dark:text-white" data-noi18n>${kcalText(p.cals)} kcal</span><span class="text-xs text-slate-600 dark:text-slate-300">par jour</span>${cur ? `<span class="text-xs text-slate-600 dark:text-slate-300">au lieu de ${kcalText(cur)}</span>` : ''}</div>
         <p class="text-xs text-slate-600 dark:text-slate-300">${why}</p>
         ${limit ? `<p class="text-xs text-slate-600 dark:text-slate-300">${limit}</p>` : ''}
-        ${p.losing && p.cals > eaten + 50 ? '<p class="text-xs text-slate-600 dark:text-slate-300">Vous perdez déjà plus vite que votre date ne le demande : vous pouvez manger un peu plus, ou garder votre cible.</p>' : ''}
+        ${p.losing && p.cals > eaten + 50 ? `<p class="text-xs text-slate-600 dark:text-slate-300">${state.projectionDate ? 'Vous perdez déjà plus vite que votre date ne le demande : vous pouvez manger un peu plus, ou garder votre cible.' : 'Vous perdez déjà à un bon rythme : vous pouvez manger un peu plus, ou garder votre cible.'}</p>` : ''}
         ${p.losing && p.cals < eaten - 50 ? '<p class="text-xs text-slate-600 dark:text-slate-300">Si vous prenez un médicament pour le diabète ou la pression, parlez-en à votre médecin ou à votre pharmacien avant de manger moins.</p>' : ''}
         <div class="flex gap-2 pt-1">
           <button type="button" data-energy-answer="yes" class="flex-1 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold">Accepter</button>
@@ -8097,8 +8014,7 @@
     function saveKeepsFast(name, on) {
       if (!noFastKey(name) || keepsFast(name) === on) return;
       setNoFastFoods(on ? [...state.noFastFoods, { aliment: name }] : state.noFastFoods.filter(x => noFastKey(x.aliment) !== noFastKey(name)));
-      localStorage.setItem(STORAGE_NO_FAST_KEY, JSON.stringify(state.noFastFoods));
-      syncParamToSheets('noFastFoods', state.noFastFoods);
+      saveSetting('noFastFoods');
     }
     const breaksFast = (f) => f.statut !== 'prevu' && !f.jeune && !keepsFast(f.aliment);
 
@@ -8157,8 +8073,7 @@
         });
         showToast('Ajouté aux favoris ⭐');
       }
-      localStorage.setItem(STORAGE_FOOD_FAVORITES_KEY, JSON.stringify(state.foodFavorites));
-      syncParamToSheets('foodFavorites', state.foodFavorites);
+      saveSetting('foodFavorites');
       renderFoods();
     }
 
@@ -8684,8 +8599,7 @@ ${listStr}` }] }],
     }
     function saveGate(v) {
       state.gate = cleanGate({ v, since: getTodayISO() });
-      localStorage.setItem(STORAGE_GATE_KEY, JSON.stringify(state.gate));
-      syncParamToSheets('seuilRepas', state.gate);
+      saveSetting('seuilRepas');
       renderGate();
     }
     // Repas des n derniers jours avec la glycémie juste avant : [{ base, e }]
@@ -9191,8 +9105,7 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
           }
         });
         if (favChanged) {
-          localStorage.setItem(STORAGE_FOOD_FAVORITES_KEY, JSON.stringify(state.foodFavorites));
-          syncParamToSheets('foodFavorites', state.foodFavorites);
+          saveSetting('foodFavorites');
         }
         saveLocalData();
         renderAll();
@@ -9711,8 +9624,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
 
     function saveCustomMachines(list) {
       setCustomMachines(list);
-      localStorage.setItem(STORAGE_MACHINES_KEY, JSON.stringify(state.customMachines));
-      syncParamToSheets('customMachines', state.customMachines);
+      saveSetting('customMachines');
     }
 
     function getGymMachineSvg(key) {
@@ -9743,6 +9655,10 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       if (!n) return 0;
       return Number(convertWeight(n, w.unite === 'kg' ? 'kg' : 'lbs', state.gymUnit).toFixed(1));
     }
+
+    // Machine assistée (« Tractions assistées », « Dips assistés ») : le poids noté est une aide, pas une charge soulevée
+    const isAssisted = (name) => /assist|asistid/i.test(name);
+    const liftedWeight = (w) => (isAssisted(w.machine) ? 0 : workoutWeight(w));
 
     // Activités du type Autre : le nom va dans la colonne machine, avec une durée, sans série ni charge
     const ACTIVITIES = [{ name: 'Pelleter la neige', svg: 'act_neige' }, { name: 'Tondre le gazon', svg: 'act_gazon' }];
@@ -9871,7 +9787,19 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
         const vol = wt > 0 ? wt * rp : rp;
         if (vol > maxVolume) maxVolume = vol;
       });
-      return { count: list.length, maxWeight, maxVolume, maxReps };
+      // Machine assistée : la charge est une aide, la plus petite est la meilleure (0 = aucune aide notée)
+      const aids = isAssisted(machineName) ? list.map(workoutWeight).filter(n => n > 0) : [];
+      return { count: list.length, maxWeight, maxVolume, maxReps, leastAid: aids.length ? Math.min(...aids) : 0 };
+    }
+    // Cette série bat-elle le record ? À demander avant de l'ajouter au journal. Machine assistée : moins d'aide, ou autant d'aide
+    // et plus de répétitions ; une série sans aide notée se compare seulement aux autres sans aide.
+    function beatsRecord(machine, weight, reps) {
+      if (isAssisted(machine)) {
+        const past = state.entrainement.filter(w => w.machine === machine && Boolean(workoutWeight(w)) === weight > 0).map(rowScore);
+        return past.length > 0 && setScore(machine, weight, reps) > Math.max(...past);
+      }
+      const rec = getMachineRecords(machine);
+      return rec.count > 0 && ((weight > 0 && weight > rec.maxWeight) || (weight > 0 ? weight * reps : reps) > rec.maxVolume);
     }
 
     function renderGymMachinePR(machineName) {
@@ -9891,10 +9819,14 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
 
       panel.classList.remove('hidden');
       const rec = getMachineRecords(machineName);
-      const isVol = state.gymPrMode === 'volume';
+      const assisted = isAssisted(machineName), aid = rec.leastAid > 0; // aid : la courbe montre l'aide, qui descend
+      const isVol = state.gymPrMode === 'volume' && !assisted;
       const meta = getMachineMeta(machineName);
+      document.getElementById('gym-pr-modes').classList.toggle('hidden', assisted);
 
-      if (meta && meta.bodyweight && rec.maxWeight === 0) {
+      if (aid) {
+        badge.textContent = `🏆 Moins d'aide : ${rec.leastAid} ${state.gymUnit}`;
+      } else if ((assisted || (meta && meta.bodyweight)) && rec.maxWeight === 0) {
         badge.textContent = `🏆 Record : ${rec.maxReps} ${repUnit(machineName)}`;
       } else if (isVol) {
         badge.textContent = `🏆 Record volume : ${Math.round(rec.maxVolume)} ${state.gymUnit}·rep`;
@@ -9902,14 +9834,15 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
         badge.textContent = `🏆 Record : ${rec.maxWeight} ${state.gymUnit}`;
       }
 
-      // Agrégation max par date
+      // La meilleure valeur de chaque jour
       const byDate = new Map();
       entries.forEach(w => {
         const wt = workoutWeight(w);
         const rp = Number(w.reps) || 0;
+        if (aid && !wt) return;
         const metric = isVol ? (wt > 0 ? wt * rp : rp) : (wt > 0 ? wt : rp);
         const prev = byDate.get(w.date) || 0;
-        if (metric > prev) byDate.set(w.date, metric);
+        if (aid ? !prev || metric < prev : metric > prev) byDate.set(w.date, metric);
       });
 
       const pts = Array.from(byDate.entries()).map(([date, val]) => ({ date, val })).slice(-12);
@@ -10131,8 +10064,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     }
     function savePains(list) {
       state.pains = cleanPains({ list });
-      localStorage.setItem(STORAGE_PAIN_KEY, JSON.stringify({ list: state.pains }));
-      syncParamToSheets('douleurs', { list: state.pains });
+      saveSetting('douleurs');
       renderAll();
     }
     const painOver = (p) => p.log.at(-1).n === 0;
@@ -10288,8 +10220,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       state.setups = cleanSetups({ ...next, [machine]: text });
       setupOpen = null;
       document.activeElement?.blur();
-      localStorage.setItem(STORAGE_SETUP_KEY, JSON.stringify(state.setups));
-      syncParamToSheets('reglages', state.setups);
+      saveSetting('reglages');
       renderGymSetup();
       renderTemplates();
       if (Object.hasOwn(state.setups, machine)) showToast('Réglages enregistrés !'); else if (had) showToast('Réglages effacés');
@@ -10344,8 +10275,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     }
     function saveRecovery(r) {
       state.recovery = cleanRecovery(r);
-      localStorage.setItem(STORAGE_RECOVERY_KEY, JSON.stringify(state.recovery));
-      syncParamToSheets('repos', state.recovery);
+      saveSetting('repos');
     }
     function toggleEffort(id, level) {
       // Seulement les entrées des 60 derniers jours : les plus vieilles ne servent plus au calcul
@@ -10400,7 +10330,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     // Force estimée d'une entrée (formule d'Epley, 15 reps au plus) ; au poids du corps, les répétitions. 0 = non comparable.
     function entryStrength(w) {
       const reps = Number(w.reps) || 0;
-      if (!reps || isHold(w.machine) || /assistée/i.test(w.machine)) return 0;
+      if (!reps || isHold(w.machine) || isAssisted(w.machine)) return 0;
       const kg = convertWeight(Number(w.poids) || 0, w.unite === 'kg' ? 'kg' : 'lbs', 'kg');
       return kg ? kg * (1 + Math.min(reps, 15) / 30) : reps;
     }
@@ -10636,7 +10566,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       const legs = ['qua', 'isc', 'fes', 'add', 'mol'].includes(info.muscle) || getWorkoutCategory({ machine }) === 'Leg';
       const step = loadStep(rows.map(load), info.equip, legs, unit, last.w);
       // Machine d'assistance : moins de poids = plus difficile
-      const assisted = /assistée/i.test(machine);
+      const assisted = isAssisted(machine);
       const harder = assisted ? last.w - step : last.w + step;
       const cut = Math.max(step, Math.round(last.w * 0.1 / step) * step);
       const lighter = assisted ? last.w + cut : last.w - cut;
@@ -10922,8 +10852,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     }
     function saveTemplates(list) {
       setTemplates(list);
-      localStorage.setItem(STORAGE_TEMPLATES_KEY, JSON.stringify(state.templates));
-      syncParamToSheets('workoutTemplates', state.templates);
+      saveSetting('workoutTemplates');
     }
 
     // Séance en cours : valable aujourd'hui seulement, propre à cet appareil
@@ -10948,7 +10877,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     // Un toucher note la série qui vient d'être faite, puis le repos démarre
     function logSessionSet(machine, weight, reps) {
       const today = getTodayISO();
-      const rec = getMachineRecords(machine);
+      const beat = beatsRecord(machine, weight, reps);
       const row = {
         id: generateId(), date: today, heure: getCurrentTimeHHMM(), type: 'Musculation',
         categorie: getWorkoutCategory({ machine }) || '', machine,
@@ -10960,7 +10889,6 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       state.gymDate = today;
       updateGymDateUI();
       renderAll();
-      const beat = rec.count > 0 && ((weight > 0 && weight > rec.maxWeight) || (weight > 0 ? weight * reps : reps) > rec.maxVolume);
       showToast(beat ? `🏆 Nouveau record sur ${machine} !` : `${machine} enregistré !`);
       startRest();
     }
@@ -11038,7 +10966,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       });
     }
 
-    // --- Minuteur de repos entre les séries (revenu à la demande de Christian, 28 décembre 2026) ---
+    // --- Minuteur de repos entre les séries (revenu à la demande de l'utilisateur, 28 décembre 2026) ---
     const restBarEl = document.getElementById('rest-timer');
     let restEnd = 0, restTick = null, restAudio = null, restLock = null;
     function getRestSecs() {
@@ -11274,8 +11202,6 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
         return;
       }
 
-      const prevRec = isMuscu ? getMachineRecords(state.gymMachine) : null;
-
       const row = {
         id: generateId(),
         date: normalizeDate(dateEl.value || getTodayISO()),
@@ -11291,6 +11217,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
         pas: isMuscu ? 0 : Math.round(Number(stepsEl.value) || 0),
         note: notesEl.value.trim()
       };
+      const beatPR = isMuscu && beatsRecord(row.machine, row.poids, row.reps);
 
       state.entrainement.push(row);
       saveLocalData();
@@ -11308,14 +11235,6 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       workoutActivity = '';
       renderActivities();
       document.getElementById('input-workout-hard').checked = state.workoutType === 'Cardio';
-
-      let beatPR = false;
-      if (isMuscu && prevRec && prevRec.count > 0) {
-        const newVol = row.poids > 0 ? row.poids * row.reps : row.reps;
-        if ((row.poids > 0 && row.poids > prevRec.maxWeight) || (newVol > prevRec.maxVolume)) {
-          beatPR = true;
-        }
-      }
 
       if (beatPR) {
         showToast(`🏆 Nouveau record sur ${row.machine} !`);
@@ -11379,8 +11298,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       // Health Connect ne rend plus rien au-delà de 30 jours
       const limit = shiftDateISO(getTodayISO(), -40);
       efforts.vus = Object.fromEntries(Object.entries(efforts.vus).filter(([, v]) => v.d >= limit));
-      localStorage.setItem(STORAGE_EFFORTS_KEY, JSON.stringify(efforts));
-      syncParamToSheets('efforts', efforts);
+      saveSetting('efforts');
     }
     // Effort vigoureux : 77 % du rythme maximal estimé (220 moins l'âge), repère habituel pour un effort vigoureux. null = âge inconnu, aucun seuil choisi
     function hardCardioBpm() {
@@ -11466,12 +11384,12 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
         const cat = getWorkoutCategory(w);
         const sets = Number(w.series) || 0;
         const reps = Number(w.reps) || 0;
-        const load = workoutWeight(w);
+        const load = liftedWeight(w);
         [cat && res[cat], res.total].filter(Boolean).forEach(r => {
           r.sets += sets;
           if (isHold(w.machine)) { r.hold = true; return; } // des secondes, pas des répétitions
           r.vol += load * sets * reps;
-          if (r === res.total) r.kg += convertWeight(Number(w.poids) || 0, w.unite === 'kg' ? 'kg' : 'lbs', 'kg') * sets * reps; // sans l'arrondi de l'affichage
+          if (r === res.total && load) r.kg += convertWeight(Number(w.poids) || 0, w.unite === 'kg' ? 'kg' : 'lbs', 'kg') * sets * reps; // sans l'arrondi de l'affichage
           r.reps += sets * reps;
           if (!load && reps) r.bw = true;
         });
@@ -11567,7 +11485,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
         if (w.type !== 'Musculation' || w.date < weeks[0].start) return;
         const cat = getWorkoutCategory(w);
         const wk = [...weeks].reverse().find(x => x.start <= w.date);
-        if (cat && wk && !isHold(w.machine)) wk[cat] += workoutWeight(w) * (Number(w.series) || 0) * (Number(w.reps) || 0);
+        if (cat && wk && !isHold(w.machine)) wk[cat] += liftedWeight(w) * (Number(w.series) || 0) * (Number(w.reps) || 0);
       });
       const totals = weeks.map(w => w.Push + w.Pull + w.Leg + w.Divers);
       const cur = weeks[7];
@@ -11622,7 +11540,6 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     const MUSCLE_FIRST_EX = { qua: 'Presse à cuisses', isc: 'Flexion des jambes assis', fes: 'Abduction des hanches', dos: 'Tirage horizontal', pec: 'Développé assis', epa: 'Développé épaules', abd: 'Planche', mol: 'Mollets debout', bic: 'Curl aux haltères', tri: 'Extension à la poulie' };
     let reportWeek = null; // lundi choisi ; null = la semaine la plus utile aujourd'hui
 
-    const isAssisted = (name) => /assistée/i.test(name);
     const gymRows = (from, to) => state.entrainement.filter(w => w.type === 'Musculation' && w.machine && w.date >= from && w.date <= to);
     // Pour comparer deux séries du même exercice : force estimée (Epley), secondes, ou répétitions sans poids
     function setScore(machine, weight, reps) {
@@ -11659,7 +11576,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       return {
         rows, muscles, days: new Set(rows.map(w => w.date)).size,
         sets: rows.reduce((n, w) => n + Math.max(1, Number(w.series) || 1), 0),
-        volume: rows.reduce((n, w) => n + (isHold(w.machine) ? 0 : workoutWeight(w) * (Number(w.series) || 0) * (Number(w.reps) || 0)), 0),
+        volume: rows.reduce((n, w) => n + (isHold(w.machine) ? 0 : liftedWeight(w) * (Number(w.series) || 0) * (Number(w.reps) || 0)), 0),
         minutes: dates.reduce((n, d) => n + activeMinutes(d), 0),
         steps: steps.length >= 4 ? Math.round(avgOf(steps)) : null,
         hard: hardCardioDays(monday).filter(d => d <= dates[days - 1]).length
@@ -13785,8 +13702,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     function setFoodTests(obj) { state.foodTests = cleanFoodTests(obj); }
     function saveFoodTests(change) {
       setFoodTests({ ...state.foodTests, ...change });
-      localStorage.setItem(STORAGE_FOOD_TESTS_KEY, JSON.stringify(state.foodTests));
-      syncParamToSheets('foodTests', state.foodTests);
+      saveSetting('foodTests');
     }
     const testFoods = () => state.foodTests.foods || TEST_START_FOODS.map(f => f.aliment);
 
@@ -14448,7 +14364,6 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     }
     const scoreMean = (dates) => meanOf(dates.map(d => { const s = dayScore(d); return s && s.full ? s.score : null; }));
     const scoreLevel = (n) => (n >= 75 ? 'ok' : n >= 50 ? 'warn' : 'high');
-    const signedInt = (n) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)}`;
 
     // --- Bilan de la semaine : toute la santé, du lundi au dimanche ---
     // Agrandit le rapport de la semaine du Gym : même semaine choisie (reportWeek), mêmes totaux (weekTotals), qui reste le détail
@@ -14820,8 +14735,7 @@ ${facts}` }] }] }, 25000);
     function setChallenges(list) { state.challenges = cleanChallenges(list); }
     function saveChallenges(list) {
       setChallenges(list);
-      localStorage.setItem(STORAGE_CHALLENGES_KEY, JSON.stringify(state.challenges));
-      syncParamToSheets('defis', state.challenges);
+      saveSetting('defis');
     }
     const challengeEnd = (c) => shiftDateISO(c.start, CHALLENGE_DAYS - 1);
     const activeChallenge = () => state.challenges.find(c => challengeEnd(c) >= getTodayISO()) || null;
@@ -15400,7 +15314,6 @@ ${facts}` }] }] }, 25000);
         // Au-delà de 40 jours, Health Connect ne les renvoie plus
         const limit = shiftDateISO(today, -40);
         phoneWalksSeen = [...phoneWalksSeen.filter(x => x.d >= limit), ...read.map(a => ({ id: a.id, d: a.debut.slice(0, 10) }))];
-        localStorage.setItem(STORAGE_PHONE_WALKS_KEY, JSON.stringify(phoneWalksSeen));
       }
       return { fresh, changed: read.length > 0 };
     }
@@ -15423,7 +15336,7 @@ ${facts}` }] }] }, 25000);
         pushLot('Entrainement', fresh, 200);
         saveLocalData();
       }
-      if (changed) syncParamToSheets('marchesVues', phoneWalksSeen);
+      if (changed) saveSetting('marchesVues');
       if (fresh.length || Object.keys(higher).length) renderAll();
       readPhoneEfforts();
     };
@@ -15504,10 +15417,9 @@ ${facts}` }] }] }, 25000);
       if (now.length) {
         const limit = shiftDateISO(today, -40); // au-delà, Health Connect ne les renvoie plus
         phoneWeightsSeen = [...phoneWeightsSeen.filter(x => x.d >= limit), ...now];
-        localStorage.setItem(STORAGE_PHONE_WEIGHTS_KEY, JSON.stringify(phoneWeightsSeen));
-        syncParamToSheets('peseesVues', phoneWeightsSeen);
+        saveSetting('peseesVues');
       }
-      if (added.length) pushLot('Poids', added.map(row => rowForSheet('Poids', row)), 200);
+      if (added.length) pushLot('Poids', added, 200);
       changed.forEach(row => pushToSheets({ action: 'update', sheet: 'Poids', row }));
       if (added.length || changed.length) saveLocalData();
       if (added.length) showToast(added.length === 1 ? '1 pesée reçue de votre balance' : `${added.length} pesées reçues de votre balance`);
@@ -15557,10 +15469,9 @@ ${facts}` }] }] }, 25000);
       if (now.length) {
         const limit = shiftDateISO(today, -40);
         phonePressuresSeen = [...phonePressuresSeen.filter(x => x.d >= limit), ...now];
-        localStorage.setItem(STORAGE_PHONE_BP_KEY, JSON.stringify(phonePressuresSeen));
-        syncParamToSheets('pressionsVues', phonePressuresSeen);
+        saveSetting('pressionsVues');
       }
-      if (added.length) pushLot('Constantes', added.map(row => rowForSheet('Constantes', row)), 200);
+      if (added.length) pushLot('Constantes', added, 200);
       changed.forEach(row => pushToSheets({ action: 'update', sheet: 'Constantes', row }));
       if (added.length || changed.length) saveLocalData();
       if (added.length) showToast(added.length === 1 ? '1 mesure de pression reçue' : `${added.length} mesures de pression reçues`);
@@ -16549,6 +16460,14 @@ ${facts}` }] }] }, 25000);
       aiErrorBox.classList.remove('hidden');
     }
 
+    // Attente totale d'une réponse de l'IA, modèles de secours compris : cinq modèles lents de suite faisaient attendre 100 secondes.
+    // Une photo, plus longue à lire, a droit au double de son délai. Sous AI_LAST_TRY_MS, un dernier essai n'aurait aucune chance.
+    const AI_WAIT_MS = 45000, AI_LAST_TRY_MS = 2000;
+    const aiDeadline = (perModelMs) => Date.now() + Math.max(AI_WAIT_MS, perModelMs * 2);
+    // Limite passée ou réseau coupé (TypeError) : dit en clair. Les autres erreurs gardent leur message.
+    const aiError = (err) => (err.name === 'AbortError' ? Object.assign(new Error('Délai dépassé'), { apiMessage: 'Gemini ne répond pas. Réessayez plus tard.' })
+      : err instanceof TypeError ? Object.assign(new Error(err.message), { apiMessage: navigator.onLine === false ? 'Pas de connexion à Internet' : 'Connexion à Gemini impossible' }) : err);
+
     // Discussion : réponse reçue au fil de l'eau (streaming SSE) pour afficher les premiers mots tout de suite
     async function streamGeminiChat(payload, tier, onText) {
       const apiKey = getGeminiKey();
@@ -16561,12 +16480,15 @@ ${facts}` }] }] }, 25000);
         ? { ...payload, generationConfig: { ...(payload.generationConfig || {}), thinkingConfig: { thinkingLevel: tier.thinkingLevel } } }
         : payload;
 
+      const until = aiDeadline(tier.firstTextMs);
       let lastErr = null;
       for (const modelName of tier.models) {
+        const left = until - Date.now();
+        if (left < AI_LAST_TRY_MS) break;
         const controller = new AbortController();
         let full = '';
         let finishReason = '';
-        const firstTimer = setTimeout(() => controller.abort(), tier.firstTextMs);
+        const firstTimer = setTimeout(() => controller.abort(), Math.min(tier.firstTextMs, left));
         const totalTimer = setTimeout(() => controller.abort(), tier.timeout);
         try {
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:streamGenerateContent?alt=sse&key=${apiKey}`, {
@@ -16636,9 +16558,7 @@ ${facts}` }] }] }, 25000);
           if (err.status === 401 || err.status === 403 || (err.status === 400 && !err.apiMessage)) throw err;
           // Coupure en cours de réponse : on garde ce qui a déjà été écrit
           if (full.trim()) return { text: `${full.trim()} …`, model: modelName, partial: true };
-          lastErr = err.name === 'AbortError'
-            ? Object.assign(new Error('Délai dépassé'), { apiMessage: `Délai dépassé (${modelName})` })
-            : err;
+          lastErr = aiError(err);
         }
       }
       throw lastErr || new Error('Impossible de contacter Gemini');
@@ -16656,8 +16576,7 @@ ${facts}` }] }] }, 25000);
         'gemini-helium',
         'gemini-3.5-flash-lite',
         'gemini-3.6-flash',
-        'gemini-3.8-flash',
-        'gemini-3.1-flash-lite'
+        'gemini-3.8-flash'
       ];
       if (opts.thinkingLevel) {
         payload = {
@@ -16666,6 +16585,7 @@ ${facts}` }] }] }, 25000);
         };
       }
 
+      const until = aiDeadline(timeoutMs);
       let lastErr = null;
       for (const modelName of models) {
         const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
@@ -16676,8 +16596,10 @@ ${facts}` }] }] }, 25000);
           : payload;
         const delays = [800];
         for (let attempt = 0; attempt <= delays.length; attempt++) {
+          const left = until - Date.now();
+          if (left < AI_LAST_TRY_MS) break;
           const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+          const timeoutId = setTimeout(() => controller.abort(), Math.min(timeoutMs, left));
           try {
             const res = await fetch(apiUrl, {
               method: 'POST',
@@ -16685,7 +16607,6 @@ ${facts}` }] }] }, 25000);
               body: JSON.stringify(body),
               signal: controller.signal
             });
-            clearTimeout(timeoutId);
 
             if (res.ok) {
               const json = await res.json();
@@ -16709,13 +16630,12 @@ ${facts}` }] }] }, 25000);
 
             if (attempt < delays.length) await new Promise(r => setTimeout(r, delays[attempt]));
           } catch (err) {
-            clearTimeout(timeoutId);
             if (err.status === 401 || err.status === 403) throw err;
-            lastErr = err.name === 'AbortError'
-              ? Object.assign(new Error('Délai dépassé'), { apiMessage: 'Délai dépassé (serveur lent)' })
-              : err;
+            lastErr = aiError(err);
             if (err.name === 'AbortError') break; // trop lent : modèle suivant, sans réessayer
             if (attempt < delays.length) await new Promise(r => setTimeout(r, delays[attempt]));
+          } finally {
+            clearTimeout(timeoutId); // après la réponse complète : elle peut aussi s'arrêter en route
           }
         }
       }
@@ -16769,7 +16689,7 @@ ${facts}` }] }] }, 25000);
           if (item.adjust) adjust = portionAdjustHTML('data-adjust-ai', idx, item.adjust);
         } else if (item.kind === 'entrainement') {
           badge = '<span class="px-1.5 py-0.5 rounded text-xs font-bold bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300">⚡ Gym</span>';
-          const parts = [item.machine ? `${item.categorie ? item.categorie + ' · ' : ''}${escapeHTML(item.machine)}` : `${escapeHTML(item.type)}${isHardCardio(item) ? ' · 💓 Soutenu' : ''}`];
+          const parts = [item.machine ? `${item.categorie ? `${escapeHTML(item.categorie)} · ` : ''}${escapeHTML(item.machine)}` : `${escapeHTML(item.type)}${isHardCardio(item) ? ' · 💓 Soutenu' : ''}`];
           if (item.poids) parts.push(`${item.poids} ${item.unite}`);
           if (item.series || item.reps) parts.push(`${item.series || 1} × ${item.reps || '?'} ${repUnit(item.machine)}`);
           if (item.duree) parts.push(`${item.duree} min`);
@@ -16903,7 +16823,7 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
                 items: {
                   type: 'OBJECT',
                   properties: {
-                    type: { type: 'STRING' },
+                    type: { type: 'STRING', enum: ['Musculation', 'Marche', 'Cardio', 'Mobilité', 'Autre'] },
                     categorie: { type: 'STRING' },
                     machine: { type: 'STRING' },
                     poids: { type: 'NUMBER' },
@@ -17339,7 +17259,7 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
       document.getElementById('profile-goal-weight').value = state.weightGoal
         ? convertWeight(state.weightGoal.target, state.weightGoal.unite, state.unit).toFixed(1)
         : '';
-      document.getElementById('profile-goal-date').value = state.projectionDate || getNextMarchFirstISO();
+      document.getElementById('profile-goal-date').value = state.projectionDate;
       document.getElementById('profile-target-carbs').value = state.macroTargets.carbs || '';
       document.getElementById('profile-target-protein').value = state.macroTargets.protein || '';
       document.getElementById('profile-target-cals').value = state.macroTargets.cals || '';
@@ -17382,8 +17302,7 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
         autres: document.getElementById('profile-autres').value.trim(),
         priorites: document.getElementById('profile-priorites').value.trim()
       };
-      localStorage.setItem(STORAGE_PROFILE_KEY, JSON.stringify(state.profile));
-      syncParamToSheets('profile', state.profile);
+      saveSetting('profile');
 
       const newMoments = {};
       Object.keys(MOMENT_DEFAULTS).forEach(k => {
@@ -17391,8 +17310,7 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
       });
       if (JSON.stringify(newMoments) !== JSON.stringify(MOMENT_MINUTES)) {
         setMomentMinutes(newMoments);
-        localStorage.setItem(STORAGE_MOMENTS_KEY, JSON.stringify(newMoments));
-        syncParamToSheets('momentMinutes', newMoments);
+        saveSetting('momentMinutes');
       }
 
       // Objectif de poids (vide = retiré) : n'envoie que ce qui a changé
@@ -17403,17 +17321,13 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
         !(newGoal && oldGoal && Math.abs(convertWeight(oldGoal.target, oldGoal.unite, state.unit) - newGoal.target) < 0.05);
       if (goalChanged) {
         state.weightGoal = newGoal;
-        if (newGoal) localStorage.setItem(STORAGE_WEIGHT_GOAL_KEY, JSON.stringify(newGoal));
-        else localStorage.removeItem(STORAGE_WEIGHT_GOAL_KEY);
-        syncParamToSheets('weightGoal', newGoal);
+        saveSetting('weightGoal');
       }
 
       const goalDate = document.getElementById('profile-goal-date').value;
-      const newDate = goalDate ? normalizeDate(goalDate) : getNextMarchFirstISO();
-      if (newDate !== state.projectionDate) {
-        state.projectionDate = newDate;
-        localStorage.setItem(STORAGE_PROJ_DATE_KEY, newDate);
-        syncParamToSheets('projectionDate', newDate);
+      if (goalDate !== state.projectionDate) {
+        state.projectionDate = goalDate;
+        saveSetting('projectionDate');
       }
 
       const newTargets = {
@@ -17425,8 +17339,7 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
       };
       if (JSON.stringify(newTargets) !== JSON.stringify(state.macroTargets)) {
         state.macroTargets = newTargets;
-        localStorage.setItem(STORAGE_MACRO_TARGETS_KEY, JSON.stringify(newTargets));
-        syncParamToSheets('macroTargets', newTargets);
+        saveSetting('macroTargets');
       }
 
       renderAll();
@@ -17520,8 +17433,7 @@ Analyse le texte libre et extrais TOUS les éléments pertinents dans les tablea
     function setLabs(obj) { state.labs = cleanLabs(obj); }
     function saveLabs(change) {
       setLabs({ ...state.labs, ...change });
-      localStorage.setItem(STORAGE_LABS_KEY, JSON.stringify(state.labs));
-      syncParamToSheets('labs', state.labs);
+      saveSetting('labs');
       renderLabs();
     }
 
@@ -17984,8 +17896,7 @@ Si la feuille montre plusieurs dates, prends seulement la plus récente.` }, ...
     }
     function saveSkin(change) {
       state.skin = cleanSkin({ ...state.skin, ...change });
-      localStorage.setItem(STORAGE_SKIN_KEY, JSON.stringify(state.skin));
-      syncParamToSheets('peau', state.skin);
+      saveSetting('peau');
       renderSkin(true);
     }
     const isoWeekday = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).getDay() || 7; };
@@ -18371,13 +18282,15 @@ Si la feuille montre plusieurs dates, prends seulement la plus récente.` }, ...
     function bodyValues(date) {
       const row = state.suivis.corps[date] || {}, w = state.poids.filter(x => x.date === date).sort(byWeighTime).at(-1), out = {};
       BODY_FIELDS.forEach(([k, , u]) => { const v = row[k]; if (v) out[k] = u === 'kg' ? Number(convertWeight(v, 'kg', state.unit).toFixed(1)) : v; });
-      if (w) { out.poids = Number(convertWeight(w.valeur, w.unite, state.unit).toFixed(1)); if (w.gras) out.gras = w.gras; }
+      if (w) { out.pesee = w.id; out.poids = Number(convertWeight(w.valeur, w.unite, state.unit).toFixed(1)); if (w.gras) out.gras = w.gras; }
       return out;
     }
+    // Saisie d'un jour, avec ce qui y est déjà noté ; known.pesee : la pesée dont le poids est affiché
+    const dayForm = (date, msg) => { const known = bodyValues(date); return { date, values: known, known, msg }; };
     async function readBodyPhotos(files) {
       if (!files.length) return;
       const run = ++bodyRun;
-      bodyForm = { date: getTodayISO(), values: {}, msg: tr('Lecture de la capture...') };
+      bodyForm = dayForm(getTodayISO(), tr('Lecture de la capture...'));
       renderBody(true);
       try {
         const photos = await Promise.all(files.slice(0, 4).map(x => compressImageToBase64(x, 2000, 0.85)));
@@ -18408,7 +18321,7 @@ Si la feuille montre plusieurs dates, prends seulement la plus récente.` }, ...
       } catch (err) {
         if (run !== bodyRun) return;
         console.error('Lecture de la capture :', err);
-        bodyForm = { date: getTodayISO(), values: {}, msg: `${tr('Lecture impossible. Vous pouvez noter les valeurs ici.')} (${tr(err?.apiMessage || err?.message || 'Erreur inconnue')})` };
+        bodyForm = dayForm(getTodayISO(), `${tr('Lecture impossible. Vous pouvez noter les valeurs ici.')} (${tr(err?.apiMessage || err?.message || 'Erreur inconnue')})`);
       }
       renderBody(true);
     }
@@ -18419,7 +18332,7 @@ Si la feuille montre plusieurs dates, prends seulement la plus récente.` }, ...
       if (b.dataset.body) bodyPick = b.dataset.body;
       else if (b.dataset.bodyDays) bodyDays = Number(b.dataset.bodyDays);
       else if ('bodyPhoto' in b.dataset) { document.getElementById('input-body-photo').click(); return; }
-      else if ('bodyManual' in b.dataset) bodyForm = { date: state.santeDate, values: bodyValues(state.santeDate), known: bodyValues(state.santeDate), msg: tr('Remplissez seulement ce que vous avez.') };
+      else if ('bodyManual' in b.dataset) bodyForm = dayForm(state.santeDate, tr('Remplissez seulement ce que vous avez.'));
       else if ('bodyCancel' in b.dataset) { bodyForm = null; bodyRun++; }
       else return;
       if (bodyForm && (b.dataset.body || b.dataset.bodyDays)) keepBodyForm();
@@ -18440,7 +18353,8 @@ Si la feuille montre plusieurs dates, prends seulement la plus récente.` }, ...
         if (old && el.value === String(old) && !bodyForm.read?.[k]) el.value = '';
         if (el.value === '' && known[k]) el.value = known[k];
       });
-      bodyForm.known = known;
+      // Un poids écrit avant de changer la date reste : il ne corrige pas une pesée qui n'est pas à l'écran
+      bodyForm.known = e.target.form.elements.poids.value === String(known.poids ?? '') ? known : { ...known, pesee: '' };
     });
     document.getElementById('body-view').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -18457,21 +18371,22 @@ Si la feuille montre plusieurs dates, prends seulement la plus récente.` }, ...
       const kg = raw.poids === '' ? 0 : convertWeight(raw.poids, state.unit, 'kg');
       if (raw.poids !== '' && !(kg >= 20 && kg <= 350)) { showToast(`${tr('Valeur à vérifier :')} ${tr('Poids')}`); el.poids.focus(); return; }
       if (Object.keys(row).length === 1 && !kg && !state.suivis.corps[date]) { showToast('Notez au moins une valeur'); return; }
-      // Le poids et le gras vont avec la pesée du jour ; une pesée déjà notée n'est jamais doublée
-      const day = state.poids.filter(x => x.date === date).sort(byWeighTime);
-      const near = day.filter(x => kg && Math.abs(convertWeight(x.valeur, x.unite, 'kg') - kg) <= 0.3).at(-1);
-      if (kg && !near) {
-        const w = { id: generateId(), date, heure: '', valeur: Number(Number(raw.poids).toFixed(1)), unite: state.unit, gras: row.gras || null, note: 'Balance' };
+      // Poids écrit à la main : il corrige la pesée affichée. Lu sur une capture : à 0,3 kg près, c'est une pesée déjà notée,
+      // sinon c'en est une autre. Le gras va avec la même pesée.
+      const day = state.poids.filter(x => x.date === date).sort(byWeighTime), typed = Number(Number(raw.poids).toFixed(1)), read = bodyForm.read?.poids;
+      const shown = day.find(x => x.id === bodyForm.known?.pesee), near = day.filter(x => Math.abs(convertWeight(x.valeur, x.unite, 'kg') - kg) <= 0.3).at(-1);
+      let w = !kg ? shown || day.at(-1) : read || !shown ? near : shown, action = '';
+      if (w) {
+        if (kg && typed !== (read || bodyForm.known?.poids)) { w.valeur = typed; w.unite = state.unit; action = 'update'; }
+        if ((row.gras || null) !== (w.gras || null)) { w.gras = row.gras || null; action = 'update'; }
+      } else if (kg) {
+        w = { id: generateId(), date, heure: '', valeur: typed, unite: state.unit, gras: row.gras || null, note: 'Balance' };
         state.poids.push(w);
-        pushToSheets({ action: 'add', sheet: 'Poids', row: w });
+        action = 'add';
+      }
+      if (action) {
+        pushToSheets({ action, sheet: 'Poids', row: w });
         saveLocalData();
-      } else {
-        const w = near || day.at(-1);
-        if (w && (row.gras || null) !== (w.gras || null)) {
-          w.gras = row.gras || null;
-          pushToSheets({ action: 'update', sheet: 'Poids', row: w });
-          saveLocalData();
-        }
       }
       saveSuivi('corps', date, row);
       bodyForm = null;
@@ -18498,7 +18413,7 @@ Si la feuille montre plusieurs dates, prends seulement la plus récente.` }, ...
 
     // Une synchro ne redessine pas le formulaire ouvert : force = changement fait par l'utilisateur
     function renderSkin(force = false) {
-      document.getElementById('skin-card').classList.toggle('hidden', state.santeCat !== 'supplement'); // choix de Christian : pas sous Médicaments
+      document.getElementById('skin-card').classList.toggle('hidden', state.santeCat !== 'supplement'); // choix de l'utilisateur : pas sous Médicaments
       const body = document.getElementById('skin-body');
       const editing = skinDraft || skinPaste;
       if (editing && !force) return;
@@ -18845,8 +18760,7 @@ ${text}` }] }],
     }
     function saveRdv(change) {
       state.rdv = cleanRdv({ ...state.rdv, ...change });
-      localStorage.setItem(STORAGE_RDV_KEY, JSON.stringify(state.rdv));
-      syncParamToSheets('rdv', state.rdv);
+      saveSetting('rdv');
       renderRdv(true);
     }
     const rdvWhen = (x) => `${reportDate(x.date)}${x.heure ? `, ${normalizeTime(x.heure)}` : ''}`;
@@ -19084,8 +18998,7 @@ ${buildHealthContext()}` }] }],
     }
     function savePrevention(items) {
       state.prevention = cleanPrevention({ items });
-      localStorage.setItem(STORAGE_PREVENTION_KEY, JSON.stringify(state.prevention));
-      syncParamToSheets('prevention', state.prevention);
+      saveSetting('prevention');
       renderPrevention(true);
     }
     // La prochaine date la plus proche d'abord ; sans prochaine date, à la fin
@@ -19391,7 +19304,7 @@ ${buildHealthContext()}` }] }],
         L.push(`POIDS : premier relevé ${fmt(weights[0])} le ${weights[0].date} ; dernier ${fmt(last)} le ${last.date}` +
           (ref30 && ref30.id !== last.id ? ` ; il y a ~30 jours : ${fmt(ref30)} le ${ref30.date}` : ''));
         if (state.weightGoal) {
-          L.push(`Objectif de poids : ${convertWeight(state.weightGoal.target, state.weightGoal.unite, 'lbs').toFixed(1)} lbs pour le ${state.projectionDate}`);
+          L.push(`Objectif de poids : ${convertWeight(state.weightGoal.target, state.weightGoal.unite, 'lbs').toFixed(1)} lbs${state.projectionDate ? ` pour le ${state.projectionDate}` : ', sans date choisie'}`);
         }
         const wt = weightTrend('lbs');
         if (wt && wt.slope !== null) L.push(`Tendance lissée (à préférer à une pesée isolée) : moyenne 7 jours ${wt.smooth.val.toFixed(1)} lbs, pente ${(wt.slope * 7).toFixed(1)} lbs par semaine sur 14 jours` +
@@ -19807,7 +19720,7 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
 
     chatInputEl.addEventListener('input', autosizeChatInput);
     // Entrée ajoute une ligne ; Ctrl+Entrée (ou Cmd+Entrée) envoie
-    bindCtrlEnterSubmit(chatInputEl, () => sendChatMessage(chatInputEl.value));
+    bindCtrlEnterSubmit(chatInputEl, () => document.getElementById('form-chat').requestSubmit());
     const chatHintEl = document.getElementById('chat-send-hint');
     if (chatHintEl && !IS_TOUCH_DEVICE) chatHintEl.textContent = 'Ctrl+Entrée pour envoyer';
     document.getElementById('form-chat').addEventListener('submit', (e) => {
@@ -19985,10 +19898,7 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
       data.glucoseContinu = state.cgm;
       data.pas = state.pas;
       data.suivis = state.suivis;
-      const params = {
-        weightGoal: state.weightGoal, projectionDate: state.projectionDate, macroTargets: state.macroTargets, foodFavorites: state.foodFavorites, noFastFoods: state.noFastFoods, foodTests: state.foodTests, defis: state.challenges, energyPlan: state.energyPlan, seuilRepas: state.gate,
-        profile: state.profile, customMachines: state.customMachines, workoutTemplates: state.templates, waist: state.waist, labs: state.labs, peau: state.skin, rdv: state.rdv, prevention: state.prevention, repos: state.recovery, reglages: state.setups, douleurs: { list: state.pains }, momentMinutes: MOMENT_MINUTES, sections: { off: sectionsOff }
-      };
+      const params = Object.fromEntries(Object.entries(SETTINGS).map(([id, x]) => [id, x.get()]));
       const blob = new Blob([JSON.stringify({ app: 'mon-suivi', version: 1, date: getTodayISO(), data, params })], { type: 'application/json' });
       saveFile(blob, `mon_suivi_sauvegarde_${getTodayISO()}.json`);
       showToast('Sauvegarde téléchargée !');
@@ -20004,8 +19914,8 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
       const out = {};
       Object.keys(BACKUP_SHEETS).forEach(k => {
         const have = new Set(state[k].map(x => x.id));
-        out[k] = (Array.isArray(backup.data[k]) ? backup.data[k] : [])
-          .filter(r => r && /^[\w-]+$/.test(String(r.id || '')) && !have.has(String(r.id)) && (k === 'santeRoutine' || r.date))
+        out[k] = listOf(backup.data[k])
+          .filter(r => r && /^[\w-]+$/.test(String(r.id || '')) && (k === 'santeRoutine' || r.date) && !have.has(String(r.id)) && have.add(String(r.id)))
           .map(NORMALIZE[k]);
       });
       return out;
@@ -20042,81 +19952,31 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
     });
     document.getElementById('btn-restore-ok').addEventListener('click', () => {
       if (!pendingRestore) return;
-      const missing = missingFromBackup(pendingRestore);
-      const p = pendingRestore.params || {};
-      Object.entries(missing).forEach(([k, rows]) => rows.forEach(row => {
-        state[k].push(row);
-        if (getSyncUrl()) state.offlineQueue.push({ action: 'update', sheet: BACKUP_SHEETS[k], row: rowForSheet(BACKUP_SHEETS[k], row) });
-      }));
-      if (!getSyncUrl() || Number(localStorage.getItem(STORAGE_SCRIPT_V_KEY)) >= 320) {
+      const missing = missingFromBackup(pendingRestore), p = pendingRestore.params || {};
+      // Calculés avant d'en appliquer un seul : le poids cible et sa date se restaurent ensemble
+      const restored = Object.keys(SETTINGS).filter(id => p[id] !== undefined && p[id] !== null && settingFits(id, p[id]))
+        .map(id => [id, SETTINGS[id].merge(p[id])])
+        .filter(([id, v]) => v !== undefined && v !== null && v !== '' && JSON.stringify(v) !== JSON.stringify(SETTINGS[id].get()));
+      Object.entries(missing).forEach(([k, rows]) => { state[k] = [...state[k], ...rows]; });
+      localMutationSeq++;
+      saveLocalData();
+      // Une ligne par envoi prenait des heures pour un an ; un script d'avant la version 320 ne connaît pas les lots
+      Object.entries(missing).forEach(([k, rows]) => {
+        const sheet = BACKUP_SHEETS[k];
+        if (!getSyncUrl()) return;
+        if (scriptVersion() >= 320) pushLot(sheet, rows, 200);
+        else rows.forEach(row => state.offlineQueue.push({ action: 'update', sheet, row: rowForSheet(sheet, row) }));
+      });
+      saveOfflineQueue();
+      if (!getSyncUrl() || scriptVersion() >= 320) {
         importGlucose(missingDays(pendingRestore.data.glucoseContinu, state.cgm));
         importSteps(missingDays(pendingRestore.data.pas, state.pas));
       }
-      Object.keys(SUIVIS).forEach(k => Object.entries(missingDays(cleanSuiviDays(k, pendingRestore.data.suivis?.[k]), state.suivis[k])).forEach(([d, x]) => saveSuivi(k, d, x)));
-      // Réglages : seulement ceux qui manquent ; les listes sont complétées
-      const put = [];
-      const union = (cur, old, key) => {
-        const have = new Set(cur.map(x => String(x[key]).toLowerCase()));
-        const extra = (Array.isArray(old) ? old : []).filter(x => x && x[key] && !have.has(String(x[key]).toLowerCase()));
-        return extra.length ? [...cur, ...extra] : null;
-      };
-      if (!state.weightGoal && p.weightGoal) put.push(['weightGoal', p.weightGoal], ['projectionDate', p.projectionDate]);
-      if (!state.profile && p.profile) put.push(['profile', p.profile]);
-      const mt = state.macroTargets;
-      if (!mt.carbs && !mt.protein && !mt.cals && p.macroTargets) put.push(['macroTargets', p.macroTargets]);
-      if (JSON.stringify(MOMENT_MINUTES) === JSON.stringify(MOMENT_DEFAULTS) && p.momentMinutes) put.push(['momentMinutes', p.momentMinutes]);
-      [['foodFavorites', state.foodFavorites, 'aliment'], ['noFastFoods', state.noFastFoods, 'aliment'], ['customMachines', state.customMachines, 'name'], ['workoutTemplates', state.templates, 'name'], ['waist', state.waist, 'date']]
-        .forEach(([id, cur, key]) => { const u = union(cur, p[id], key); if (u) put.push([id, u]); });
-      if (p.labs && typeof p.labs === 'object') {
-        const old = cleanLabs(p.labs);
-        const both = cleanLabs({ tests: [...old.tests, ...state.labs.tests], refs: { ...old.refs, ...state.labs.refs } });
-        if (JSON.stringify(both) !== JSON.stringify(state.labs)) put.push(['labs', both]);
-      }
-      if (p.peau && typeof p.peau === 'object') {
-        const old = cleanSkin(p.peau), cur = state.skin;
-        const both = cleanSkin({ steps: cur.steps.length ? cur.steps : old.steps, past: [...cur.past, ...old.past], log: { ...old.log, ...cur.log } });
-        if (JSON.stringify(both) !== JSON.stringify(cur)) put.push(['peau', both]);
-      }
-      if (p.rdv && typeof p.rdv === 'object') {
-        const old = cleanRdv(p.rdv), cur = state.rdv;
-        const both = cleanRdv({ next: cur.next.date ? cur.next : old.next, visits: [...old.visits, ...cur.visits], questions: [...cur.questions, ...old.questions] });
-        if (JSON.stringify(both) !== JSON.stringify(cur)) put.push(['rdv', both]);
-      }
-      if (p.prevention && typeof p.prevention === 'object') {
-        const both = cleanPrevention({ items: [...state.prevention.items, ...cleanPrevention(p.prevention).items] });
-        if (JSON.stringify(both) !== JSON.stringify(state.prevention)) put.push(['prevention', both]);
-      }
-      if (p.repos && typeof p.repos === 'object') {
-        const old = cleanRecovery(p.repos);
-        const both = { effort: { ...old.effort, ...state.recovery.effort }, margin: state.recovery.margin ?? old.margin };
-        if (JSON.stringify(both) !== JSON.stringify(state.recovery)) put.push(['repos', both]);
-      }
-      if (p.douleurs && typeof p.douleurs === 'object') {
-        const have = new Set(state.pains.map(x => x.id)), old = cleanPains(p.douleurs).filter(x => !have.has(x.id));
-        if (old.length) put.push(['douleurs', { list: [...state.pains, ...old] }]);
-      }
-      if (p.reglages && typeof p.reglages === 'object') {
-        const both = { ...cleanSetups(p.reglages), ...state.setups };
-        if (Object.keys(both).length > Object.keys(state.setups).length) put.push(['reglages', both]);
-      }
-      if (Array.isArray(p.defis)) {
-        const both = cleanChallenges([...state.challenges, ...p.defis]);
-        if (JSON.stringify(both) !== JSON.stringify(state.challenges)) put.push(['defis', both]);
-      }
-      if (p.foodTests && typeof p.foodTests === 'object') {
-        const cur = state.foodTests, old = cleanFoodTests(p.foodTests);
-        const both = cleanFoodTests({ foods: cur.foods && old.foods ? [...cur.foods, ...old.foods] : cur.foods || old.foods, tests: [...old.tests, ...cur.tests], walks: [...old.walks, ...cur.walks], past: [...old.past, ...cur.past], wake: cur.wake || old.wake });
-        if (JSON.stringify(both) !== JSON.stringify(cur)) put.push(['foodTests', both]);
-      }
-      if (!sectionsOff.length && cleanSections(p.sections).length) put.push(['sections', { off: cleanSections(p.sections) }]);
-      if (p.seuilRepas?.v && state.gate.v === null) put.push(['seuilRepas', cleanGate(p.seuilRepas)]);
-      if (p.energyPlan && !state.energyPlan.last && !Object.keys(state.energyPlan.days).length) put.push(['energyPlan', cleanEnergyPlan(p.energyPlan)]);
-      const usable = put.filter(([, v]) => v !== undefined && v !== null);
-      applyRemoteParametres(usable.map(([id, v]) => ({ id, valeur: JSON.stringify(v) })));
-      saveOfflineQueue();
-      usable.forEach(([id, v]) => syncParamToSheets(id, v));
-      localMutationSeq++;
-      saveLocalData();
+      Object.keys(SUIVIS).forEach(k => saveSuivis(k, missingDays(cleanSuiviDays(k, pendingRestore.data.suivis?.[k]), state.suivis[k])));
+      restored.forEach(([id, v]) => {
+        SETTINGS[id].set(v);
+        saveSetting(id);
+      });
       renderAll();
       updateGymSplitUI();
       closeRestore();
