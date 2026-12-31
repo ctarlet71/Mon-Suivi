@@ -1046,6 +1046,7 @@
           </select>
         </div>
         <div id="workout-copies" class="hidden px-4 py-3 space-y-2 border-b border-slate-100 dark:border-slate-800 bg-amber-50 dark:bg-amber-950/30"></div>
+        <div id="workout-twice" class="hidden px-4 py-3 space-y-2 border-b border-slate-100 dark:border-slate-800 bg-amber-50 dark:bg-amber-950/30"></div>
         <ul id="workout-list" class="divide-y divide-slate-100 dark:divide-slate-800">
           <li class="p-6 text-center text-sm text-slate-400">Aucun entraînement ce jour-là.</li>
         </ul>
@@ -1826,7 +1827,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.135</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.136</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1967,6 +1968,7 @@
             <p id="export-old">Installez l'app Android 1.10 par-dessus celle-ci pour activer cet envoi.</p>
             <div id="export-body" class="space-y-3">
               <p>Ce que vous notez ici est écrit dans Health Connect, où Samsung Health peut le lire. Ce qui vient déjà de votre téléphone ou de votre montre n'est pas renvoyé.</p>
+              <p>Les marches et le cardio ne sont pas envoyés : votre montre les donne déjà à Samsung Health.</p>
               <div id="export-on" class="space-y-3">
                 <div><div class="font-semibold">Écrit dans Health Connect :</div><ul id="export-counts" class="mt-1"></ul></div>
                 <p id="export-msg" class="hidden font-semibold"></p>
@@ -3501,6 +3503,7 @@
       "Nouveau": "Nuevo",
       "Poids corps": "Peso corporal",
       "Enregistré": "Registrado",
+      "Séance notée deux fois ?": "¿Sesión anotada dos veces?", "Votre note :": "Su anotación:", "Si votre montre a compté la même séance, touchez-la : elle garde votre note et ne compte qu'une fois.": "Si su reloj registró la misma sesión, tóquela: conserva su nota y cuenta una sola vez.", "Non, une autre séance": "No, otra sesión", "Une seule séance gardée ✓": "Se conservó una sola sesión ✓", "Les marches et le cardio ne sont pas envoyés : votre montre les donne déjà à Samsung Health.": "Las caminatas y el cardio no se envían: su reloj ya se los da a Samsung Health.",
       "1 entrée en double": "1 entrada duplicada", "Recopiées par « Refaire la séance ». Les originaux restent.": "Copiadas por «Repetir la sesión». Los originales se quedan.", "Retirer les doubles": "Quitar los duplicados", "Doubles retirés, totaux recalculés ✓": "Duplicados quitados, totales recalculados ✓",
       "↻ Refaire la séance": "↻ Repetir la sesión",
       "Développé assis": "Press de pecho sentado",
@@ -4889,6 +4892,7 @@
       "Dernière note": "Latest score", "Exercices en cause": "Exercises involved", "+ Réglages de la machine": "+ Machine settings", "Réglages de la machine": "Machine settings", "Modifier les réglages": "Edit the settings",
       "ex : siège 4, dossier 2, poignées larges": "e.g., seat 4, backrest 2, wide handles", "Repris de votre note : vérifiez, puis enregistrez.": "Taken from your note: check, then save.",
       "Réglages enregistrés !": "Settings saved!", "Réglages effacés": "Settings cleared", "Filtrer par type": "Filter by type", "Tout afficher": "Show all", "Aucun entraînement enregistré.": "No workouts recorded.",
+      "Séance notée deux fois ?": "Workout logged twice?", "Votre note :": "Your entry:", "Si votre montre a compté la même séance, touchez-la : elle garde votre note et ne compte qu'une fois.": "If your watch recorded the same workout, tap it: it keeps your note and counts only once.", "Non, une autre séance": "No, a different workout", "Une seule séance gardée ✓": "Only one workout kept ✓", "Les marches et le cardio ne sont pas envoyés : votre montre les donne déjà à Samsung Health.": "Walks and cardio are not sent: your watch already gives them to Samsung Health.",
       "1 entrée en double": "1 duplicate entry", "Recopiées par « Refaire la séance ». Les originaux restent.": "Copied by “Repeat the workout”. The originals stay.", "Retirer les doubles": "Remove the duplicates", "Doubles retirés, totaux recalculés ✓": "Duplicates removed, totals recalculated ✓",
       "Nouveau": "New", "Poids corps": "Body weight", "Enregistré": "Saved", "↻ Refaire la séance": "↻ Repeat the workout", "Développé assis": "Seated chest press", "Développé épaules": "Shoulder press",
       "Écarté au pec deck": "Pec deck fly", "Pompes": "Push-ups", "Tirage vertical": "Lat pulldown", "Tirage horizontal": "Seated row", "Oiseau machine": "Reverse fly machine", "Extension des jambes": "Leg extension",
@@ -12574,6 +12578,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       renderWeekVolume();
       renderTemplates();
       renderWorkoutCopies();
+      renderWorkoutTwice();
       const startWeek = getStartOfWeekISO();
       const todayISO = getTodayISO();
       const thisWeek = state.entrainement.filter(w => w.date >= startWeek);
@@ -16268,12 +16273,13 @@ ${facts}` }] }] }, 25000);
       else readPhoneSteps();
     });
 
-    // --- Envoi vers Samsung Health (app Android 1.9 ; corps, pouls, activités et nuits : 1.10) ---
+    // --- Envoi vers Samsung Health (app Android 1.9 ; corps, pouls et nuits : 1.10) ---
     // La page donne tout ce qui a été noté ici ; l'app écrit dans Health Connect seulement ce qui est neuf ou changé, et retire
     // ce qui a été supprimé. Samsung Health lit Health Connect de son côté. Jamais envoyé : ce qui est venu du téléphone
-    // (hc-, sh-). Une marche ou une nuit notée à la main attend le lendemain : la montre a alors eu le temps de donner la sienne,
-    // et l'app n'envoie pas ce qu'une autre app a déjà écrit au même moment.
-    const EXPORT_KINDS = [['repas', 'Repas et nutriments'], ['glycemie', 'Glycémie'], ['poids', 'Poids et gras'], ['corps', 'Métabolisme de base'], ['tension', 'Pression'], ['pouls', 'Pouls'], ['gym', 'Musculation'], ['activite', 'Marches et exercices'], ['sommeil', 'Sommeil']];
+    // (hc-, sh-), ni les marches, le cardio et les autres activités : la montre les a déjà, ils se doublaient (v3.136). Ceux qui
+    // étaient partis ne sont plus dans la liste : l'app les retire. Une nuit notée à la main attend le lendemain : la montre a
+    // alors eu le temps de donner la sienne, et l'app n'envoie pas ce qu'une autre app a déjà écrit au même moment.
+    const EXPORT_KINDS = [['repas', 'Repas et nutriments'], ['glycemie', 'Glycémie'], ['poids', 'Poids et gras'], ['corps', 'Métabolisme de base'], ['tension', 'Pression'], ['pouls', 'Pouls'], ['gym', 'Musculation'], ['sommeil', 'Sommeil']];
     const EXPORT_MEALS = { 'Déjeuner': 'dejeuner', 'Dîner': 'diner', 'Souper': 'souper', 'Collation': 'collation' };
     const EXPORT_RELATIONS = { 'À jeun': 'jeun', 'Avant repas': 'avant', 'Après repas (2h)': 'apres' };
     let exportOn = localStorage.getItem(STORAGE_EXPORT_KEY) === '1'; // choix propre à ce téléphone
@@ -16302,15 +16308,6 @@ ${facts}` }] }] }, 25000);
         const names = [...new Set(rowsOn('entrainement', date).filter(w => w.type === 'Musculation' && fromMinutes(w, g)).map(w => w.machine).filter(Boolean))];
         // Health Connect veut la dépense totale : le repos de ces minutes y est ajouté
         return { id: `${date}-${g.t}`, g: 'gym', t: exportTime({ date, heure: hhmm(g.t) }), min, nom: tr('Musculation'), note: names.map(n => tr(n)).join(', '), ...(b && kg ? { kcal: Math.round(b.kcal + kg * min / 60) } : {}) };
-      });
-    }
-    // Marche, cardio, mobilité et autres activités notées à la main
-    function exportActivities(date) {
-      const b = burnDay(date), kg = weightKgOn(date), burned = [...b.walks, ...b.others.filter(x => x.name !== 'Musculation')];
-      return rowsOn('entrainement', date).filter(w => w.type !== 'Musculation' && !fromPhone(w) && w.duree >= 1 && w.duree <= 1000 && heureToMinutes(w.heure) !== null).map(w => {
-        const t = heureToMinutes(w.heure), min = Math.round(w.duree), kind = (w.note.match(/Course|Vélo|Natation|Randonnée/) || [])[0], x = burned.find(y => y.t === t && y.min === min);
-        const type = { 'Course': 'course', 'Vélo': 'velo', 'Natation': 'natation', 'Randonnée': 'rando' }[kind] || { 'Marche': 'marche', 'Mobilité': 'mobilite' }[w.type] || 'autre';
-        return { id: w.id, g: 'activite', t: exportTime(w, null), min, type, nom: tr(w.machine || kind || w.type), ...(x?.kcal && kg ? { kcal: Math.round(x.kcal + kg * min / 60) } : {}) };
       });
     }
     // Nuits sans montre. Date = jour du réveil
@@ -16345,7 +16342,6 @@ ${facts}` }] }] }, 25000);
         if (c.glucose > 0) add({ id: c.id, g: 'glycemie', t: exportTime(c, null), v: c.glucose, ...(EXPORT_RELATIONS[c.contexte] ? { r: EXPORT_RELATIONS[c.contexte] } : {}) });
       });
       [...new Set(state.entrainement.filter(w => w.type === 'Musculation' && ISO_DAY.test(w.date)).map(w => w.date))].forEach(d => exportGym(d).forEach(add));
-      [...new Set(state.entrainement.filter(w => w.type !== 'Musculation' && !fromPhone(w) && ISO_DAY.test(w.date) && w.date < today).map(w => w.date))].forEach(d => exportActivities(d).forEach(add));
       exportNights(today).forEach(add);
       exportBody(today).forEach(add);
       return { liste, capteur: Object.fromEntries(Object.keys(state.cgm).filter(d => d <= today).sort().map(d => [d, exportSensor(d)])) };
@@ -16869,6 +16865,63 @@ ${facts}` }] }] }, 25000);
         showToast('Doubles retirés, totaux recalculés ✓');
         ids.forEach(id => pushToSheets({ action: 'delete', sheet: 'Entrainement', id }));
       });
+    }
+
+    // Cardio ou marche notée à la main après coup, à côté de la même séance reçue de la montre : l'heure notée n'est pas la vraie,
+    // les deux comptent alors dans les calories et la charge cardio. Impossible d'en être sûr : l'app le demande.
+    // { w, options } : séances de la montre, la plus proche en durée d'abord. « Non » est gardé dans marchesVues.
+    const TWICE_NO = 'non-';
+    function workoutTwice(date) {
+      if (date < shiftDateISO(getTodayISO(), -30)) return [];
+      const rows = rowsOn('entrainement', date).filter(w => (w.type === 'Cardio' || w.type === 'Marche') && w.duree >= 5 && heureToMinutes(w.heure) !== null);
+      const no = new Set(phoneWalksSeen.map(x => x.id)), copies = new Set(workoutCopies(date).map(w => w.id));
+      const watch = rows.filter(w => w.id.startsWith('sh-') && !/Intervalles/.test(w.note || ''));
+      return rows.filter(w => !fromPhone(w) && !FROM_WATCH.test(w.note || '') && !copies.has(w.id) && !no.has(TWICE_NO + w.id)).map(w => {
+        const t = heureToMinutes(w.heure), at = createdAt(w);
+        const options = watch.filter(o => {
+          const s = heureToMinutes(o.heure);
+          return Math.abs(s - t) <= 90 && o.duree >= w.duree / 2 && o.duree <= w.duree * 2 && (at === null || new Date(`${date}T${hhmm(s).replace('h', ':')}:00`).getTime() + o.duree * 60000 <= at + 300000);
+        }).sort((a, b) => Math.abs(a.duree - w.duree) - Math.abs(b.duree - w.duree) || Math.abs(heureToMinutes(a.heure) - t) - Math.abs(heureToMinutes(b.heure) - t));
+        return { w, options };
+      }).filter(x => x.options.length);
+    }
+    function renderWorkoutTwice() {
+      const box = document.getElementById('workout-twice'), x = workoutTwice(state.gymDate)[0];
+      box.classList.toggle('hidden', !x);
+      if (!x) { box.innerHTML = ''; return; }
+      const line = (w) => `<span>${escapeHTML((String(w.note || '').match(/Course|Vélo|Natation|Randonnée/) || [w.type])[0])}</span><span data-noi18n> · ${escapeHTML(normalizeTime(w.heure))} · ${Math.round(w.duree)} min</span>`;
+      const btn = 'w-full px-3 py-2 rounded-xl text-sm font-semibold';
+      box.innerHTML = `
+        <p class="text-sm font-semibold text-slate-900 dark:text-white">Séance notée deux fois ?</p>
+        <p class="text-xs text-slate-600 dark:text-slate-300"><span>Votre note :</span> ${line(x.w)}. <span>Si votre montre a compté la même séance, touchez-la : elle garde votre note et ne compte qu'une fois.</span></p>
+        ${x.options.map(o => `<button type="button" data-twice-same="${escapeHTML(o.id)}" class="${btn} bg-blue-600 hover:bg-blue-700 text-white">${line(o)}</button>`).join('')}
+        <button type="button" id="btn-twice-no" class="${btn} bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">Non, une autre séance</button>`;
+      box.querySelectorAll('[data-twice-same]').forEach(b => b.addEventListener('click', () => joinToWatch(x.w, x.options.find(o => o.id === b.dataset.twiceSame))));
+      document.getElementById('btn-twice-no').addEventListener('click', () => {
+        phoneWalksSeen = [...phoneWalksSeen, { id: TWICE_NO + x.w.id, d: x.w.date }];
+        saveSetting('marchesVues');
+        renderWorkoutTwice();
+      });
+    }
+    // La séance de la montre reste, avec sa vraie heure et son pouls ; la note écrite à la main la rejoint
+    function joinToWatch(w, o) {
+      const measured = (x) => /^\d+(?:[.,]\d+)? km$/.test(x) || /^\d+ bpm en moyenne/.test(x) || PULSE_NOTE.test(x);
+      const mine = String(w.note || '').split(' · ').filter(x => x && !measured(x));
+      const row = state.entrainement.find(x => x.id === o.id);
+      if (!row) return;
+      Object.assign(row, { type: w.type === 'Cardio' ? 'Cardio' : row.type, categorie: w.categorie || row.categorie || (isInterval(w) ? 'Soutenu' : ''), note: [row.note, ...mine].filter(Boolean).join(' · ') });
+      state.entrainement = state.entrainement.filter(x => x.id !== w.id);
+      if (isInterval(w)) { // le pouls est relu, pour compter le temps au pouls visé
+        efforts.vus[row.id] = { d: row.date, m: 1 };
+        saveEfforts();
+        phoneAsked.delete(row.id.replace(/^sh-hc-/, ''));
+      }
+      saveLocalData();
+      pushToSheets({ action: 'update', sheet: 'Entrainement', row });
+      pushToSheets({ action: 'delete', sheet: 'Entrainement', id: w.id });
+      renderAll();
+      readPhoneEfforts();
+      showToast('Une seule séance gardée ✓');
     }
 
     function repeatWorkoutsToday(list) {
