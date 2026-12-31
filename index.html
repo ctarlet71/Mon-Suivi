@@ -1836,7 +1836,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.139</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.140</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -8610,7 +8610,7 @@
 
     // --- Chrono de jeûne intermittent automatique (#7) ---
     // Aliments sans effet sur le jeûne (ex. boisson zéro) : retenus par leur nom, sans la portion finale (« , 250 g », « (≈ 250 ml) » ou « (× 2) »)
-    const noFastKey = (name) => String(name || '').trim().toLowerCase().replace(/\s*\((?:≈ [\d.,]+ (?:g|ml)|[×÷] \d+)\)$/, '').replace(/,\s*[\d.,]+\s*(g|ml)$/, '');
+    const noFastKey = (name) => scaleCounts(String(name || '').trim().toLowerCase().replace(/\s*\((?:≈ [\d.,]+ (?:g|ml)|[×÷] \d+)\)$/, '').replace(/,\s*[\d.,]+\s*(g|ml)$/, ''), 0).text; // 0 : « 1 coke zéro » et « 2 coke zéro » sont le même
     function setNoFastFoods(list) {
       const map = new Map();
       (Array.isArray(list) ? list : []).forEach(x => { const k = noFastKey(x && x.aliment); if (k) map.set(k, { aliment: String(x.aliment).trim() }); });
@@ -8993,11 +8993,45 @@ Retourne UNIQUEMENT un objet JSON avec :
     let foodPortion = null;
     const NAME_QTY = /(\d+(?:[.,]\d+)?)\s*(g|ml)$/i; // quantité déjà écrite à la fin du nom
     const knownMacros = (o) => Object.fromEntries(Object.keys(FOOD_MACROS).filter(k => optMacro(o[k]) !== null).map(k => [k, optMacro(o[k])]));
-    const nameWithQty = (name, g, unit) => `${name.replace(/,?\s*\d+(?:[.,]\d+)?\s*(?:g|ml)$/i, '') || name}, ${g} ${unit}`;
+    // Quantités écrites au début du nom, d'un de ses aliments ou d'une parenthèse : « 6 lindors » × 2 devient « 12 lindors »,
+    // « 100g de poisson » devient « 200g de poisson ». Un autre nombre ne bouge pas (« Lait 2 % », « Pizza 4 fromages »).
+    // all : chaque aliment du nom a sa quantité ; weighed : chacune est un poids ou un volume ; total : leur somme en g ou ml.
+    function scaleCounts(name, times) {
+      const WORDS = { un: 1, une: 1, una: 1, one: 1, deux: 2, dos: 2, two: 2, trois: 3, tres: 3, three: 3, quatre: 4, four: 4, cinq: 5, five: 5, six: 6, '½': 0.5, '¼': 0.25, '¾': 0.75 };
+      const COUNT = /(^|[;+&(]\s*|,\s+|\s\/\s|\s(?:et|avec|y|con|and|with)\s+)(½|¼|¾|\d+\/\d+|\d+(?:[.,]\d+)?|(?:une?|una|one|deux|dos|two|trois|tres|three|quatre|four|cinq|five|six)(?=\s))(?=(\s*(?:g|kg|ml|cl|l|oz|lb)(?!\p{L}))|\s*[x×]\s*\d|\s+(?!(?:up|h|heures?|min|minutes?|ans|épices|grains|céréales|fromages|pour|for|peu|poco|kcal|calories?)(?!\p{L}))\p{L})/giu;
+      const written = (n, model) => {
+        if (n === 0.5) return '½';
+        if (n === 0.25) return '¼';
+        if (n === 0.75) return '¾';
+        const s = String(Number(n.toFixed(3)));
+        return model.includes('.') || APP_LOCALE.startsWith('en') ? s : s.replace('.', ',');
+      };
+      let found = 0, weights = 0, total = 0;
+      const text = name.replace(COUNT, (all, before, q, weight) => {
+        const [a, b] = q.split('/');
+        const n = (WORDS[q.toLowerCase()] ?? Number(a.replace(',', '.'))) / (b ? Number(b) : 1);
+        if (!Number.isFinite(n)) return all;
+        found++;
+        const to = n * times;
+        if (weight) { weights++; if (/^\s*(?:g|ml)$/i.test(weight)) total += to; }
+        return before + (weight ? String(to >= 10 ? Math.round(to) : Number(to.toFixed(2))).replace('.', q.includes('.') ? '.' : ',') : written(to, q));
+      });
+      const foods = name.replace(/\([^)]*\)/g, '').split(/[;+&]|,\s|\s\/\s|\s(?:et|avec|y|con|and|with)\s/iu).filter(x => x.trim()).length;
+      return { text, all: found > 0 && found >= foods, weighed: weights > 0 && weights === found && found >= foods, total: Math.round(total) };
+    }
+    // Nom d'un aliment dont la portion est multipliée par « times » ; g : poids total qui en résulte, 0 s'il est inconnu
+    function scaledName(name, times, g, unit) {
+      const packs = /\d\s*[x×]\s*\d+(?:[.,]\d+)?\s*(?:g|ml)$/i.test(name); // « 2 x 100 g » : seul le premier nombre change
+      const base = g && !packs ? name.replace(/,?\s*\d+(?:[.,]\d+)?\s*(?:g|ml)$/i, '') || name : name;
+      const c = times === 1 ? { ...scaleCounts(base, 1), text: base } : scaleCounts(base, times);
+      if (g) return times !== 1 && (c.weighed || c.total === g || (packs && c.all)) ? c.text : `${c.text}, ${g} ${unit}`;
+      if (times === 1 || c.all) return c.text;
+      return `${name} (${times > 1 ? `× ${times}` : `÷ ${1 / times}`})`;
+    }
     // Portion à garder avec un repas ; rien si le nom dit déjà la quantité
     const portionFields = (name, grams, unit) => (grams > 0 && !NAME_QTY.test(name) ? { portion: Math.round(grams), portionUnite: unit === 'ml' ? 'ml' : 'g' } : {});
     function setFoodPortion(grams, values, changed = false, unit = 'g') {
-      foodPortion = grams > 0 ? { grams, values, last: { ...values }, changed, unit: String(unit).toLowerCase() === 'ml' ? 'ml' : 'g' } : null;
+      foodPortion = grams > 0 ? { grams, values, last: { ...values }, changed, times: 1, unit: String(unit).toLowerCase() === 'ml' ? 'ml' : 'g' } : null;
       document.getElementById('food-portion-unit').textContent = foodPortion?.unit || 'g';
       foodPortionEl.value = foodPortion ? grams : '';
       document.getElementById('food-portion').classList.toggle('hidden', !foodPortion);
@@ -9019,17 +9053,19 @@ Retourne UNIQUEMENT un objet JSON avec :
       const g = (Number(foodPortionEl.value) || foodPortion.grams) * Number(btn.dataset.portionBy);
       if (g < 1 || g > 5000) return;
       foodPortionEl.value = Number(g.toFixed(3));
+      foodPortion.times *= Number(btn.dataset.portionBy);
       foodPortionEl.dispatchEvent(new Event('input'));
     }));
-    // Portion changée : notée à la fin du nom, comme pour un code-barres (« Poulet rôti, 200 g »)
+    // Portion changée : notée à la fin du nom, comme pour un code-barres (« Poulet rôti, 200 g »).
+    // Le nombre d'unités ne suit que ÷ 2 et × 2 : un poids corrigé à la main ne change pas le nombre mangé.
     function withFoodPortion(name) {
       const g = Math.round(Number(foodPortionEl.value));
-      return foodPortion?.changed && g > 0 ? nameWithQty(name, g, foodPortion.unit) : name;
+      return foodPortion && g > 0 && (foodPortion.changed || foodPortion.times !== 1) ? scaledName(name, foodPortion.times, g, foodPortion.unit) : name;
     }
 
     // --- ÷ 2 et × 2 sur tout aliment déjà noté, sans limite de temps (journal et menus prévus) ---
     // Portion connue (estimée, ou écrite à la fin du nom) : la nouvelle est notée à la fin du nom (« Spaghetti, 700 g »).
-    // Portion inconnue : « Biscuits (× 2) » ; les analyses par aliment ignorent déjà ce qui est entre parenthèses.
+    // Un nombre d'unités suit aussi (scaledName) : « 6 lindors » devient « 12 lindors ». Sinon, « Biscuits (× 2) » ; les analyses par aliment ignorent déjà ce qui est entre parenthèses.
     // foodAdjust garde les valeurs de départ, pour un aller-retour exact ; sans elles, on part de ce qui est noté.
     const foodAdjust = new Map();
     const NAME_TIMES = /\s*\(([×÷]) (\d+)\)$/;
@@ -9044,8 +9080,8 @@ Retourne UNIQUEMENT un objet JSON avec :
         if (item[k] === st.last[k]) item[k] = st.last[k] = Math.round(v * factor);
       });
       st.factor = factor;
-      if (g) item.aliment = factor === 1 ? st.name : nameWithQty(st.name, Math.round(g), st.unit);
-      else item.aliment = times === 1 ? st.name : `${st.name} (${times > 1 ? `× ${times}` : `÷ ${1 / times}`})`;
+      if (g) item.aliment = factor === 1 ? st.name : scaledName(st.name, factor, Math.round(g), st.unit);
+      else item.aliment = scaledName(st.name, times, 0);
       st.shown = item.aliment;
       delete item.portion;
       delete item.portionUnite;
@@ -9149,7 +9185,9 @@ ${listStr}` }] }],
           el.dataset.calc = '1';
         });
         foodCalcName = aliment;
+        const times = foodPortion?.times || 1;
         setFoodPortion(portion, filled, changed, unite);
+        if (foodPortion) foodPortion.times = times;
         syncFoodMacros();
         showToast('Nutriments calculés !');
       } catch (err) {
@@ -9605,7 +9643,7 @@ Aucun conseil médical. Retourne UNIQUEMENT un JSON avec un tableau "items" cont
         statut: state.foodStatus,
         moment: momentEl.value || '',
         heure: heureVal,
-        ...(foodPortion && !foodPortion.changed ? portionFields(aliment, foodPortion.grams, foodPortion.unit) : {})
+        ...(foodPortion ? portionFields(aliment, Number(foodPortionEl.value) || foodPortion.grams, foodPortion.unit) : {})
       };
 
       if (noFastTouched) saveKeepsFast(aliment, document.getElementById('input-food-nofast').checked);
