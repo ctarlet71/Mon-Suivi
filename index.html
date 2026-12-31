@@ -1836,7 +1836,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.138</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.139</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -17146,13 +17146,12 @@ ${facts}` }] }] }, 25000);
       const stepsToday = stepsOn(today);
       cards.push(cell('gym', 'Pas', stepsToday ? num(stepsToday) : '--', 'aujourd\'hui', 'none'));
 
-      // Médicaments et suppléments
-      const regular = state.santeRoutine.filter(r => r.moment !== 'Au besoin');
-      const taken = regular.filter(r => isTakenOn(r, today)).length;
-      const due = getDueRoutineItems().length;
-      cards.push(regular.length
-        ? cell('meds', 'Prises', `${taken}/${regular.length}`, due ? `${due} à faire` : (taken === regular.length ? 'Tout est pris' : 'À jour'), due ? 'warn' : 'ok')
-        : cell('meds', 'Prises', '--', 'Liste vide', 'none'));
+      // Dernière pesée (v3.139, à la place des prises de médicaments) : la même que dans « Mon poids »
+      const w = [...state.poids].sort(byWeighTime).at(-1);
+      const when = !w ? '' : w.date === today ? 'aujourd\'hui' : w.date === shiftDateISO(today, -1) ? 'hier' : `<span data-noi18n>${shortDay(w.date)}</span>`;
+      cards.push(w
+        ? cell('weight', `<span>Poids</span> <span data-noi18n>(${state.unit})</span>`, `<span data-noi18n>${convertWeight(w.valeur, w.unite, state.unit).toFixed(1)}</span>`, when, 'none')
+        : cell('weight', 'Poids', '--', 'Aucune pesée', 'none'));
 
       box.innerHTML = cards.join('');
       box.querySelectorAll('[data-home-go]').forEach(btn => {
@@ -17163,8 +17162,8 @@ ${facts}` }] }] }, 25000);
             updateFoodDateUI();
             renderFoods();
             switchTab('nourriture');
-          } else if (go === 'meds') {
-            openSante(state.santeCat === 'supplement' ? 'supplement' : 'medicament');
+          } else if (go === 'weight') {
+            openSante('poids');
           } else if (go === 'gym') {
             state.gymDate = getTodayISO();
             updateGymDateUI();
