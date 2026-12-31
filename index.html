@@ -1783,7 +1783,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.125</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.126</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1912,6 +1912,29 @@
             <button id="btn-import-ok" type="button" class="flex-1 py-2 rounded-lg bg-blue-600 text-white font-semibold">Importer</button>
           </div>
         </div>
+          </div>
+        </div>
+        <div id="export-card" class="hidden">
+          <button type="button" data-pli="p-envoi" aria-expanded="false" aria-controls="pli-p-envoi" class="w-full min-h-[58px] py-2 flex items-center gap-3 text-left">
+            <span class="text-xl" aria-hidden="true">📤</span>
+            <span class="flex-1 min-w-0"><span class="block text-sm font-semibold text-slate-800 dark:text-slate-100">Envoi vers Samsung Health</span><span id="export-sum" class="block text-xs text-slate-500 dark:text-slate-400"></span></span>
+            <span aria-hidden="true" class="pli-fleche text-slate-400">▾</span>
+          </button>
+          <div id="pli-p-envoi" class="hidden pb-4 space-y-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p id="export-old">Installez l'app Android 1.9 par-dessus celle-ci pour activer cet envoi.</p>
+            <div id="export-body" class="space-y-3">
+              <p>Ce que vous notez ici est écrit dans Health Connect, où Samsung Health peut le lire. Ce qui vient déjà de votre téléphone ou de votre montre n'est pas renvoyé.</p>
+              <div id="export-on" class="space-y-3">
+                <div><div class="font-semibold">Écrit dans Health Connect :</div><ul id="export-counts" class="mt-1"></ul></div>
+                <p id="export-msg" class="hidden font-semibold"></p>
+                <p>Dans Samsung Health : Paramètres, puis Health Connect, et permettez la lecture. Ouvrez ensuite son écran d'accueil et tirez vers le bas.</p>
+                <div class="flex gap-2">
+                  <button id="btn-export-all" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition-colors">Tout renvoyer</button>
+                  <button id="btn-export-stop" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition-colors">Arrêter l'envoi</button>
+                </div>
+              </div>
+              <button id="btn-export-start" type="button" class="w-full py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold transition-colors"></button>
+            </div>
           </div>
         </div>
         <div>
@@ -2345,6 +2368,7 @@
     const STORAGE_CGM_KEY = 'mon_suivi_cgm';
     // Présent seulement dans l'app Android (pont vers le téléphone) ; absent dans un navigateur
     const ANDROID = window.MonSuiviAndroid || null;
+    const STORAGE_EXPORT_KEY = 'mon_suivi_envoi_samsung'; // '1' : envoi activé sur ce téléphone
     const STORAGE_SCRIPT_V_KEY = 'mon_suivi_script_v';
     const STORAGE_OLD_SCRIPT_KEY = 'mon_suivi_old_script';
     const STORAGE_QUEUE_KEY = 'mon_suivi_offline_queue';
@@ -2501,6 +2525,23 @@
     }
 
     const I18N_ES = {
+      "Envoi vers Samsung Health": "Envío a Samsung Health",
+      "Repas et nutriments": "Comidas y nutrientes",
+      "Poids et gras": "Peso y grasa",
+      "Demande l'app Android 1.9": "Requiere la app Android 1.9",
+      "Activé": "Activado",
+      "Autoriser le reste": "Autorizar el resto",
+      "Activer l'envoi": "Activar el envío",
+      "⚠️ Health Connect n'a pas accepté l'envoi. Il sera refait à la prochaine synchro.": "⚠️ Health Connect no aceptó el envío. Se repetirá en la próxima sincronización.",
+      "⚠️ Beaucoup d'entrées semblent supprimées d'un coup : rien n'a été retiré de Samsung Health.": "⚠️ Parece que se eliminaron muchas entradas a la vez: no se quitó nada de Samsung Health.",
+      "Envoi vers Samsung Health arrêté": "Envío a Samsung Health detenido",
+      "Tout est renvoyé": "Se reenvía todo",
+      "Installez l'app Android 1.9 par-dessus celle-ci pour activer cet envoi.": "Instale la app Android 1.9 encima de esta para activar este envío.",
+      "Ce que vous notez ici est écrit dans Health Connect, où Samsung Health peut le lire. Ce qui vient déjà de votre téléphone ou de votre montre n'est pas renvoyé.": "Lo que anota aquí se escribe en Health Connect, donde Samsung Health puede leerlo. Lo que ya viene de su teléfono o de su reloj no se reenvía.",
+      "Écrit dans Health Connect :": "Escrito en Health Connect:",
+      "Dans Samsung Health : Paramètres, puis Health Connect, et permettez la lecture. Ouvrez ensuite son écran d'accueil et tirez vers le bas.": "En Samsung Health: Ajustes, luego Health Connect, y permita la lectura. Después abra su pantalla de inicio y deslice hacia abajo.",
+      "Tout renvoyer": "Reenviar todo",
+      "Arrêter l'envoi": "Detener el envío",
       "Plus votre propre corps": "Más su propio cuerpo",
       "Rythme cardiaque": "Ritmo cardíaco", "💓 Rythme cardiaque": "💓 Ritmo cardíaco", "Pouls élevé sans exercice noté": "Pulso alto sin ejercicio anotado", "Pas assez de lectures de glycémie.": "No hay suficientes lecturas de glucosa.", "Glycémie": "Glucosa", "Le sucre monte aussi, sans repas": "El azúcar también sube, sin comida", "après un repas": "después de una comida", "Peut venir du stress, du café, de la douleur, de la chaleur, d'un début de maladie ou d'une activité pas notée. La montre ne dit pas laquelle : pensez à votre Journal du jour.": "Puede venir del estrés, del café, del dolor, del calor, del inicio de una enfermedad o de una actividad sin anotar. El reloj no dice cuál: piense en su Diario del día.", "Rien à signaler ce jour-là.": "Nada que señalar ese día.", "Il faut 3 jours de port de la montre pour connaître votre pouls habituel.": "Hacen falta 3 días con el reloj para conocer su pulso habitual.", "Temps à chaque intensité": "Tiempo en cada intensidad", "💓 Temps à chaque intensité": "💓 Tiempo en cada intensidad", "modérée ou plus aujourd'hui": "moderada o más hoy", "Vigoureuse": "Vigorosa", "Modérée": "Moderada", "Légère": "Ligera", "Ajoutez votre année de naissance dans votre profil : les intensités dépendent de l'âge.": "Añada su año de nacimiento en su perfil: las intensidades dependen de la edad.", "Aucun rythme cardiaque reçu pour cette journée.": "No se recibió ritmo cardíaco para este día.", "Montre portée :": "Reloj puesto:", "Étages montés": "Pisos subidos", "7 derniers jours, modérée ou plus :": "Últimos 7 días, moderada o más:", "Selon votre rythme cardiaque et votre rythme maximal estimé, 220 moins l'âge : légère dès 50 %, modérée dès 64 %, vigoureuse dès 77 % ou au seuil choisi pour le cardio soutenu.": "Según su ritmo cardíaco y su ritmo máximo estimado, 220 menos la edad: ligera desde 50 %, moderada desde 64 %, vigorosa desde 77 % o desde el umbral elegido para el cardio sostenido.", "Repère habituel : 150 minutes d'activité modérée ou plus par semaine. Le stress, la chaleur et la maladie font aussi monter le pouls : ces minutes ne sont pas toutes de l'exercice.": "Referencia habitual: 150 minutos de actividad moderada o más por semana. El estrés, el calor y la enfermedad también suben el pulso: no todos estos minutos son ejercicio.", "Certains médicaments, comme les bêtabloquants, ralentissent le cœur : ces zones ne valent alors pas. Demandez vos repères à votre médecin.": "Algunos medicamentos, como los betabloqueantes, hacen más lento el corazón: estas zonas no sirven en ese caso. Pida sus referencias a su médico.", "Rythme cardiaque, jours": "Ritmo cardíaco, días", "Étages montés, jours": "Pisos subidos, días", "Oxygène, moyenne": "Oxígeno, promedio", "Glycémie au réveil": "Glucosa al despertar", "Plus bas :": "Mínimo:", "Aucun oxygène reçu pour vos nuits. Dans Samsung Health, activez la mesure de l'oxygène dans le sang pendant le sommeil.": "No se recibió oxígeno para sus noches. En Samsung Health, active la medición de oxígeno en sangre durante el sueño.", "Montrez-les à votre médecin : cela peut être un signe d'apnée du sommeil, ou une montre mal ajustée.": "Muéstrelas a su médico: puede ser un signo de apnea del sueño, o un reloj mal ajustado.", "La montre ne pose pas de diagnostic. Si vous ronflez fort ou si vous êtes souvent somnolent le jour, parlez-en à votre médecin même si ces chiffres semblent normaux.": "El reloj no hace diagnósticos. Si ronca fuerte o suele tener sueño durante el día, hable con su médico aunque estas cifras parezcan normales.",
       "Pas hors des marches": "Pasos fuera de las caminatas", "Aucun total de pas pour cette journée.": "Ningún total de pasos para este día.", "sur": "de",
@@ -3648,6 +3689,8 @@
     // Règles pour les phrases construites avec des valeurs (ordre : du plus précis au plus général)
     // g(i) = groupe i tel quel ; t(i) = groupe i traduit ; pl(n, sing, plur) = accord
     const I18N_ES_RULES = [
+      [/^Dernier envoi à (.+)$/, (m) => `Último envío a las ${m[1]}`],
+      [/^⚠️ Entrées laissées de côté, valeur impossible : (\d+)$/, (m) => `⚠️ Entradas omitidas, valor imposible: ${m[1]}`],
       [/^(\d+) (réveils?), (\d+ min|\d+ h \d\d) en tout$/, (m) => `${m[1]} ${pl(m[1], 'despertar', 'despertares')}, ${m[3]} en total`],
       [/^Voir les (\d+) réveils$/, (m) => `Ver los ${m[1]} despertares`],
       [/^Endormi à (\d\dh\d\d)$/, (m) => `Dormido a las ${m[1]}`],
@@ -3930,6 +3973,23 @@
 
     // Mêmes clés et même ordre que I18N_ES : un nouveau texte va dans les deux dictionnaires (test_anglais le vérifie).
     const I18N_EN = {
+      "Envoi vers Samsung Health": "Sending to Samsung Health",
+      "Repas et nutriments": "Meals and nutrients",
+      "Poids et gras": "Weight and body fat",
+      "Demande l'app Android 1.9": "Requires Android app 1.9",
+      "Activé": "On",
+      "Autoriser le reste": "Allow the rest",
+      "Activer l'envoi": "Turn on sending",
+      "⚠️ Health Connect n'a pas accepté l'envoi. Il sera refait à la prochaine synchro.": "⚠️ Health Connect did not accept the data. It will be sent again at the next sync.",
+      "⚠️ Beaucoup d'entrées semblent supprimées d'un coup : rien n'a été retiré de Samsung Health.": "⚠️ Many entries seem to have been deleted at once: nothing was removed from Samsung Health.",
+      "Envoi vers Samsung Health arrêté": "Sending to Samsung Health stopped",
+      "Tout est renvoyé": "Everything is being sent again",
+      "Installez l'app Android 1.9 par-dessus celle-ci pour activer cet envoi.": "Install Android app 1.9 over this one to turn this on.",
+      "Ce que vous notez ici est écrit dans Health Connect, où Samsung Health peut le lire. Ce qui vient déjà de votre téléphone ou de votre montre n'est pas renvoyé.": "What you log here is written to Health Connect, where Samsung Health can read it. What already comes from your phone or watch is not sent back.",
+      "Écrit dans Health Connect :": "Written to Health Connect:",
+      "Dans Samsung Health : Paramètres, puis Health Connect, et permettez la lecture. Ouvrez ensuite son écran d'accueil et tirez vers le bas.": "In Samsung Health: Settings, then Health Connect, and allow reading. Then open its home screen and pull down.",
+      "Tout renvoyer": "Send everything again",
+      "Arrêter l'envoi": "Stop sending",
       "Plus votre propre corps": "Plus your own body",
       "Rythme cardiaque": "Heart rate", "💓 Rythme cardiaque": "💓 Heart rate", "Pouls élevé sans exercice noté": "High pulse with no exercise recorded", "Pas assez de lectures de glycémie.": "Not enough glucose readings.", "Glycémie": "Glucose", "Le sucre monte aussi, sans repas": "Glucose is rising too, with no meal", "après un repas": "after a meal", "Peut venir du stress, du café, de la douleur, de la chaleur, d'un début de maladie ou d'une activité pas notée. La montre ne dit pas laquelle : pensez à votre Journal du jour.": "This can come from stress, coffee, pain, heat, the start of an illness or an unrecorded activity. The watch cannot tell which: think of your daily journal.", "Rien à signaler ce jour-là.": "Nothing to report that day.", "Il faut 3 jours de port de la montre pour connaître votre pouls habituel.": "It takes 3 days of wearing the watch to know your usual pulse.", "Temps à chaque intensité": "Time at each intensity", "💓 Temps à chaque intensité": "💓 Time at each intensity", "modérée ou plus aujourd'hui": "moderate or higher today", "Vigoureuse": "Vigorous", "Modérée": "Moderate", "Légère": "Light", "Ajoutez votre année de naissance dans votre profil : les intensités dépendent de l'âge.": "Add your birth year to your profile: intensities depend on age.", "Aucun rythme cardiaque reçu pour cette journée.": "No heart rate received for this day.", "Montre portée :": "Watch worn:", "Étages montés": "Floors climbed", "7 derniers jours, modérée ou plus :": "Last 7 days, moderate or higher:", "Selon votre rythme cardiaque et votre rythme maximal estimé, 220 moins l'âge : légère dès 50 %, modérée dès 64 %, vigoureuse dès 77 % ou au seuil choisi pour le cardio soutenu.": "Based on your heart rate and your estimated maximum, 220 minus age: light from 50%, moderate from 64%, vigorous from 77% or from the threshold chosen for sustained cardio.", "Repère habituel : 150 minutes d'activité modérée ou plus par semaine. Le stress, la chaleur et la maladie font aussi monter le pouls : ces minutes ne sont pas toutes de l'exercice.": "Usual reference: 150 minutes of moderate or higher activity per week. Stress, heat and illness also raise your pulse: not all of these minutes are exercise.", "Certains médicaments, comme les bêtabloquants, ralentissent le cœur : ces zones ne valent alors pas. Demandez vos repères à votre médecin.": "Some medications, such as beta blockers, slow the heart: these zones do not apply then. Ask your doctor for your own ranges.", "Rythme cardiaque, jours": "Heart rate, days", "Étages montés, jours": "Floors climbed, days", "Oxygène, moyenne": "Oxygen, average", "Glycémie au réveil": "Waking glucose", "Plus bas :": "Lowest:", "Aucun oxygène reçu pour vos nuits. Dans Samsung Health, activez la mesure de l'oxygène dans le sang pendant le sommeil.": "No oxygen received for your nights. In Samsung Health, turn on blood oxygen measurement during sleep.", "Montrez-les à votre médecin : cela peut être un signe d'apnée du sommeil, ou une montre mal ajustée.": "Show them to your doctor: this can be a sign of sleep apnea, or a loose watch.", "La montre ne pose pas de diagnostic. Si vous ronflez fort ou si vous êtes souvent somnolent le jour, parlez-en à votre médecin même si ces chiffres semblent normaux.": "The watch does not make a diagnosis. If you snore loudly or are often sleepy during the day, talk to your doctor even if these numbers look normal.",
       "Pas hors des marches": "Steps outside walks", "Aucun total de pas pour cette journée.": "No step total for this day.", "sur": "of",
@@ -4554,6 +4614,8 @@
       "Aucun défi en cours": "No challenge in progress", "Aucun repas mesuré cette semaine": "No meals measured this week", "en 7 jours": "in 7 days", "1 résultat": "1 result"
     };
     const I18N_EN_RULES = [
+      [/^Dernier envoi à (.+)$/, (m) => `Last sent at ${m[1]}`],
+      [/^⚠️ Entrées laissées de côté, valeur impossible : (\d+)$/, (m) => `⚠️ Entries left out, impossible value: ${m[1]}`],
       [/^(\d+) (réveils?), (\d+ min|\d+ h \d\d) en tout$/, (m) => `${m[1]} ${pl(m[1], 'awakening', 'awakenings')}, ${m[3]} in total`],
       [/^Voir les (\d+) réveils$/, (m) => `See all ${m[1]} awakenings`],
       [/^Endormi à (\d\dh\d\d)$/, (m) => `Asleep at ${m[1]}`],
@@ -5391,6 +5453,7 @@
       } catch (e) {
         console.error('Erreur sauvegarde localStorage:', e);
       }
+      queueExport();
     }
 
     // ==========================================
@@ -15561,6 +15624,7 @@ ${facts}` }] }] }, 25000);
       importHeart(r.coeur_jours, r.etages_jours);
       renderPhoneHealth();
       renderAll();
+      queueExport(); // après la synchro et ce que le téléphone vient de donner
     };
     // Ce que le téléphone envoie, mesure par mesure : clé de l'accès, nom, liste reçue, version de l'app qui la lit
     const PHONE_KINDS = [['sommeil', 'Sommeil', (r) => Object.keys(phoneNights(r.nuits)), '1.4'], ['phases', 'Phases du sommeil, nuits', (r) => r.nuits.filter(x => x.et), '1.8'], ['poids', 'Poids', (r) => r.pesees, '1.4'], ['gras', 'Gras', (r) => r.gras_liste, '1.4'],
@@ -15663,6 +15727,112 @@ ${facts}` }] }] }, 25000);
       else readPhoneSteps();
     });
 
+    // --- Envoi vers Samsung Health (app Android 1.9) ---
+    // La page donne tout ce qui a été noté ici ; l'app écrit dans Health Connect seulement ce qui est neuf ou changé, et retire
+    // ce qui a été supprimé. Samsung Health lit Health Connect de son côté. Jamais envoyé : ce qui est venu du téléphone
+    // (hc-, sh-), les marches et le cardio, que la montre et les pas comptent déjà.
+    const EXPORT_KINDS = [['repas', 'Repas et nutriments'], ['glycemie', 'Glycémie'], ['poids', 'Poids et gras'], ['tension', 'Pression'], ['gym', 'Musculation']];
+    const EXPORT_MEALS = { 'Déjeuner': 'dejeuner', 'Dîner': 'diner', 'Souper': 'souper', 'Collation': 'collation' };
+    const EXPORT_RELATIONS = { 'À jeun': 'jeun', 'Avant repas': 'avant', 'Après repas (2h)': 'apres' };
+    let exportOn = localStorage.getItem(STORAGE_EXPORT_KEY) === '1'; // choix propre à ce téléphone
+    let exportState = null; // dernière réponse : { etat, acces, n, neufs, retires, ailleurs, refuses, retenu }
+    let exportAt = '', exportLast = '', exportTimer = null, exportAsked = false;
+    const canExport = () => Boolean(ANDROID?.envoyer);
+    const fromPhone = (row) => /^(sh|hc)-/.test(String(row.id));
+    const exportTime = (row, fallback) => {
+      const t = heureToMinutes(row.heure) ?? fallback;
+      return t === null || !ISO_DAY.test(row.date) ? null : `${row.date}T${hhmm(t).replace('h', ':')}`;
+    };
+    // Moment non choisi : d'après l'heure
+    const mealOfDay = (t) => (t === null ? '' : t >= 240 && t < 630 ? 'dejeuner' : t >= 660 && t < 870 ? 'diner' : t >= 1020 && t < 1260 ? 'souper' : 'collation');
+    // Lectures du capteur : la première de chaque quart d'heure, assez pour la courbe
+    function exportSensor(date) {
+      const out = [];
+      cgmDay(date).forEach(x => { if (!out.length || Math.floor(x.t / 15) !== Math.floor(out.at(-1)[0] / 15)) out.push([x.t, x.v]); });
+      return out;
+    }
+    function exportGym(date) {
+      const burned = burnDay(date).others.filter(x => x.name === 'Musculation' && x.t !== null), kg = weightKgOn(date);
+      const now = minutesFrom(date, { date: getTodayISO(), heure: hhmm(nowMinutes()) });
+      // Une séance en cours change à chaque série : envoyée une seule fois, quand elle est finie
+      return gymSessionsOn(date).filter(g => now - g.end > GYM_GAP).map(g => {
+        const b = burned.find(x => x.t === g.t), min = Math.max(1, Math.round(b?.min || g.min));
+        const names = [...new Set(rowsOn('entrainement', date).filter(w => w.type === 'Musculation' && fromMinutes(w, g)).map(w => w.machine).filter(Boolean))];
+        // Health Connect veut la dépense totale : le repos de ces minutes y est ajouté
+        return { id: `${date}-${g.t}`, g: 'gym', t: exportTime({ date, heure: hhmm(g.t) }), min, nom: tr('Musculation'), note: names.map(n => tr(n)).join(', '), ...(b && kg ? { kcal: Math.round(b.kcal + kg * min / 60) } : {}) };
+      });
+    }
+    const fromMinutes = (w, g) => { const t = heureToMinutes(w.heure); return t !== null && t >= g.t && t <= g.end; };
+    function exportData() {
+      const today = getTodayISO(), liste = [], add = (row) => { if (row.t && row.t.slice(0, 10) <= today) liste.push(row); };
+      state.nourriture.filter(f => f.statut !== 'prevu' && (f.calories > 0 || f.glucides > 0 || f.proteines > 0 || f.lipides > 0)).forEach(f => {
+        const m = EXPORT_MEALS[f.moment];
+        add({ id: f.id, g: 'repas', t: exportTime(f, { dejeuner: 480, diner: 720, souper: 1080 }[m] ?? 900), nom: f.aliment || tr('Repas'), m: m || mealOfDay(heureToMinutes(f.heure)),
+          ...(f.calories > 0 ? { kcal: f.calories } : {}), glucides: f.glucides, proteines: f.proteines, ...(f.fibres !== null ? { fibres: f.fibres } : {}), ...(f.lipides !== null ? { lipides: f.lipides } : {}) });
+      });
+      state.poids.filter(p => !fromPhone(p) && p.valeur > 0).forEach(p => add({ id: p.id, g: 'poids', t: exportTime(p, 480), kg: Number(convertWeight(p.valeur, p.unite, 'kg').toFixed(2)), ...(p.gras ? { gras: p.gras } : {}) }));
+      // Sans heure, une pression ou une glycémie ne veut rien dire sur une courbe : laissée de côté
+      state.constantes.forEach(c => {
+        if (!fromPhone(c) && c.systolique > 0 && c.diastolique > 0) add({ id: c.id, g: 'tension', t: exportTime(c, null), sys: c.systolique, dia: c.diastolique });
+        if (c.glucose > 0) add({ id: c.id, g: 'glycemie', t: exportTime(c, null), v: c.glucose, ...(EXPORT_RELATIONS[c.contexte] ? { r: EXPORT_RELATIONS[c.contexte] } : {}) });
+      });
+      [...new Set(state.entrainement.filter(w => w.type === 'Musculation' && ISO_DAY.test(w.date)).map(w => w.date))].forEach(d => exportGym(d).forEach(add));
+      return { liste, capteur: Object.fromEntries(Object.keys(state.cgm).filter(d => d <= today).sort().map(d => [d, exportSensor(d)])) };
+    }
+    function sendExport(all = false) {
+      if (!canExport() || !exportOn) return;
+      const text = JSON.stringify({ ...exportData(), tout: all });
+      if (!all && text === exportLast) return;
+      exportLast = text;
+      ANDROID.envoyer(text);
+    }
+    // Après une synchro ou une saisie : quelques secondes d'attente réunissent les changements qui se suivent
+    function queueExport() {
+      if (!canExport() || !exportOn) return;
+      clearTimeout(exportTimer);
+      exportTimer = setTimeout(() => sendExport(), 5000);
+    }
+    window.recevoirEnvoi = (r) => {
+      exportState = r;
+      if (r.etat === 'etat' && exportAsked) { // réponse à la demande d'autorisation
+        exportAsked = false;
+        exportOn = Object.values(r.acces || {}).some(Boolean);
+        try { localStorage.setItem(STORAGE_EXPORT_KEY, exportOn ? '1' : '0'); } catch (_) { /* appareil plein */ }
+        exportLast = '';
+        sendExport();
+      } else if (r.etat === 'erreur') exportLast = ''; // réessayé à la prochaine synchro
+      else if (r.etat === 'ok') exportAt = new Date().toLocaleTimeString(APP_LOCALE, { hour: '2-digit', minute: '2-digit' });
+      renderExport();
+    };
+    function renderExport() {
+      document.getElementById('export-card').classList.toggle('hidden', !ANDROID);
+      if (!ANDROID) return;
+      const can = canExport(), r = exportState, refused = exportOn && r?.acces ? EXPORT_KINDS.filter(([k]) => !r.acces[k]) : [];
+      document.getElementById('export-sum').textContent = !can ? "Demande l'app Android 1.9" : exportOn ? 'Activé' : 'Désactivé';
+      document.getElementById('export-old').classList.toggle('hidden', can);
+      document.getElementById('export-body').classList.toggle('hidden', !can);
+      document.getElementById('export-on').classList.toggle('hidden', !exportOn);
+      document.getElementById('btn-export-start').classList.toggle('hidden', exportOn && !refused.length);
+      document.getElementById('btn-export-start').textContent = exportOn ? 'Autoriser le reste' : "Activer l'envoi";
+      document.getElementById('export-counts').innerHTML = EXPORT_KINDS.map(([k, name]) => `<li class="flex items-center justify-between gap-3 py-0.5"><span>${name}</span><span data-noi18n class="font-semibold">${!r?.acces ? '…' : r.acces[k] ? Number(r.n?.[k]) || 0 : tr('non autorisé')}</span></li>`).join('');
+      const msg = document.getElementById('export-msg');
+      msg.textContent = r?.etat === 'erreur' ? "⚠️ Health Connect n'a pas accepté l'envoi. Il sera refait à la prochaine synchro."
+        : r?.retenu ? "⚠️ Beaucoup d'entrées semblent supprimées d'un coup : rien n'a été retiré de Samsung Health."
+        : r?.refuses ? `⚠️ Entrées laissées de côté, valeur impossible : ${r.refuses}`
+        : exportAt ? `Dernier envoi à ${exportAt}` : '';
+      msg.classList.toggle('hidden', !msg.textContent);
+    }
+    document.getElementById('btn-export-start').addEventListener('click', () => { exportAsked = true; ANDROID.demanderEnvoi(); });
+    document.getElementById('btn-export-stop').addEventListener('click', () => {
+      exportOn = false;
+      clearTimeout(exportTimer);
+      try { localStorage.setItem(STORAGE_EXPORT_KEY, '0'); } catch (_) { /* appareil plein */ }
+      renderExport();
+      showToast('Envoi vers Samsung Health arrêté');
+    });
+    document.getElementById('btn-export-all').addEventListener('click', () => { showToast('Tout est renvoyé'); sendExport(true); });
+    renderExport();
+    if (canExport()) ANDROID.etatEnvoi();
     let pendingImport = null;
     function closeImport() {
       pendingImport = null;
