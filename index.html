@@ -1816,7 +1816,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.127</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.128</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1954,7 +1954,7 @@
             <span aria-hidden="true" class="pli-fleche text-slate-400">▾</span>
           </button>
           <div id="pli-p-envoi" class="hidden pb-4 space-y-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-            <p id="export-old">Installez l'app Android 1.9 par-dessus celle-ci pour activer cet envoi.</p>
+            <p id="export-old">Installez l'app Android 1.10 par-dessus celle-ci pour activer cet envoi.</p>
             <div id="export-body" class="space-y-3">
               <p>Ce que vous notez ici est écrit dans Health Connect, où Samsung Health peut le lire. Ce qui vient déjà de votre téléphone ou de votre montre n'est pas renvoyé.</p>
               <div id="export-on" class="space-y-3">
@@ -2558,10 +2558,11 @@
     }
 
     const I18N_ES = {
+      "Marches et exercices": "Caminatas y ejercicios",
       "Envoi vers Samsung Health": "Envío a Samsung Health",
       "Repas et nutriments": "Comidas y nutrientes",
       "Poids et gras": "Peso y grasa",
-      "Demande l'app Android 1.9": "Requiere la app Android 1.9",
+      "Demande l'app Android 1.10": "Requiere la app Android 1.10",
       "Activé": "Activado",
       "Autoriser le reste": "Autorizar el resto",
       "Activer l'envoi": "Activar el envío",
@@ -2569,7 +2570,7 @@
       "⚠️ Beaucoup d'entrées semblent supprimées d'un coup : rien n'a été retiré de Samsung Health.": "⚠️ Parece que se eliminaron muchas entradas a la vez: no se quitó nada de Samsung Health.",
       "Envoi vers Samsung Health arrêté": "Envío a Samsung Health detenido",
       "Tout est renvoyé": "Se reenvía todo",
-      "Installez l'app Android 1.9 par-dessus celle-ci pour activer cet envoi.": "Instale la app Android 1.9 encima de esta para activar este envío.",
+      "Installez l'app Android 1.10 par-dessus celle-ci pour activer cet envoi.": "Instale la app Android 1.10 encima de esta para activar este envío.",
       "Ce que vous notez ici est écrit dans Health Connect, où Samsung Health peut le lire. Ce qui vient déjà de votre téléphone ou de votre montre n'est pas renvoyé.": "Lo que anota aquí se escribe en Health Connect, donde Samsung Health puede leerlo. Lo que ya viene de su teléfono o de su reloj no se reenvía.",
       "Écrit dans Health Connect :": "Escrito en Health Connect:",
       "Dans Samsung Health : Paramètres, puis Health Connect, et permettez la lecture. Ouvrez ensuite son écran d'accueil et tirez vers le bas.": "En Samsung Health: Ajustes, luego Health Connect, y permita la lectura. Después abra su pantalla de inicio y deslice hacia abajo.",
@@ -4007,10 +4008,11 @@
 
     // Mêmes clés et même ordre que I18N_ES : un nouveau texte va dans les deux dictionnaires (test_anglais le vérifie).
     const I18N_EN = {
+      "Marches et exercices": "Walks and exercise",
       "Envoi vers Samsung Health": "Sending to Samsung Health",
       "Repas et nutriments": "Meals and nutrients",
       "Poids et gras": "Weight and body fat",
-      "Demande l'app Android 1.9": "Requires Android app 1.9",
+      "Demande l'app Android 1.10": "Requires Android app 1.10",
       "Activé": "On",
       "Autoriser le reste": "Allow the rest",
       "Activer l'envoi": "Turn on sending",
@@ -4018,7 +4020,7 @@
       "⚠️ Beaucoup d'entrées semblent supprimées d'un coup : rien n'a été retiré de Samsung Health.": "⚠️ Many entries seem to have been deleted at once: nothing was removed from Samsung Health.",
       "Envoi vers Samsung Health arrêté": "Sending to Samsung Health stopped",
       "Tout est renvoyé": "Everything is being sent again",
-      "Installez l'app Android 1.9 par-dessus celle-ci pour activer cet envoi.": "Install Android app 1.9 over this one to turn this on.",
+      "Installez l'app Android 1.10 par-dessus celle-ci pour activer cet envoi.": "Install Android app 1.10 over this one to turn this on.",
       "Ce que vous notez ici est écrit dans Health Connect, où Samsung Health peut le lire. Ce qui vient déjà de votre téléphone ou de votre montre n'est pas renvoyé.": "What you log here is written to Health Connect, where Samsung Health can read it. What already comes from your phone or watch is not sent back.",
       "Écrit dans Health Connect :": "Written to Health Connect:",
       "Dans Samsung Health : Paramètres, puis Health Connect, et permettez la lecture. Ouvrez ensuite son écran d'accueil et tirez vers le bas.": "In Samsung Health: Settings, then Health Connect, and allow reading. Then open its home screen and pull down.",
@@ -15765,11 +15767,12 @@ ${facts}` }] }] }, 25000);
       else readPhoneSteps();
     });
 
-    // --- Envoi vers Samsung Health (app Android 1.9) ---
+    // --- Envoi vers Samsung Health (app Android 1.9 ; corps, pouls, activités et nuits : 1.10) ---
     // La page donne tout ce qui a été noté ici ; l'app écrit dans Health Connect seulement ce qui est neuf ou changé, et retire
     // ce qui a été supprimé. Samsung Health lit Health Connect de son côté. Jamais envoyé : ce qui est venu du téléphone
-    // (hc-, sh-), les marches et le cardio, que la montre et les pas comptent déjà.
-    const EXPORT_KINDS = [['repas', 'Repas et nutriments'], ['glycemie', 'Glycémie'], ['poids', 'Poids et gras'], ['tension', 'Pression'], ['gym', 'Musculation']];
+    // (hc-, sh-). Une marche ou une nuit notée à la main attend le lendemain : la montre a alors eu le temps de donner la sienne,
+    // et l'app n'envoie pas ce qu'une autre app a déjà écrit au même moment.
+    const EXPORT_KINDS = [['repas', 'Repas et nutriments'], ['glycemie', 'Glycémie'], ['poids', 'Poids et gras'], ['corps', 'Métabolisme de base'], ['tension', 'Pression'], ['pouls', 'Pouls'], ['gym', 'Musculation'], ['activite', 'Marches et exercices'], ['sommeil', 'Sommeil']];
     const EXPORT_MEALS = { 'Déjeuner': 'dejeuner', 'Dîner': 'diner', 'Souper': 'souper', 'Collation': 'collation' };
     const EXPORT_RELATIONS = { 'À jeun': 'jeun', 'Avant repas': 'avant', 'Après repas (2h)': 'apres' };
     let exportOn = localStorage.getItem(STORAGE_EXPORT_KEY) === '1'; // choix propre à ce téléphone
@@ -15800,6 +15803,31 @@ ${facts}` }] }] }, 25000);
         return { id: `${date}-${g.t}`, g: 'gym', t: exportTime({ date, heure: hhmm(g.t) }), min, nom: tr('Musculation'), note: names.map(n => tr(n)).join(', '), ...(b && kg ? { kcal: Math.round(b.kcal + kg * min / 60) } : {}) };
       });
     }
+    // Marche, cardio, mobilité et autres activités notées à la main
+    function exportActivities(date) {
+      const b = burnDay(date), kg = weightKgOn(date), burned = [...b.walks, ...b.others.filter(x => x.name !== 'Musculation')];
+      return rowsOn('entrainement', date).filter(w => w.type !== 'Musculation' && !fromPhone(w) && w.duree >= 1 && w.duree <= 1000 && heureToMinutes(w.heure) !== null).map(w => {
+        const t = heureToMinutes(w.heure), min = Math.round(w.duree), kind = (w.note.match(/Course|Vélo|Natation|Randonnée/) || [])[0], x = burned.find(y => y.t === t && y.min === min);
+        const type = { 'Course': 'course', 'Vélo': 'velo', 'Natation': 'natation', 'Randonnée': 'rando' }[kind] || { 'Marche': 'marche', 'Mobilité': 'mobilite' }[w.type] || 'autre';
+        return { id: w.id, g: 'activite', t: exportTime(w, null), min, type, nom: tr(w.machine || kind || w.type), ...(x?.kcal && kg ? { kcal: Math.round(x.kcal + kg * min / 60) } : {}) };
+      });
+    }
+    // Nuits sans montre. Date = jour du réveil
+    function exportNights(today) {
+      return Object.entries(state.suivis.sommeil).filter(([d, x]) => d < today && x.source === 'main' && !x.phases && x.coucher && x.lever).map(([d, x]) => {
+        const from = heureToMinutes(x.coucher), to = heureToMinutes(x.lever), eve = from >= to;
+        return { id: d, g: 'sommeil', t: exportTime({ date: eve ? shiftDateISO(d, -1) : d, heure: x.coucher }, null), min: to - from + (eve ? 1440 : 0) };
+      }).filter(x => x.min >= 60 && x.min <= 1080);
+    }
+    // Métabolisme et gras lus sur une capture de la balance. Au-delà de 28 jours, l'app ne peut plus voir si la balance les a
+    // déjà donnés au téléphone : laissés de côté.
+    function exportBody(today) {
+      return Object.entries(state.suivis.corps).filter(([d, x]) => d <= today && d > shiftDateISO(today, -28) && x.source === 'main').map(([d, x]) => {
+        const w = rowsOnDay(d), gras = w && fromPhone(w) && w.gras ? w.gras : null;
+        return { id: d, g: 'corps', t: exportTime({ date: d, heure: w?.heure }, 480), ...(x.metabo ? { metabo: x.metabo } : {}), ...(gras ? { gras } : {}) };
+      }).filter(x => x.metabo || x.gras);
+    }
+    const rowsOnDay = (d) => state.poids.filter(p => p.date === d).sort(byWeighTime).at(-1);
     const fromMinutes = (w, g) => { const t = heureToMinutes(w.heure); return t !== null && t >= g.t && t <= g.end; };
     function exportData() {
       const today = getTodayISO(), liste = [], add = (row) => { if (row.t && row.t.slice(0, 10) <= today) liste.push(row); };
@@ -15812,9 +15840,13 @@ ${facts}` }] }] }, 25000);
       // Sans heure, une pression ou une glycémie ne veut rien dire sur une courbe : laissée de côté
       state.constantes.forEach(c => {
         if (!fromPhone(c) && c.systolique > 0 && c.diastolique > 0) add({ id: c.id, g: 'tension', t: exportTime(c, null), sys: c.systolique, dia: c.diastolique });
+        if (!fromPhone(c) && c.pouls >= 25 && c.pouls <= 250) add({ id: c.id, g: 'pouls', t: exportTime(c, null), bpm: Math.round(c.pouls) });
         if (c.glucose > 0) add({ id: c.id, g: 'glycemie', t: exportTime(c, null), v: c.glucose, ...(EXPORT_RELATIONS[c.contexte] ? { r: EXPORT_RELATIONS[c.contexte] } : {}) });
       });
       [...new Set(state.entrainement.filter(w => w.type === 'Musculation' && ISO_DAY.test(w.date)).map(w => w.date))].forEach(d => exportGym(d).forEach(add));
+      [...new Set(state.entrainement.filter(w => w.type !== 'Musculation' && !fromPhone(w) && ISO_DAY.test(w.date) && w.date < today).map(w => w.date))].forEach(d => exportActivities(d).forEach(add));
+      exportNights(today).forEach(add);
+      exportBody(today).forEach(add);
       return { liste, capteur: Object.fromEntries(Object.keys(state.cgm).filter(d => d <= today).sort().map(d => [d, exportSensor(d)])) };
     }
     function sendExport(all = false) {
@@ -15845,14 +15877,14 @@ ${facts}` }] }] }, 25000);
     function renderExport() {
       document.getElementById('export-card').classList.toggle('hidden', !ANDROID);
       if (!ANDROID) return;
-      const can = canExport(), r = exportState, refused = exportOn && r?.acces ? EXPORT_KINDS.filter(([k]) => !r.acces[k]) : [];
-      document.getElementById('export-sum').textContent = !can ? "Demande l'app Android 1.9" : exportOn ? 'Activé' : 'Désactivé';
+      const can = canExport(), r = exportState, refused = exportOn && r?.acces ? EXPORT_KINDS.filter(([k]) => r.acces[k] === false) : []; // absent : app 1.9
+      document.getElementById('export-sum').textContent = !can ? "Demande l'app Android 1.10" : exportOn ? 'Activé' : 'Désactivé';
       document.getElementById('export-old').classList.toggle('hidden', can);
       document.getElementById('export-body').classList.toggle('hidden', !can);
       document.getElementById('export-on').classList.toggle('hidden', !exportOn);
       document.getElementById('btn-export-start').classList.toggle('hidden', exportOn && !refused.length);
       document.getElementById('btn-export-start').textContent = exportOn ? 'Autoriser le reste' : "Activer l'envoi";
-      document.getElementById('export-counts').innerHTML = EXPORT_KINDS.map(([k, name]) => `<li class="flex items-center justify-between gap-3 py-0.5"><span>${name}</span><span data-noi18n class="font-semibold">${!r?.acces ? '…' : r.acces[k] ? Number(r.n?.[k]) || 0 : tr('non autorisé')}</span></li>`).join('');
+      document.getElementById('export-counts').innerHTML = EXPORT_KINDS.map(([k, name]) => `<li class="flex items-center justify-between gap-3 py-0.5"><span>${name}</span><span data-noi18n class="font-semibold">${!r?.acces ? '…' : r.acces[k] === undefined ? `${tr('app Android')} 1.10` : r.acces[k] ? Number(r.n?.[k]) || 0 : tr('non autorisé')}</span></li>`).join('');
       const msg = document.getElementById('export-msg');
       msg.textContent = r?.etat === 'erreur' ? "⚠️ Health Connect n'a pas accepté l'envoi. Il sera refait à la prochaine synchro."
         : r?.retenu ? "⚠️ Beaucoup d'entrées semblent supprimées d'un coup : rien n'a été retiré de Samsung Health."
