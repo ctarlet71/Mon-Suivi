@@ -1826,7 +1826,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.134</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.135</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -3103,7 +3103,7 @@
       "Pincez ou touchez + pour agrandir": "Pellizque o toque + para ampliar",
       "Aucune lecture pour cette journée.": "Sin lecturas para este día.",
       "Aucune lecture de glucose pour l'instant. Importez un fichier LibreView dans Paramètres ou touchez « + Glucose ».": "Aún no hay lecturas de glucosa. Importe un archivo LibreView en Ajustes o toque «+ Glucosa».",
-      "Analyse": "Análisis", "Mon poids": "Mi peso", "Passez la souris sur la courbe pour voir la glycémie": "Pase el ratón sobre la curva para ver la glucosa", "Touchez la courbe pour voir la glycémie, pincez pour agrandir": "Toque la curva para ver la glucosa, pellizque para ampliar", "+ Glucose": "+ Glucosa", "+ Poids": "+ Peso", "🍽️ Analyser mes repas": "🍽️ Analizar mis comidas", "Objectif et projections": "Objetivo y proyecciones", "Nouvelle pesée": "Nuevo pesaje",
+      "Analyse": "Análisis", "Mon poids": "Mi peso", "Ctrl + molette pour agrandir": "Ctrl + rueda para ampliar", "Passez la souris sur la courbe pour voir la glycémie": "Pase el ratón sobre la curva para ver la glucosa", "Touchez la courbe pour voir la glycémie, pincez pour agrandir": "Toque la curva para ver la glucosa, pellizque para ampliar", "+ Glucose": "+ Glucosa", "+ Poids": "+ Peso", "🍽️ Analyser mes repas": "🍽️ Analizar mis comidas", "Objectif et projections": "Objetivo y proyecciones", "Nouvelle pesée": "Nuevo pesaje",
       "🩺 Mesures": "🩺 Medidas", "⚖️ Poids": "⚖️ Peso", "Mesures du jour": "Mediciones del día", "Gluc. nets": "Carb. netos", "aujourd'hui": "hoy", "À jour": "Al día", "Liste vide": "Lista vacía", "Pas de lecture à cette heure.": "Sin lectura a esta hora.",
       "🩸 Mesure notée": "🩸 Medición anotada", "🍽️ Repas": "🍽️ Comida", "🚶 Marche ou cardio": "🚶 Caminata o cardio",
       "Dans la bande": "En la banda",
@@ -4708,7 +4708,7 @@
       "Source : Open Food Facts, une base remplie par le public. Comparez avec l'étiquette.": "Source: Open Food Facts, a database filled in by the public. Compare with the label.", "Journée complète": "Full day",
       "Agrandir la courbe": "Zoom in on the curve", "Réduire la courbe": "Zoom out of the curve", "Pincez ou touchez + pour agrandir": "Pinch or tap + to zoom in", "Aucune lecture pour cette journée.": "No readings for this day.",
       "Aucune lecture de glucose pour l'instant. Importez un fichier LibreView dans Paramètres ou touchez « + Glucose ».": "No glucose readings yet. Import a LibreView file in Settings or tap “+ Glucose”.", "Analyse": "Analysis",
-      "Mon poids": "My weight", "Passez la souris sur la courbe pour voir la glycémie": "Hover over the curve to see the glucose",
+      "Mon poids": "My weight", "Ctrl + molette pour agrandir": "Ctrl + scroll to zoom in", "Passez la souris sur la courbe pour voir la glycémie": "Hover over the curve to see the glucose",
       "Touchez la courbe pour voir la glycémie, pincez pour agrandir": "Tap the curve to see the glucose, pinch to zoom in", "+ Glucose": "+ Glucose", "+ Poids": "+ Weight", "🍽️ Analyser mes repas": "🍽️ Analyze my meals",
       "Objectif et projections": "Goal and projections", "Nouvelle pesée": "New weigh-in", "🩺 Mesures": "🩺 Vitals", "⚖️ Poids": "⚖️ Weight", "Mesures du jour": "Vitals of the day", "Gluc. nets": "Net carbs",
       "À jour": "Up to date", "Liste vide": "Empty list", "Pas de lecture à cette heure.": "No reading at this time.", "🩸 Mesure notée": "🩸 Logged reading", "🍽️ Repas": "🍽️ Meals",
@@ -13544,6 +13544,8 @@ ${canRepeat(item) ? `<button data-repeat-workout="${item.id}" type="button" clas
 
     // Zoom de la courbe : heures affichées, en minutes. Changer de journée revient à la journée complète.
     const CGM_MIN_SPAN = 60;
+    // Avec une souris ou un pavé tactile, rien ne se pince : les boutons + et − restent toujours visibles
+    const HAS_MOUSE = matchMedia('(any-hover: hover) and (any-pointer: fine)').matches;
     let cgmZoom = null; // { date, from, to } ou null = journée complète
     // Fin de la courbe : aujourd'hui, l'heure actuelle (ou une saisie plus tardive) ; les autres jours, minuit
     function cgmEnd() {
@@ -13605,8 +13607,8 @@ ${canRepeat(item) ? `<button data-repeat-workout="${item.id}" type="button" clas
         ${noted.filter(p => seen(p.t)).map(p => `<circle data-noted cx="${x(p.t).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="4" stroke-width="1.5" class="fill-rose-600 stroke-white dark:stroke-slate-900"/>${pts.length ? '' : `<text x="${Math.min(W - 14, x(p.t) + 7).toFixed(1)}" y="${(y(p.v) - 6).toFixed(1)}" class="fill-slate-600 dark:fill-slate-300 text-[11px] font-semibold">${glu(p.v)}</text>`}`).join('')}
       </svg>`;
       drawHeart(W, pL, pR, x, from, to);
-      document.getElementById('cgm-zoom').classList.toggle('hidden', (!pts.length && !noted.length) || !(pliOpen('journee') || cgmZoomed()));
-      document.getElementById('cgm-zoom-label').textContent = zoomed ? `${hhmm(Math.round(from))} – ${hhmm(Math.round(to))}` : '';
+      document.getElementById('cgm-zoom').classList.toggle('hidden', (!pts.length && !noted.length) || !(HAS_MOUSE || pliOpen('journee') || cgmZoomed()));
+      document.getElementById('cgm-zoom-label').textContent = zoomed ? `${hhmm(Math.round(from))} – ${hhmm(Math.round(to))}` : HAS_MOUSE ? 'Ctrl + molette pour agrandir' : '';
       document.getElementById('btn-cgm-zoom-reset').classList.toggle('hidden', !zoomed);
       document.getElementById('btn-cgm-zoom-out').disabled = !zoomed;
       document.getElementById('btn-cgm-zoom-in').disabled = span <= CGM_MIN_SPAN;
@@ -14240,8 +14242,8 @@ ${canRepeat(item) ? `<button data-repeat-workout="${item.id}" type="button" clas
       box.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') showTip(null); });
       box.addEventListener('click', (e) => showTip(e.clientX));
       document.addEventListener('pointerdown', (e) => { if (cgmTipAt !== null && !box.contains(e.target)) showTip(null); });
-      // Ctrl + molette, ou pincement sur un pavé tactile
-      box.addEventListener('wheel', (e) => {
+      // Ctrl + molette, ou pincement sur un pavé tactile ; sur le rythme cardiaque aussi, sinon c'est la page qui grossit
+      box.parentElement.addEventListener('wheel', (e) => {
         if (!e.ctrlKey || !hasData()) return;
         e.preventDefault();
         place(timeAt(e.clientX), e.clientX, spanNow() * Math.exp(Math.max(-50, Math.min(50, e.deltaY)) * 0.01));
