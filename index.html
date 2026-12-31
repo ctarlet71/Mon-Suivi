@@ -1825,7 +1825,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.131</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.132</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2432,6 +2432,7 @@
     const STORAGE_MACRO_TARGETS_KEY = 'mon_suivi_macro_targets';
     const STORAGE_FOOD_FAVORITES_KEY = 'mon_suivi_food_favorites';
     const STORAGE_MACHINES_KEY = 'mon_suivi_custom_machines';
+    const STORAGE_HIDDEN_MACHINES_KEY = 'mon_suivi_exercices_retires';
     const STORAGE_MOMENTS_KEY = 'mon_suivi_moments';
     const STORAGE_EFFORTS_KEY = 'mon_suivi_efforts';
     const STORAGE_PHONE_WALKS_KEY = 'mon_suivi_marches_vues';
@@ -3475,7 +3476,8 @@
       "Oiseau machine": "Pájaros en máquina",
       "Extension des jambes": "Extensión de piernas",
       "Flexion des jambes assis": "Curl femoral sentado",
-      "Flexion hanche debout": "Flexión de cadera de pie", "Extension hanche debout": "Extensión de cadera de pie", "Abduction hanche debout": "Abducción de cadera de pie", "Adduction hanche debout": "Aducción de cadera de pie", "Lever le genou": "Subir la rodilla", "Pousser vers l'arrière": "Empujar hacia atrás", "Écarter la jambe": "Separar la pierna", "Ramener la jambe": "Acercar la pierna",
+      "Abaissement de la cuisse": "Bajada del muslo", "Pousser la cuisse vers le bas": "Empujar el muslo hacia abajo", "Retiré de la liste. Pour le remettre : « Ajouter un exercice ».": "Quitado de la lista. Para volver a ponerlo: «Añadir un ejercicio».", "Gardez au moins un exercice dans ce groupe.": "Deje al menos un ejercicio en este grupo.",
+      "Flexion hanche debout": "Flexión de cadera de pie", "Extension hanche debout": "Extensión de cadera de pie", "Abduction hanche debout": "Abducción de cadera de pie", "Adduction hanche debout": "Aducción de cadera de pie",
       "Abduction des hanches": "Abducción de cadera",
       "Adduction des hanches": "Aducción de cadera",
       "Bodyweight Squat": "Sentadilla",
@@ -4726,7 +4728,8 @@
       "Squat avant à la barre": "Barbell front squat", "Squat à la machine Smith": "Smith machine squat", "Squat gobelet": "Goblet squat", "Fentes": "Lunges", "Fentes aux haltères": "Dumbbell lunges",
       "Squat bulgare": "Bulgarian split squat", "Montée sur banc": "Step-ups", "Chaise au mur": "Wall sit", "Flexion des jambes couché": "Lying leg curl", "Soulevé de terre roumain à la barre": "Barbell Romanian deadlift",
       "Soulevé de terre roumain aux haltères": "Dumbbell Romanian deadlift", "Hip thrust à la barre": "Barbell hip thrust", "Pont fessier": "Glute bridge", "Extension de la hanche à la poulie": "Cable hip extension",
-      "Flexion hanche debout": "Standing hip flexion", "Extension hanche debout": "Standing hip extension", "Abduction hanche debout": "Standing hip abduction", "Adduction hanche debout": "Standing hip adduction", "Lever le genou": "Raise the knee", "Pousser vers l'arrière": "Push backward", "Écarter la jambe": "Move the leg out", "Ramener la jambe": "Bring the leg in",
+      "Abaissement de la cuisse": "Thigh press-down", "Pousser la cuisse vers le bas": "Push the thigh down", "Retiré de la liste. Pour le remettre : « Ajouter un exercice ».": "Removed from the list. To put it back: “Add an exercise”.", "Gardez au moins un exercice dans ce groupe.": "Keep at least one exercise in this group.",
+      "Flexion hanche debout": "Standing hip flexion", "Extension hanche debout": "Standing hip extension", "Abduction hanche debout": "Standing hip abduction", "Adduction hanche debout": "Standing hip adduction",
       "Extension de la hanche à la machine": "Machine hip extension", "Balancé kettlebell": "Kettlebell swing", "Marche latérale à l'élastique": "Band lateral walk", "Squat sumo à l'haltère": "Dumbbell sumo squat",
       "Mollets debout à la machine": "Machine standing calf raise", "Mollets assis à la machine": "Machine seated calf raise", "Mollets debout aux haltères": "Dumbbell standing calf raise", "Mollets debout": "Standing calf raise",
       "Planche": "Plank", "Planche latérale": "Side plank", "Redressement assis": "Sit-ups", "Crunch à la machine": "Machine crunch", "Crunch à la poulie": "Cable crunch", "Relevé de jambes suspendu": "Hanging leg raise",
@@ -5649,6 +5652,7 @@
       santeCat: 'medicament',
       weightShowAll: false,
       customMachines: [],
+      hiddenMachines: [],
       templates: [],
       pains: [], // douleurs, voir cleanPains
       setups: {}, // réglages des machines : { nom de l'exercice: texte }
@@ -5740,6 +5744,8 @@
       seuilRepas: { key: STORAGE_GATE_KEY, get: () => state.gate, set: (v) => { state.gate = cleanGate(v); }, merge: (old) => (state.gate.v === null ? cleanGate(old) : state.gate) },
       profile: { key: STORAGE_PROFILE_KEY, get: () => state.profile, set: (v) => { state.profile = isObject(v) ? v : null; }, merge: (old) => state.profile || old },
       customMachines: { key: STORAGE_MACHINES_KEY, get: () => state.customMachines, fits: Array.isArray, set: setCustomMachines, merge: (old) => unionBy('name', state.customMachines, old) },
+      // Exercices de départ retirés de la liste
+      exercicesRetires: { key: STORAGE_HIDDEN_MACHINES_KEY, get: () => state.hiddenMachines, fits: Array.isArray, set: setHiddenMachines, merge: (old) => (state.hiddenMachines.length ? state.hiddenMachines : old) },
       workoutTemplates: { key: STORAGE_TEMPLATES_KEY, get: () => state.templates, fits: Array.isArray, set: setTemplates, merge: (old) => unionBy('name', state.templates, old) },
       waist: { key: STORAGE_WAIST_KEY, get: () => state.waist, fits: Array.isArray, set: setWaist, merge: (old) => unionBy('date', state.waist, old) },
       labs: { key: STORAGE_LABS_KEY, get: () => state.labs, set: setLabs, merge: (old) => {
@@ -9864,11 +9870,7 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
         { name: 'Flexion des jambes assis', sub: 'Seated Leg Curl', svg: 'leg_curl', bodyweight: false },
         { name: 'Abduction des hanches', sub: 'Écarter les jambes', svg: 'hip_abduction', bodyweight: false },
         { name: 'Adduction des hanches', sub: 'Rapprocher les jambes', svg: 'hip_adduction', bodyweight: false },
-        // Machine à hanches debout : une jambe à la fois, quatre mouvements
-        { name: 'Flexion hanche debout', sub: 'Lever le genou', svg: 'Flexion hanche debout', bodyweight: false },
-        { name: 'Extension hanche debout', sub: "Pousser vers l'arrière", svg: 'Extension hanche debout', bodyweight: false },
-        { name: 'Abduction hanche debout', sub: 'Écarter la jambe', svg: 'Abduction hanche debout', bodyweight: false },
-        { name: 'Adduction hanche debout', sub: 'Ramener la jambe', svg: 'Adduction hanche debout', bodyweight: false },
+        { name: 'Abaissement de la cuisse', sub: 'Pousser la cuisse vers le bas', svg: 'Abaissement de la cuisse', bodyweight: false },
         { name: 'Bodyweight Squat', sub: 'Squat poids du corps', svg: 'squat', bodyweight: true }
       ],
       Divers: [] // rempli après la bibliothèque (DIVERS_BASE)
@@ -9972,6 +9974,7 @@ Pont fessier|Glute Bridge|Leg|fes|cor|s 24,73 36,73 56,61 73,55 77,77 46,76 57,7
 Extension de la hanche à la poulie|Cable Glute Kickback|Leg|fes|pou|T 104;C 102,76 36,70;l 58,50 47,61 34,69;s 73,19 69,31 58,50 63,64 60,78 80,40 93,40
 Extension de la hanche à la machine|Glute Kickback Machine|Leg|fes|mac|L 98,14 98,79;P 82,44 92,44;L 90,44 98,44;L 98,20 30,28 26,56;l 58,48 45,54 30,60;P 24,52 30,68;s 78,22 72,33 58,48 62,63 60,78 73,45 84,41
 Extension hanche debout|Standing Hip Extension Multi-hip Kickback fessier|Leg|fes|mac|L 46,79 46,14 74,14 74,79;P 46,81 74,81;L 46,40 26,33;L 74,40 94,33;l 59,50 62,63 60,76;a 63,31 74,37 90,34;s 68,18 65,31 59,50 43,60 35,72 55,40 31,35;b 45,65
+Abaissement de la cuisse|Standing Hip Extension Multi-hip pousser la cuisse vers le bas hanche|Leg|fes|mac|L 46,79 46,14 74,14 74,79;P 46,81 74,81;L 46,40 26,33;L 74,40 94,33;l 59,50 60,63 58,76;a 60,31 48,38 31,35;b 73,58;s 61,18 60,31 59,50 78,49 79,64 73,39 90,34;F 96,48 96,68
 Abduction hanche debout|Standing Hip Abduction Multi-hip|Leg|fes|mac|L 46,79 46,14 74,14 74,79;P 46,81 74,81;L 46,38 24,32;L 74,38 96,32;f 31 51 21,60 29,71 20,38 33,33 3,64 3,76;b 87,58
 Balancé kettlebell|Kettlebell Swing|Leg|fes|ket|s debout 71,37 82,41;K 85,42
 Marche latérale à l'élastique|Lateral Band Walk|Leg|fes|ela|f 32 52 14,64 20,78 13,42 5,47;E 45,67 75,67
@@ -10010,6 +10013,9 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     const DIVERS_BASE = ['Planche', 'Planche latérale', "Chien d'arrêt", 'Chaise contre le mur', 'Mollets tenus sur la pointe', 'Étirement des ischio-jambiers', 'Étirement des fléchisseurs de la hanche', 'Chat-vache']
       .map(name => ({ name, ...customMachineLook({ name }), bodyweight: true }));
     GYM_MACHINES.Divers = DIVERS_BASE;
+    // Exercices de départ de chaque groupe : ceux qu'il a retirés (state.hiddenMachines) n'y sont plus, mais restent dans la bibliothèque
+    const BASE_MACHINES = { ...GYM_MACHINES };
+    const isBaseMachine = (name) => Object.values(BASE_MACHINES).flat().some(m => m.name === name);
     // Position tenue : le champ des répétitions contient des secondes
     const isHold = (name) => Boolean((EX_BY_NAME.get(name) || state.customMachines.find(m => m.name === name) || {}).hold);
     const repUnit = (name) => (isHold(name) ? 's' : 'reps');
@@ -10060,6 +10066,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
         if (c === 'P') return line(p, '#64748b', 6);
         if (c === 'C') return line(p, '#475569', 1.6);
         if (c === 'E') return line(p, '#f97316', 2.6);
+        if (c === 'F') return `${line(p, '#10b981', 3)}<path d="M${p[1][0] - 5} ${p[1][1] - 4} L${p[1][0]} ${p[1][1] + 3} L${p[1][0] + 5} ${p[1][1] - 4}" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`; // flèche vers le bas
         if (c === 'B') return plate(p[0], 9);
         if (c === 'b') return plate(p[0], 5.2);
         if (c === 'D') return bar(p[0][0], p[0][1], 6, 4);
@@ -10102,9 +10109,22 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
           name: String(m.name), split: m.split, bodyweight: Boolean(m.bodyweight),
           ...(Object.hasOwn(EX_MUSCLES, m.muscle) ? { muscle: m.muscle } : {}), ...(Object.hasOwn(EX_EQUIPS, m.equip) ? { equip: m.equip } : {}), ...(m.hold ? { hold: true } : {})
         }));
+      buildGymMachines();
+    }
+    function setHiddenMachines(list) {
+      state.hiddenMachines = [...new Set((Array.isArray(list) ? list : []).filter(n => typeof n === 'string' && isBaseMachine(n)))];
+      buildGymMachines();
+    }
+    function saveHiddenMachines(list) {
+      setHiddenMachines(list);
+      saveSetting('exercicesRetires');
+    }
+    function buildGymMachines() {
       Object.keys(GYM_MACHINES).forEach(k => {
         // Un exercice de Divers déjà ajouté par lui dans un autre groupe y reste, sans doublon
-        const base = k === 'Divers' ? DIVERS_BASE.filter(b => !state.customMachines.some(m => m.name === b.name)) : GYM_MACHINES[k].filter(m => !m.custom);
+        let base = k === 'Divers' ? DIVERS_BASE.filter(b => !state.customMachines.some(m => m.name === b.name)) : BASE_MACHINES[k];
+        const kept = base.filter(b => !state.hiddenMachines.includes(b.name));
+        if (kept.length || state.customMachines.some(m => m.split === k)) base = kept; // un groupe n'est jamais vide
         GYM_MACHINES[k] = base.concat(
           state.customMachines.filter(m => m.split === k)
             .map(m => ({ name: m.name, ...customMachineLook(m), bodyweight: m.bodyweight, custom: true }))
@@ -10186,7 +10206,8 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
         const found = group.find(m => m.name === machineName);
         if (found) return found;
       }
-      return null;
+      const lib = EX_BY_NAME.get(machineName); // retiré de la liste : son dessin reste dans l'historique et les séances
+      return lib ? { name: lib.name, ...customMachineLook(lib), bodyweight: lib.bodyweight } : null;
     }
 
     function heureToMinutes(val) {
@@ -10462,7 +10483,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
             <div class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHTML(m.sub)}</div>
             ${lastBadge}
           </button>
-          ${m.custom ? `<button type="button" data-remove-machine="${escapeHTML(m.name)}" aria-label="Retirer" title="Retirer" class="absolute top-0 right-0 p-2"><span class="flex items-center justify-center w-7 h-7 rounded-full bg-white/90 dark:bg-slate-900/90 text-red-600 dark:text-red-400 shadow-sm text-base font-bold leading-none">×</span></button>` : ''}
+          <button type="button" data-remove-machine="${escapeHTML(m.name)}" aria-label="Retirer" title="Retirer" class="absolute top-0 right-0 p-2"><span class="flex items-center justify-center w-7 h-7 rounded-full bg-white/90 dark:bg-slate-900/90 text-slate-500 dark:text-slate-300 shadow-sm text-base font-bold leading-none">×</span></button>
           </div>
         `;
       }).join('') + `
@@ -10486,7 +10507,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       });
 
       grid.querySelectorAll('[data-remove-machine]').forEach(btn => {
-        btn.addEventListener('click', () => removeCustomMachine(btn.dataset.removeMachine));
+        btn.addEventListener('click', () => removeMachine(btn.dataset.removeMachine));
       });
 
       const currentLast = getLastMachineEntry(state.gymMachine);
@@ -10754,7 +10775,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       ['epa', /^(Développé|Pompes)/, ['tri']],
       ['tri', /^(Dips|Pompes)/, ['pec']],
       ['qua', /squat|^Fentes|^Presse|^Montée/i, ['fes']],
-      ['fes', /^(Hip thrust|Pont|Balancé)/, ['isc']],
+      ['fes', /^(Hip thrust|Pont|Balancé|Abaissement)/, ['isc']],
       ['add', /squat/i, ['qua', 'fes']]
     ];
     function exInfo(name) {
@@ -11140,18 +11161,32 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
 
     // --- Fenêtre « Ajouter un exercice » ---
     const machineModalEl = document.getElementById('modal-machine');
-    function removeCustomMachine(name) {
-      const wasSelected = state.gymMachine === name;
-      saveCustomMachines(state.customMachines.filter(m => m.name !== name));
-      // Le retirer aussi des séances types ; une séance qui ne contient que lui est gardée telle quelle
+    function removeMachine(name) {
+      const split = Object.keys(GYM_MACHINES).find(k => GYM_MACHINES[k].some(m => m.name === name));
+      if (split && GYM_MACHINES[split].length < 2) {
+        showToast('Gardez au moins un exercice dans ce groupe.');
+        return;
+      }
+      const wasSelected = state.gymMachine === name, inLibrary = EX_BY_NAME.has(name);
+      dropFromList(name);
+      // Un exercice créé par lui disparaît : le retirer aussi des séances types ; une séance qui ne contient que lui est gardée
+      // telle quelle. Un exercice de la bibliothèque y garde son dessin : ses séances ne changent pas.
       const without = (t) => t.exercises.filter(x => x.machine !== name);
-      if (state.templates.some(t => without(t).length && without(t).length < t.exercises.length)) {
+      if (!inLibrary && state.templates.some(t => without(t).length && without(t).length < t.exercises.length)) {
         saveTemplates(state.templates.map(t => without(t).length ? { ...t, exercises: without(t) } : t));
         renderTemplates();
       }
       updateGymSplitUI();
       if (wasSelected) prefillFromLastMachine(state.gymMachine);
-      showToast('Exercice retiré, historique gardé');
+      showToast(inLibrary ? 'Retiré de la liste. Pour le remettre : « Ajouter un exercice ».' : 'Exercice retiré, historique gardé');
+    }
+    function dropFromList(name) {
+      if (state.customMachines.some(m => m.name === name)) saveCustomMachines(state.customMachines.filter(m => m.name !== name));
+      else saveHiddenMachines([...state.hiddenMachines, name]);
+    }
+    function putInList(x) {
+      if (state.hiddenMachines.includes(x.name)) saveHiddenMachines(state.hiddenMachines.filter(n => n !== x.name));
+      else saveCustomMachines([...state.customMachines, { name: x.name, split: exSplit(x), bodyweight: x.bodyweight }]);
     }
     function renderCustomMachineList() {
       const el = document.getElementById('custom-machine-list');
@@ -11163,7 +11198,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
         </li>`).join('');
       el.querySelectorAll('[data-del-machine]').forEach(btn => {
         btn.addEventListener('click', () => {
-          removeCustomMachine(state.customMachines[Number(btn.dataset.delMachine)].name);
+          removeMachine(state.customMachines[Number(btn.dataset.delMachine)].name);
           renderCustomMachineList();
         });
       });
@@ -11235,9 +11270,9 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     }
     function toggleExercise(x, card) {
       if (exAdded.includes(x.name)) {
-        // Pas removeCustomMachine : une séance type qui contenait déjà ce nom doit rester intacte
+        // Pas removeMachine : une séance type qui contenait déjà ce nom doit rester intacte
         exAdded = exAdded.filter(n => n !== x.name);
-        saveCustomMachines(state.customMachines.filter(m => m.name !== x.name));
+        dropFromList(x.name);
       } else if (inGrid(x.name)) {
         // Déjà dans la grille : on y va
         const split = Object.keys(GYM_MACHINES).find(k => GYM_MACHINES[k].some(m => m.name.toLowerCase() === x.name.toLowerCase()));
@@ -11247,7 +11282,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
         return;
       } else {
         exAdded.push(x.name);
-        saveCustomMachines([...state.customMachines, { name: x.name, split: exSplit(x), bodyweight: x.bodyweight }]);
+        putInList(x);
       }
       drawExState(card, x);
       card.classList.add('flex');
@@ -11304,8 +11339,9 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       machineModalEl.classList.add('hidden');
       machineModalEl.classList.remove('flex');
       // Le dernier ajouté est choisi, prêt à noter
-      const last = state.customMachines.find(m => m.name === exAdded[exAdded.length - 1]);
-      if (last) selectMachine(last.split, last.name);
+      const last = exAdded[exAdded.length - 1];
+      const split = Object.keys(GYM_MACHINES).find(k => GYM_MACHINES[k].some(m => m.name === last));
+      if (split) selectMachine(split, last);
       else updateGymSplitUI();
       exAdded = [];
     }
@@ -11313,7 +11349,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     document.getElementById('btn-own-machine').addEventListener('click', openOwnMachine);
     document.getElementById('btn-ex-back').addEventListener('click', () => {
       // Un exercice a pu être retiré dans « Exercices ajoutés »
-      exAdded = exAdded.filter(n => state.customMachines.some(m => m.name === n));
+      exAdded = exAdded.filter(inGrid);
       renderExLibrary();
       filterExLibrary();
       showOwnMachine(false);
@@ -11328,6 +11364,13 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       if (!name) return;
       if (inGrid(name)) {
         showToast('Cet exercice existe déjà.');
+        return;
+      }
+      const hidden = state.hiddenMachines.find(n => n.toLowerCase() === name.toLowerCase());
+      if (hidden) { // il l'avait retiré : le remettre, sans en créer un deuxième
+        putInList({ name: hidden });
+        exAdded = [hidden];
+        closeMachineModal();
         return;
       }
       const split = document.getElementById('input-machine-split').value;
@@ -11587,7 +11630,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     let editingTemplateId = null;
     function fillTemplateSets(counts) {
       // Exercices retirés de la grille mais encore présents dans la séance ou le journal du jour
-      const orphans = Object.keys(counts).filter(n => !getMachineMeta(n)).map(name => ({ name, svg: 'custom' }));
+      const orphans = Object.keys(counts).filter(n => !inGrid(n)).map(name => getMachineMeta(name) || { name, svg: 'custom' });
       const all = Object.entries(GYM_MACHINES).concat(orphans.length ? [['Autre', orphans]] : []);
       document.getElementById('template-exercises').innerHTML = all.map(([split, list]) => `
         <div class="text-xs font-bold text-slate-500 dark:text-slate-400 pt-2">${split}</div>
@@ -11883,7 +11926,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       for (const [k, list] of Object.entries(GYM_MACHINES)) {
         if (list.some(m => m.name === w.machine)) return k;
       }
-      return null;
+      return EX_BY_NAME.get(w.machine)?.split || null; // retiré de la liste
     }
 
     function getDayVolume(dateISO) {
@@ -12048,6 +12091,8 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     const GYM_DAYS_MAX = 5, MUSCLE_MIN_SETS = 3, STEPS_GOAL = 8000;
     // Muscles proposés s'ils ont été oubliés, les plus gros d'abord, et l'exercice cité si aucun n'a encore été noté
     const MUSCLE_FIRST_EX = { qua: 'Presse à cuisses', isc: 'Flexion des jambes assis', fes: 'Abduction des hanches', dos: 'Tirage horizontal', pec: 'Développé assis', epa: 'Développé épaules', abd: 'Planche', mol: 'Mollets debout', bic: 'Curl aux haltères', tri: 'Extension à la poulie' };
+    // Retiré de la liste : proposer plutôt un autre exercice du même muscle qui y est
+    const firstExercise = (k) => (state.hiddenMachines.includes(MUSCLE_FIRST_EX[k]) && Object.values(GYM_MACHINES).flat().find(m => EX_BY_NAME.get(m.name)?.muscle === k)?.name) || MUSCLE_FIRST_EX[k];
     let reportWeek = null; // lundi choisi ; null = la semaine la plus utile aujourd'hui
 
     const gymRows = (from, to) => state.entrainement.filter(w => w.type === 'Musculation' && w.machine && w.date >= from && w.date <= to);
@@ -12148,8 +12193,8 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
           const sore = (m) => Boolean(painFor(m, shiftDateISO(monday, 7)));
           const known = state.entrainement.filter(w => w.type === 'Musculation' && w.machine && w.date <= shiftDateISO(monday, 6) && exInfo(w.machine).muscle === k && !sore(w.machine))
             .reduce((a, b) => (!a || b.date >= a.date ? b : a), null);
-          if (!known && sore(MUSCLE_FIRST_EX[k])) return;
-          goals.push({ key: k, machine: known ? known.machine : MUSCLE_FIRST_EX[k], muscle: k, target: MUSCLE_MIN_SETS, value: (x) => x.muscles[k] || 0 });
+          if (!known && sore(firstExercise(k))) return;
+          goals.push({ key: k, machine: known ? known.machine : firstExercise(k), muscle: k, target: MUSCLE_MIN_SETS, value: (x) => x.muscles[k] || 0 });
         });
       return goals;
     }
