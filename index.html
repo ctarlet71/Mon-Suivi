@@ -1825,7 +1825,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.130</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.131</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -9615,9 +9615,9 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
       syncFoodMacros();
       renderGate();
       const dayItems = state.nourriture.filter(f => f.date === state.foodDate);
-      // Mangés : du matin au soir, selon l'heure et non l'ordre de saisie ; sans heure, à la fin
+      // Mangés : le plus récent en haut, selon l'heure ; à la même heure, le dernier noté d'abord ; sans heure, à la fin
       const eatenItems = dayItems.filter(f => f.statut !== 'prevu')
-        .sort((a, b) => (heureToMinutes(a.heure) ?? 1440) - (heureToMinutes(b.heure) ?? 1440));
+        .sort((a, b) => (heureToMinutes(a.heure) ?? -1) - (heureToMinutes(b.heure) ?? -1)).reverse();
       // Menus prévus : le jour affiché et les 2 suivants
       const momentRank = { 'Déjeuner': 1, 'Dîner': 2, 'Collation': 3, 'Souper': 4 };
       const plannedDays = [0, 1, 2].map(n => shiftDateISO(state.foodDate, n));
@@ -13582,7 +13582,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
       }
 
       document.getElementById('cgm-meals').innerHTML = meals.length && pts.length ? `<div class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Effet des repas</div>
-        <ul class="divide-y divide-slate-100 dark:divide-slate-800">${mealPeriods(date).map(m => {
+        <ul class="divide-y divide-slate-100 dark:divide-slate-800">${mealPeriods(date).reverse().map(m => { // le plus récent en haut, comme le journal
           const e = mealEffect(m);
           const ok = e && !e.tooLong;
           const id = `${date}T${m.t}`;
