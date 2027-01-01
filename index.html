@@ -1836,7 +1836,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.142</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.143</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1989,6 +1989,18 @@
               </div>
               <button id="btn-export-start" type="button" class="w-full py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold transition-colors"></button>
             </div>
+          </div>
+        </div>
+        <div id="watch-card" class="hidden">
+          <button type="button" data-pli="p-montre" aria-expanded="false" aria-controls="pli-p-montre" class="w-full min-h-[58px] py-2 flex items-center gap-3 text-left">
+            <span class="text-xl" aria-hidden="true">⌚</span>
+            <span class="flex-1 min-w-0"><span class="block text-sm font-semibold text-slate-800 dark:text-slate-100">Ma montre</span><span class="block text-xs text-slate-500 dark:text-slate-400"><span id="watch-sum"></span> <span id="watch-name" data-noi18n></span></span></span>
+            <span aria-hidden="true" class="pli-fleche text-slate-400">▾</span>
+          </button>
+          <div id="pli-p-montre" class="hidden pb-4 space-y-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p>Sur la montre : vos intervalles avec le pouls, vos séances de gym et votre dernière glycémie. Ce que vous y notez arrive ici à l'ouverture de Mon Suivi sur le téléphone.</p>
+            <p id="watch-got" class="font-semibold empty:hidden"></p>
+            <button id="btn-watch" type="button" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition-colors">Mettre la montre à jour</button>
           </div>
         </div>
         <div>
@@ -2798,6 +2810,16 @@
       "Aucun objectif reconnu. Dites ce que vous voulez faire et quels jours.": "Ningún objetivo reconocido. Diga qué quiere hacer y qué días.",
       "L'IA n'a pas pu lire l'objectif.": "La IA no pudo leer el objetivo.",
       "Marches et exercices": "Caminatas y ejercicios",
+      "Ma montre": "Mi reloj",
+      "Demande l'app Android 1.12": "Requiere la app Android 1.12",
+      "Reliée": "Conectado",
+      "App à installer sur la montre": "App por instalar en el reloj",
+      "Aucune montre trouvée": "Ningún reloj encontrado",
+      "Sur la montre : vos intervalles avec le pouls, vos séances de gym et votre dernière glycémie. Ce que vous y notez arrive ici à l'ouverture de Mon Suivi sur le téléphone.": "En el reloj: sus intervalos con el pulso, sus sesiones de gimnasio y su última glucosa. Lo que anota allí llega aquí al abrir Mon Suivi en el teléfono.",
+      "Mettre la montre à jour": "Actualizar el reloj",
+      "Envoyé à la montre": "Enviado al reloj",
+      "⌚ Reçu de votre montre": "⌚ Recibido de su reloj",
+      "Dernière séance": "Última sesión",
       "Envoi vers Samsung Health": "Envío a Samsung Health",
       "Repas et nutriments": "Comidas y nutrientes",
       "Poids et gras": "Peso y grasa",
@@ -3972,6 +3994,7 @@
       [/^(\d+) × \(([^,]+) de course\)$/, (m) => `${m[1]} × (${m[2]} de carrera)`],
       [/^([\d min]+s?) de marche, ([\d min]+s?) de course$/, (m) => `${m[1]} de caminata, ${m[2]} de carrera`],
       [/^(\d+ min \d+|\d+ s) de course$/, (m) => `${m[1]} de carrera`],
+      [/^Dernière note reçue à (.+)$/, (m) => `Última nota recibida a las ${m[1]}`],
       [/^([\d.,]+) min de course : (.+)$/, (m) => `${m[1]} min de carrera: ${m[2]}`],
       [/^Intervalles : course ([\d:× +]+), marche ([\d:]+)$/, (m) => `Intervalos: carrera ${m[1]}, caminata ${m[2]}`],
       [/^(\d+) min à (\d+) bpm et plus, (\d+) min à (\d+) bpm et plus$/, (m) => `${m[1]} min a ${m[2]} bpm o más, ${m[3]} min a ${m[4]} bpm o más`],
@@ -4454,6 +4477,16 @@
       "Aucun objectif reconnu. Dites ce que vous voulez faire et quels jours.": "No goal recognized. Say what you want to do and on which days.",
       "L'IA n'a pas pu lire l'objectif.": "AI couldn't read the goal.",
       "Marches et exercices": "Walks and exercise",
+      "Ma montre": "My watch",
+      "Demande l'app Android 1.12": "Requires Android app 1.12",
+      "Reliée": "Connected",
+      "App à installer sur la montre": "App not installed on the watch yet",
+      "Aucune montre trouvée": "No watch found",
+      "Sur la montre : vos intervalles avec le pouls, vos séances de gym et votre dernière glycémie. Ce que vous y notez arrive ici à l'ouverture de Mon Suivi sur le téléphone.": "On the watch: your intervals with your pulse, your gym sessions and your latest glucose. What you log there arrives here when you open Mon Suivi on your phone.",
+      "Mettre la montre à jour": "Update the watch",
+      "Envoyé à la montre": "Sent to the watch",
+      "⌚ Reçu de votre montre": "⌚ Received from your watch",
+      "Dernière séance": "Last session",
       "Envoi vers Samsung Health": "Sending to Samsung Health",
       "Repas et nutriments": "Meals and nutrients",
       "Poids et gras": "Weight and body fat",
@@ -5105,6 +5138,7 @@
       [/^(\d+) × \(([^,]+) de course\)$/, (m) => `${m[1]} × (${m[2]} running)`],
       [/^([\d min]+s?) de marche, ([\d min]+s?) de course$/, (m) => `${m[1]} walking, ${m[2]} running`],
       [/^(\d+ min \d+|\d+ s) de course$/, (m) => `${m[1]} running`],
+      [/^Dernière note reçue à (.+)$/, (m) => `Last entry received at ${m[1]}`],
       [/^([\d.,]+) min de course : (.+)$/, (m) => `${m[1]} min of running: ${m[2]}`],
       [/^Intervalles : course ([\d:× +]+), marche ([\d:]+)$/, (m) => `Intervals: run ${m[1]}, walk ${m[2]}`],
       [/^(\d+) min à (\d+) bpm et plus, (\d+) min à (\d+) bpm et plus$/, (m) => `${m[1]} min at ${m[2]} bpm and up, ${m[3]} min at ${m[4]} bpm and up`],
@@ -5914,6 +5948,7 @@
     function saveSetting(id) {
       storeSetting(id);
       syncParamToSheets(id, SETTINGS[id].get());
+      queueWatch();
     }
 
     // Chaque chose est lue à part : une valeur abîmée ne perd qu'elle, et la synchro la ramène de la feuille. Lues d'un
@@ -5979,6 +6014,7 @@
         console.error('Erreur sauvegarde localStorage:', e);
       }
       queueExport();
+      queueWatch();
     }
 
     // ==========================================
@@ -7186,6 +7222,7 @@
     function updateGymUnitUI() {
       document.getElementById('gym-unit-toggle').innerHTML = gymUnitToggle();
       document.getElementById('input-gym-unit').value = state.gymUnit;
+      queueWatch();
     }
     // Une charge pas encore enregistrée suit l'unité. La valeur d'origine est retenue : 100 lbs, 45.4 kg, puis encore 100 lbs
     const shownLoads = {};
@@ -11850,6 +11887,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     restSelEl.addEventListener('change', () => {
       localStorage.setItem(STORAGE_REST_KEY, restSelEl.value);
       if (restSelEl.value === '0') stopRest();
+      queueWatch();
     });
 
     // Chronomètre des positions tenues : 5 secondes pour se placer, puis les secondes s'écrivent dans la case.
@@ -13315,6 +13353,7 @@ ${canRepeat(item) ? `<button data-repeat-workout="${item.id}" type="button" clas
     function saveCgm() {
       try {
         localStorage.setItem(STORAGE_CGM_KEY, JSON.stringify({ cgm: state.cgm, pas: state.pas }));
+        queueWatch();
       } catch (e) {
         console.error('Glycémie en continu trop volumineuse pour cet appareil:', e);
       }
@@ -16588,6 +16627,130 @@ ${facts}` }] }] }, 25000);
     document.getElementById('btn-export-all').addEventListener('click', () => { showToast('Tout est renvoyé'); sendExport(true); });
     renderExport();
     if (canExport()) ANDROID.etatEnvoi();
+
+    // --- App de la montre (app Android 1.12 et app montre 1.0) ---
+    // La page donne à la montre ce qu'il lui faut (séances, prochains intervalles, unités, langue), puis enregistre ce qui y a été
+    // noté. Une note attend dans le téléphone jusqu'à ce que la page la confirme : relue deux fois, elle n'est notée qu'une fois.
+    const canWatch = () => Boolean(ANDROID?.donnerMontre);
+    const WATCH_ID = /^mo-\w+$/;
+    let watchState = null; // { montre: nom ou '', app: installée }
+    let watchLast = '', watchSugar = '', watchTimer = null, watchGot = '';
+    function watchExercise(machine, sets) {
+      const today = getTodayISO(), rows = state.entrainement.filter(w => w.type === 'Musculation' && w.machine === machine && Number(w.reps) > 0);
+      const mine = rows.filter(w => w.date === today).sort(sortByDateTime).at(-1), before = rows.reduce((d, w) => (w.date < today && w.date > d ? w.date : d), '');
+      const old = rows.filter(w => w.date === before).sort(sortByDateTime), s = mine ? null : suggestLoad(machine), from = mine || old[0];
+      const load = s ? s.weight : from ? workoutWeight(from) : 0, light = load < (state.gymUnit === 'kg' ? 10 : 20);
+      return { m: machine, nom: tr(machine), series: sets, poids: load, reps: s ? s.reps : from ? Number(from.reps) : 10, unite: state.gymUnit,
+        pas: state.gymUnit === 'kg' ? (light ? 1 : 2.5) : light ? 2.5 : 5, cote: isSided(machine), tenu: isHold(machine), avant: old.length ? setsSummary(old) : '',
+        faites: ['', 'g', 'd'].map(k => rowsOn('entrainement', today).filter(w => w.machine === machine && (w.cote || '') === k).reduce((n, w) => n + (Number(w.series) || 0), 0)) };
+    }
+    // Dernière journée de musculation avant aujourd'hui, proposée même sans séance type
+    function watchLastSession() {
+      const today = getTodayISO(), gym = state.entrainement.filter(w => w.type === 'Musculation' && w.machine && w.date < today && Number(w.reps) > 0);
+      const date = gym.reduce((d, w) => (w.date > d ? w.date : d), '');
+      const names = [...new Set(gym.filter(w => w.date === date).sort(sortByDateTime).map(w => w.machine))];
+      return names.length ? [{ id: 'derniere', nom: tr('Dernière séance'), ex: names.slice(0, 15).map(m => watchExercise(m, Math.min(10, Math.max(1, setsDoneOn(date, m))))) }] : [];
+    }
+    function watchPlan() {
+      const today = getTodayISO(), g = state.goals.list.find(x => x.kind === 'intervalles' && !x.pause && (!x.fin || x.fin >= today));
+      return { langue: APP_LANG, jour: today, glycemie: GLU_UNIT === 'mg/dL' ? 'mgdl' : 'mmol', repos: getRestSecs(),
+        vus: state.entrainement.filter(w => w.date === today && WATCH_ID.test(w.id)).map(w => w.id),
+        seances: [...state.templates.slice(0, 20).map(t => ({ id: t.id, nom: t.name, ex: t.exercises.slice(0, 20).map(x => watchExercise(x.machine, x.sets)) })), ...watchLastSession()],
+        intervalles: g ? { id: g.id, pouls: g.base.pouls, blocs: planSteps(intervalState(g).plan).map(s => [s.kind, s.secs]) } : null };
+    }
+    // Les trois dernières heures et demie, en millisecondes : la montre calcule l'âge et la tendance
+    function watchGlucose() {
+      const today = getTodayISO(), [y, m, d] = today.split('-').map(Number), now = nowMinutes();
+      return cgmBetween(today, now - 210, now).map(x => [new Date(y, m - 1, d, 0, x.t).getTime(), x.v]);
+    }
+    function sendWatch() {
+      if (!canWatch()) return;
+      const plan = JSON.stringify(watchPlan()), sugar = JSON.stringify(watchGlucose());
+      if (plan !== watchLast) { watchLast = plan; ANDROID.donnerMontre(plan); }
+      if (`${getSyncUrl()}|${sugar}` !== watchSugar) { watchSugar = `${getSyncUrl()}|${sugar}`; ANDROID.donnerGlycemie(getSyncUrl(), JSON.stringify({ lectures: JSON.parse(sugar), lu: Date.now() })); }
+    }
+    function queueWatch() {
+      if (!canWatch()) return;
+      clearTimeout(watchTimer);
+      watchTimer = setTimeout(sendWatch, 2000);
+    }
+
+    // Série notée sur la montre. Déjà là : seulement l'effort touché après coup, ou son annulation
+    function addWatchSet(n) {
+      const old = state.entrainement.find(w => w.id === n.id);
+      if (n.annule) {
+        if (!old) return false;
+        state.entrainement = state.entrainement.filter(w => w !== old);
+        pushToSheets({ action: 'delete', sheet: 'Entrainement', id: n.id });
+        return true;
+      }
+      if (!old) {
+        const machine = String(n.m || '').trim().slice(0, 120), reps = Math.round(Number(n.reps)), poids = Number(n.poids) || 0;
+        if (!machine || !(reps >= 1 && reps <= 600) || !(poids >= 0 && poids <= 2000)) return false;
+        const row = { id: n.id, date: n.date, heure: n.heure, type: 'Musculation', categorie: getWorkoutCategory({ machine }) || '', machine,
+          poids, unite: poids > 0 ? (n.unite === 'kg' ? 'kg' : 'lbs') : '', series: 1, reps, duree: 0, pas: 0, cote: Object.hasOwn(SIDES, n.cote) ? n.cote : '', note: '' };
+        state.entrainement.push(row);
+        pushToSheets({ action: 'add', sheet: 'Entrainement', row });
+      }
+      return true;
+    }
+    // Séance d'intervalles faite avec la montre : mêmes règles que le minuteur de la page, avec le pouls lu en direct
+    function addWatchRun(n) {
+      const secs = (l) => listOf(l).map(Number).filter(v => v >= 1 && v <= 7200).map(Math.round).slice(0, 60), p = { runs: secs(n.courses), walks: secs(n.marches) };
+      const duree = Math.round(Number(n.duree)), at = { date: n.date, heure: n.heure, duree, exact: true };
+      if (!p.runs.length || !(duree >= 1 && duree <= 600) || !Object.hasOwn(GOAL_EFFORTS, n.effort)) return false;
+      // Déjà notée, par la montre ou à la main
+      if (state.entrainement.some(w => w.id === n.id || (isInterval(w) && overlapsActivity(w, at)))) return false;
+      const bpm = listOf(n.bpm).map(Number).filter(v => v >= 30 && v <= 250), goal = state.goals.list.find(g => g.id === n.objectif) || state.goals.list.find(g => g.kind === 'intervalles');
+      const found = watchRow(at), was = String(found?.note || '').split(' · ').filter(x => x && !(bpm.length && (/^\d+ bpm en moyenne/.test(x) || PULSE_NOTE.test(x))));
+      const note = [...was, intervalNote(p, n.effort), ...(bpm.length ? [`${Math.round(sumOf(bpm) / bpm.length)} bpm en moyenne, ${Math.max(...bpm)} au plus`, pulseNote(bpm, goal?.base.pouls || [PULSE_LOW, PULSE_LOW + 5])] : [])].join(' · ');
+      if (found) Object.assign(found, { type: 'Cardio', categorie: 'Soutenu', note });
+      else state.entrainement.push({ id: n.id, date: n.date, heure: n.heure, type: 'Cardio', categorie: 'Soutenu', machine: '', poids: 0, unite: '', series: 0, reps: 0, duree, pas: 0, note });
+      const row = found || state.entrainement.at(-1);
+      // Le pouls de la montre, minute par minute, est complet : celui de Samsung Health ne le remplace pas
+      if (bpm.length) { efforts.vus[row.id] = { d: row.date, c: 1, m: 1 }; saveEfforts(); }
+      pushToSheets({ action: found ? 'update' : 'add', sheet: 'Entrainement', row });
+      return true;
+    }
+    window.recevoirMontre = (list) => {
+      const today = getTodayISO(), effort = { ...state.recovery.effort };
+      let changed = 0, felt = false;
+      listOf(list).filter(n => isObject(n) && WATCH_ID.test(n.id) && ISO_DAY.test(n.date) && n.date <= today && /^([01]\d|2[0-3])h[0-5]\d$/.test(n.heure)).forEach(n => {
+        if (n.g === 'intervalles') { if (addWatchRun(n)) changed++; return; }
+        if (n.g !== 'serie' || !addWatchSet(n)) return;
+        changed++;
+        if (!n.annule && Object.hasOwn(EFFORTS, n.effort) && effort[n.id] !== n.effort) { effort[n.id] = n.effort; felt = true; }
+      });
+      if (felt) saveRecovery({ ...state.recovery, effort });
+      if (changed) {
+        saveLocalData();
+        renderAll();
+        watchGot = new Date().toLocaleTimeString(APP_LOCALE, { hour: '2-digit', minute: '2-digit' });
+        showToast('⌚ Reçu de votre montre');
+      }
+      // Confirmées même refusées : une note abîmée reviendrait sans fin
+      ANDROID.montreRecue(JSON.stringify(listOf(list).map(n => ({ uri: n.uri, lu: n.lu }))));
+      renderWatch();
+    };
+    window.recevoirEtatMontre = (r) => { watchState = r; renderWatch(); };
+    function renderWatch() {
+      document.getElementById('watch-card').classList.toggle('hidden', !ANDROID);
+      if (!ANDROID) return;
+      const s = watchState;
+      document.getElementById('watch-sum').textContent = !canWatch() ? "Demande l'app Android 1.12" : !s ? '…' : s.app ? 'Reliée' : s.montre ? "App à installer sur la montre" : 'Aucune montre trouvée';
+      document.getElementById('watch-name').textContent = s?.montre || '';
+      document.getElementById('watch-got').textContent = watchGot ? `Dernière note reçue à ${watchGot}` : '';
+      document.getElementById('btn-watch').classList.toggle('hidden', !canWatch());
+    }
+    document.getElementById('btn-watch').addEventListener('click', () => {
+      watchLast = watchSugar = '';
+      sendWatch();
+      ANDROID.etatMontre();
+      ANDROID.lireMontre();
+      showToast('Envoyé à la montre');
+    });
+    renderWatch();
+    if (canWatch()) ANDROID.etatMontre();
     let pendingImport = null;
     function closeImport() {
       pendingImport = null;
@@ -22468,6 +22631,7 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
       updateFoodDateUI();
       updateSanteDateUI();
       renderAll();
+      queueWatch();
     }
 
     // --- Nouvelle version en ligne ---
@@ -22536,6 +22700,8 @@ Format : texte simple, **gras** permis, listes avec « - ». Pas de tableau ni d
         refreshConstantesDateTimeDefault();
         switchTab('poids');
         renderAll();
+        queueWatch();
+        if (canWatch()) ANDROID.lireMontre();
         // Rappel touché dans les notifications du téléphone
         if (location.hash === '#objectifs') { history.replaceState(null, '', location.pathname); toggleGoals(true); }
 
