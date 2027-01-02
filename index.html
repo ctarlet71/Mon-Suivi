@@ -1865,7 +1865,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.144</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.145</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2027,7 +2027,7 @@
             <span aria-hidden="true" class="pli-fleche text-slate-400">▾</span>
           </button>
           <div id="pli-p-montre" class="hidden pb-4 space-y-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-            <p>Sur la montre : vos intervalles avec le pouls, vos séances de gym et votre dernière glycémie. Ce que vous y notez arrive ici à l'ouverture de Mon Suivi sur le téléphone.</p>
+            <p>Sur la montre : vos chiffres du jour (poids, calories, glucides, pression), vos intervalles avec le pouls, vos séances de gym et votre dernière glycémie. Ce que vous y notez arrive ici à l'ouverture de Mon Suivi sur le téléphone.</p>
             <p id="watch-got" class="font-semibold empty:hidden"></p>
             <button id="btn-watch" type="button" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition-colors">Mettre la montre à jour</button>
           </div>
@@ -2932,7 +2932,7 @@
       "Reliée": "Conectado",
       "App à installer sur la montre": "App por instalar en el reloj",
       "Aucune montre trouvée": "Ningún reloj encontrado",
-      "Sur la montre : vos intervalles avec le pouls, vos séances de gym et votre dernière glycémie. Ce que vous y notez arrive ici à l'ouverture de Mon Suivi sur le téléphone.": "En el reloj: sus intervalos con el pulso, sus sesiones de gimnasio y su última glucosa. Lo que anota allí llega aquí al abrir Mon Suivi en el teléfono.",
+      "Sur la montre : vos chiffres du jour (poids, calories, glucides, pression), vos intervalles avec le pouls, vos séances de gym et votre dernière glycémie. Ce que vous y notez arrive ici à l'ouverture de Mon Suivi sur le téléphone.": "En el reloj: sus cifras del día (peso, calorías, carbohidratos, presión), sus intervalos con el pulso, sus sesiones de gimnasio y su última glucosa. Lo que anota allí llega aquí al abrir Mon Suivi en el teléfono.",
       "Mettre la montre à jour": "Actualizar el reloj",
       "Envoyé à la montre": "Enviado al reloj",
       "⌚ Reçu de votre montre": "⌚ Recibido de su reloj",
@@ -4622,7 +4622,7 @@
       "Reliée": "Connected",
       "App à installer sur la montre": "App not installed on the watch yet",
       "Aucune montre trouvée": "No watch found",
-      "Sur la montre : vos intervalles avec le pouls, vos séances de gym et votre dernière glycémie. Ce que vous y notez arrive ici à l'ouverture de Mon Suivi sur le téléphone.": "On the watch: your intervals with your pulse, your gym sessions and your latest glucose. What you log there arrives here when you open Mon Suivi on your phone.",
+      "Sur la montre : vos chiffres du jour (poids, calories, glucides, pression), vos intervalles avec le pouls, vos séances de gym et votre dernière glycémie. Ce que vous y notez arrive ici à l'ouverture de Mon Suivi sur le téléphone.": "On the watch: today's numbers (weight, calories, carbs, blood pressure), your intervals with your pulse, your gym sessions and your latest glucose. What you log there arrives here when you open Mon Suivi on your phone.",
       "Mettre la montre à jour": "Update the watch",
       "Envoyé à la montre": "Sent to the watch",
       "⌚ Reçu de votre montre": "⌚ Received from your watch",
@@ -7348,6 +7348,7 @@
       updateUnitUI();
       renderWeights();
       renderHome();
+      queueWatch();
     }
     document.getElementById('unit-lbs').addEventListener('click', () => setUnit('lbs'));
     document.getElementById('unit-kg').addEventListener('click', () => setUnit('kg'));
@@ -16768,8 +16769,8 @@ ${facts}` }] }] }, 25000);
     renderExport();
     if (canExport()) ANDROID.etatEnvoi();
 
-    // --- App de la montre (app Android 1.12 et app montre 1.0) ---
-    // La page donne à la montre ce qu'il lui faut (séances, prochains intervalles, unités, langue), puis enregistre ce qui y a été
+    // --- App de la montre (app Android 1.12 et app montre 1.1) ---
+    // La page donne à la montre ce qu'il lui faut (séances, prochains intervalles, chiffres du jour, unités, langue), puis enregistre ce qui y a été
     // noté. Une note attend dans le téléphone jusqu'à ce que la page la confirme : relue deux fois, elle n'est notée qu'une fois.
     const canWatch = () => Boolean(ANDROID?.donnerMontre);
     const WATCH_ID = /^mo-\w+$/;
@@ -16791,9 +16792,18 @@ ${facts}` }] }] }, 25000);
       const names = [...new Set(gym.filter(w => w.date === date).sort(sortByDateTime).map(w => w.machine))];
       return names.length ? [{ id: 'derniere', nom: tr('Dernière séance'), ex: names.slice(0, 15).map(m => watchExercise(m, Math.min(10, Math.max(1, setsDoneOn(date, m))))) }] : [];
     }
+    // Écran « Aujourd'hui » de la montre : les mêmes nombres que le résumé du jour, la dernière pesée et la dernière pression
+    function watchToday() {
+      const today = getTodayISO(), t = state.macroTargets, eaten = state.nourriture.filter(f => f.date === today && f.statut !== 'prevu');
+      const sum = (val) => Math.round(eaten.reduce((n, f) => n + val(f), 0));
+      const w = [...state.poids].sort(byWeighTime).at(-1), c = state.constantes.filter(x => Number(x.systolique) > 0 && Number(x.diastolique) > 0).sort(sortByDateTime).at(-1);
+      return { repas: eaten.length, jeune: eaten.some(f => f.jeune), cal: [sum(f => Number(f.calories) || 0), t.cals || 0], glu: [sum(countedCarbs), t.carbs || 0], net: Boolean(t.net),
+        poids: w ? { v: Math.round(convertWeight(w.valeur, w.unite, state.unit) * 10) / 10, u: state.unit, d: w.date } : null,
+        pression: c ? { s: Number(c.systolique), d: Number(c.diastolique), n: classifyBP(c.systolique, c.diastolique).level, j: c.date, h: normalizeTime(c.heure) || '' } : null };
+    }
     function watchPlan() {
       const today = getTodayISO(), g = state.goals.list.find(x => x.kind === 'intervalles' && !x.pause && (!x.fin || x.fin >= today));
-      return { langue: APP_LANG, jour: today, glycemie: GLU_UNIT === 'mg/dL' ? 'mgdl' : 'mmol', repos: getRestSecs(),
+      return { langue: APP_LANG, jour: today, glycemie: GLU_UNIT === 'mg/dL' ? 'mgdl' : 'mmol', repos: getRestSecs(), moi: watchToday(),
         vus: state.entrainement.filter(w => w.date === today && WATCH_ID.test(w.id)).map(w => w.id),
         seances: [...state.templates.slice(0, 20).map(t => ({ id: t.id, nom: t.name, ex: t.exercises.slice(0, 20).map(x => watchExercise(x.machine, x.sets)) })), ...watchLastSession()],
         intervalles: g ? { id: g.id, pouls: g.base.pouls, blocs: planSteps(intervalState(g).plan).map(s => [s.kind, s.secs]) } : null };
