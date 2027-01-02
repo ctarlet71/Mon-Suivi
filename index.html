@@ -1854,7 +1854,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.149</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.150</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -3409,7 +3409,7 @@
       "Rowing penché à la barre": "Remo inclinado con barra", "Rowing à un bras à l'haltère": "Remo a un brazo con mancuerna", "Rowing T-bar": "Remo en barra T",
       "Rowing inversé": "Remo invertido", "Rowing à l'élastique": "Remo con banda elástica", "Soulevé de terre": "Peso muerto",
       "Haussement d'épaules": "Encogimiento de hombros", "Pull-over à la poulie": "Pullover en polea", "Extension lombaire au banc": "Extensión lumbar en banco",
-      "Superman": "Superman", "Développé militaire à la barre": "Press militar con barra", "Développé épaules aux haltères": "Press de hombros con mancuernas",
+      "Flexion du tronc debout": "Buenos días de pie", "Bas du dos · Poids du corps": "Parte baja de la espalda · Peso corporal", "Superman": "Superman", "Développé militaire à la barre": "Press militar con barra", "Développé épaules aux haltères": "Press de hombros con mancuernas",
       "Élévations latérales aux haltères": "Elevaciones laterales con mancuernas", "Élévations latérales à la poulie": "Elevaciones laterales en polea", "Élévations latérales à la machine": "Elevaciones laterales en máquina",
       "Élévations frontales aux haltères": "Elevaciones frontales con mancuernas", "Pompes piquées": "Flexiones en pica", "Oiseau aux haltères": "Pájaros con mancuernas",
       "Tirage au visage": "Jalón a la cara", "Écarté à l'élastique": "Aperturas con banda elástica", "Curl à la barre": "Curl con barra",
@@ -5032,7 +5032,7 @@
       "Pull-over à l'haltère": "Dumbbell pullover", "Tirage vertical prise serrée": "Close-grip lat pulldown", "Tractions": "Pull-ups", "Tractions supination": "Chin-ups", "Tractions assistées": "Assisted pull-ups",
       "Tirage horizontal à la poulie": "Seated cable row", "Rowing penché à la barre": "Bent-over barbell row", "Rowing à un bras à l'haltère": "One-arm dumbbell row", "Rowing T-bar": "T-bar row", "Rowing inversé": "Inverted row",
       "Rowing à l'élastique": "Band row", "Soulevé de terre": "Deadlift", "Haussement d'épaules": "Shrugs", "Pull-over à la poulie": "Cable pullover", "Extension lombaire au banc": "Back extension on bench",
-      "Superman": "Superman", "Développé militaire à la barre": "Barbell overhead press", "Développé épaules aux haltères": "Dumbbell shoulder press", "Élévations latérales aux haltères": "Dumbbell lateral raises",
+      "Flexion du tronc debout": "Standing good morning", "Bas du dos · Poids du corps": "Lower back · Body weight", "Superman": "Superman", "Développé militaire à la barre": "Barbell overhead press", "Développé épaules aux haltères": "Dumbbell shoulder press", "Élévations latérales aux haltères": "Dumbbell lateral raises",
       "Élévations latérales à la poulie": "Cable lateral raises", "Élévations latérales à la machine": "Machine lateral raises", "Élévations frontales aux haltères": "Dumbbell front raises", "Pompes piquées": "Pike push-ups",
       "Oiseau aux haltères": "Dumbbell reverse fly", "Tirage au visage": "Face pull", "Écarté à l'élastique": "Band pull-apart", "Curl à la barre": "Barbell curl", "Curl aux haltères": "Dumbbell curl",
       "Curl marteau": "Hammer curl", "Curl à la poulie": "Cable curl", "Curl au pupitre": "Preacher curl", "Curl incliné aux haltères": "Incline dumbbell curl", "Curl concentré": "Concentration curl",
@@ -8283,7 +8283,7 @@
       [/^(Tractions|Relevé de jambes suspendu)/, .95, .0058, /^Relevé/, .35], [/^Rowing inversé/, .6, .0058], [/^Dips aux barres/, .95, .0077], [/^Dips sur banc/, .5, .0077],
       [/^(Presse|Hack)/, 0, .0055], [/squat|^Fentes|^Montée/i, .88, .0089], [/^Soulevé de terre/, .5, .0089], [/^Hip thrust|^Pont/, .4, .0055], [/^Balancé/, .3, .0089],
       [/^Extension des jambes/, 0, .0148], [/^Flexion des jambes/, 0, .0122], [/^Mollets assis/, 0, .003], [/^Mollets/, .95, .003],
-      [/^(Extension lombaire|Superman)/, .5, .0055], [/^Développé (couché|assis)/, 0, .0077], [/^Développé/, 0, .0122], [/^(Écarté|Élévations|Oiseau)/, 0, .0122]
+      [/^(Extension lombaire|Flexion du tronc|Superman)/, .5, .0055], [/^Développé (couché|assis)/, 0, .0077], [/^Développé/, 0, .0122], [/^(Écarté|Élévations|Oiseau)/, 0, .0122]
     ];
     // Sinon, selon le muscle : [part du corps si l'exercice se fait au poids du corps, coef]
     const LIFT_MUSCLES = { pec: [.64, .0077], dos: [.6, .0058], epa: [.64, .0122], bic: [.6, .0186], tri: [.5, .0122], qua: [.88, .0089], isc: [.5, .0122], fes: [.4, .0055], add: [.4, .0055], mol: [.95, .003], abd: [.35, .0077] };
@@ -10272,7 +10272,8 @@ ${todo.map(f => `- id="${f.id}" : ${f.aliment} (${f.glucides} g glucides, ${f.pr
       Pull: [
         { name: 'Tirage vertical', sub: 'Lat Pulldown', svg: 'lat_pulldown', bodyweight: false },
         { name: 'Tirage horizontal', sub: 'Rowing assis', svg: 'seated_row', bodyweight: false },
-        { name: 'Oiseau machine', sub: 'Arrière épaules · Pec Deck inv.', svg: 'reverse_fly', bodyweight: false }
+        { name: 'Oiseau machine', sub: 'Arrière épaules · Pec Deck inv.', svg: 'reverse_fly', bodyweight: false },
+        { name: 'Flexion du tronc debout', sub: 'Bas du dos · Poids du corps', svg: 'Flexion du tronc debout', bodyweight: true }
       ],
       Leg: [
         { name: 'Extension des jambes', sub: 'Leg Extension', svg: 'leg_extension', bodyweight: false },
@@ -10329,6 +10330,7 @@ Soulevé de terre|Deadlift|Pull|dos|bar|s 80,28 72,36 48,50 64,60 57,78 70,50 67
 Haussement d'épaules|Shrug trapèzes|Pull|dos|hal|f 28 52 6,65 7,78 13,41 15,53;D 45,56;D 75,56
 Pull-over à la poulie|Straight-arm Pulldown|Pull|dos|pou|T 100;L 100,14 88,14;C 88,14 80,46;s 57,20 55,32 48,51 53,65 50,78 68,39 79,48
 Extension lombaire au banc|Back Extension hyperextension|Pull|dos|cor|P 46,52 62,58;L 56,58 56,79;L 24,79 56,79;L 27,79 27,68;s 88,42 76,44 55,47 42,61 30,74 72,52 80,52
+Flexion du tronc debout|Good Morning se pencher en avant et se relever bas du dos lombaires|Pull|dos|cor|s 82,37 72,42 49,49 57,63 54,78 70,54 63,46;A 50,15 76,12 92,27
 Superman|Superman lombaires|Pull|dos|cor|s 87,58 76,65 56,73 40,70 24,62 88,65 100,58
 Développé épaules|Shoulder Press|Push|epa|mac|=shoulder_press
 Développé militaire à la barre|Overhead Press|Push|epa|bar|f 36 56 6,67 7,78 17,29 15,17;R 15,32
@@ -10476,6 +10478,10 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
         if (c === 'C') return line(p, '#475569', 1.6);
         if (c === 'E') return line(p, '#f97316', 2.6);
         if (c === 'F') return `${line(p, '#10b981', 3)}<path d="M${p[1][0] - 5} ${p[1][1] - 4} L${p[1][0]} ${p[1][1] + 3} L${p[1][0] + 5} ${p[1][1] - 4}" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`; // flèche vers le bas
+        if (c === 'A') { // flèche courbe : départ, sommet de la courbe, arrivée
+          const [[x0, y0], [x1, y1], [x, y]] = p, t = Math.atan2(y - y1, x - x1), tip = (d) => `${(x - 7 * Math.cos(t + d)).toFixed(1)},${(y - 7 * Math.sin(t + d)).toFixed(1)}`;
+          return `<path d="M${x0} ${y0} Q${x1} ${y1} ${x} ${y}" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>${line([tip(0.6).split(',').map(Number), [x, y], tip(-0.6).split(',').map(Number)], '#10b981', 3)}`;
+        }
         if (c === 'B') return plate(p[0], 9);
         if (c === 'b') return plate(p[0], 5.2);
         if (c === 'D') return bar(p[0][0], p[0][1], 6, 4);
@@ -11190,7 +11196,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
     const EX_HELPERS = [
       ['pec', /^(Développé|Pompes|Dips)/, ['tri', 'epa']],
       ['dos', /^(Tirage|Tractions|Rowing)/, ['bic']],
-      ['dos', /^Soulevé de terre/, ['isc', 'fes']],
+      ['dos', /^(Soulevé de terre|Flexion du tronc)/, ['isc', 'fes']],
       ['isc', /^Soulevé de terre/, ['fes', 'dos']],
       ['epa', /^(Développé|Pompes)/, ['tri']],
       ['tri', /^(Dips|Pompes)/, ['pec']],
@@ -11370,6 +11376,7 @@ Chat-vache|Cat-Cow|Divers|mob|cor|s 88,54 77,48 53,52 53,75 35,77 77,62 77,76
         if (w.type !== 'Musculation' || !w.machine || w.date > today || (beforeToday && w.date === today)) return false;
         const { muscle } = exInfo(w.machine);
         if (muscle === 'mob') return false; // un étirement ne fatigue pas un muscle
+        if (w.machine === 'Flexion du tronc debout' && !Number(w.poids)) return false; // léger, à faire tous les jours : ne met pas le dos au repos
         if (!muscle) { if (w.date >= recent) unknown.add(w.machine); return false; }
         if (w.date > res[muscle].last) res[muscle].last = w.date;
         return w.date >= from;
