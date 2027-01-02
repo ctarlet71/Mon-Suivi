@@ -1865,7 +1865,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.145</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.146</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -3298,7 +3298,7 @@
       "Après vos nuits les plus courtes": "Después de sus noches más cortas",
       "Après vos nuits les plus longues": "Después de sus noches más largas",
       "Une différence ne prouve pas que le jeûne en est la cause.": "Una diferencia no prueba que el ayuno sea la causa.",
-      "Du dernier aliment noté au premier du matin. Une nuit n'apparaît pas si une heure manque.": "Del último alimento anotado al primero de la mañana. Una noche no aparece si falta una hora.",
+      "Du dernier aliment noté au premier du matin, puis la durée. La nuit en cours rejoint la liste à votre premier aliment du jour. Une nuit n'apparaît pas si une heure manque.": "Del último alimento anotado al primero de la mañana, y luego la duración. La noche en curso pasa a la lista con su primer alimento del día. Una noche no aparece si falta una hora.",
       "🔗 Lien LibreLinkUp : non installé": "🔗 Enlace LibreLinkUp: no instalado",
       "Ce fichier n'est pas un export de LibreView.": "Este archivo no es una exportación de LibreView.",
       "Aucune date reconnue dans ce fichier.": "No se reconoce ninguna fecha en este archivo.",
@@ -4944,7 +4944,7 @@
       "Il faut au moins deux repas avec une heure et des lectures avant et après.": "At least two meals with a time and readings before and after are needed.", "Glycémie moyenne du matin": "Average morning glucose",
       "Après vos nuits les plus courtes": "After your shortest nights", "Après vos nuits les plus longues": "After your longest nights",
       "Une différence ne prouve pas que le jeûne en est la cause.": "A difference does not prove that fasting is the cause.",
-      "Du dernier aliment noté au premier du matin. Une nuit n'apparaît pas si une heure manque.": "From the last food logged to the first one in the morning. A night does not appear if a time is missing.",
+      "Du dernier aliment noté au premier du matin, puis la durée. La nuit en cours rejoint la liste à votre premier aliment du jour. Une nuit n'apparaît pas si une heure manque.": "From the last food logged to the first one in the morning, then the length. The current night joins the list at your first food of the day. A night does not appear if a time is missing.",
       "🔗 Lien LibreLinkUp : non installé": "🔗 LibreLinkUp link: not installed", "Ce fichier n'est pas un export de LibreView.": "This file is not a LibreView export.",
       "Aucune date reconnue dans ce fichier.": "No recognizable date in this file.", "Aucune lecture de glucose dans ce fichier.": "No glucose readings in this file.",
       "Dates incohérentes dans ce fichier.": "Inconsistent dates in this file.", "Aucune lecture dans la période choisie.": "No readings in the chosen period.",
@@ -8823,10 +8823,8 @@
     }
     const breaksFast = (f) => f.statut !== 'prevu' && !f.jeune && !keepsFast(f.aliment);
 
-    function renderFastingTimer() {
-      // Affiché dans Repas, et sous la date dans Analyse
-      const badges = ['food-fasting-badge', 'home-fasting'].map(id => document.getElementById(id));
-
+    // Jeûne en cours : { date, at (minutes depuis minuit, ce jour-là), mins (durée) }, ou null s'il est incertain
+    function currentFast() {
       // Uniquement à partir d'heures réelles. Un repas sans heure aussi récent que le dernier
       // repas horodaté rend le calcul incertain : on n'affiche alors rien.
       const eaten = state.nourriture.filter(f => breaksFast(f) && f.date && f.date <= getTodayISO());
@@ -8836,17 +8834,25 @@
         if (mins === null) return;
         const [y, m, d] = f.date.split('-').map(Number);
         const ts = new Date(y, m - 1, d, Math.floor(mins / 60), mins % 60).getTime();
-        if (ts <= Date.now() && (!last || ts > last.ts)) last = { ts, date: f.date };
+        if (ts <= Date.now() && (!last || ts > last.ts)) last = { ts, date: f.date, at: mins };
       });
       const uncertain = last && eaten.some(f => heureToMinutes(f.heure) === null && f.date >= last.date);
       const diffMins = last ? Math.floor((Date.now() - last.ts) / 60000) : 0;
       // Au-delà de 3 jours, c'est plutôt un oubli de saisie qu'un jeûne
-      if (!last || uncertain || diffMins >= 72 * 60) {
+      return !last || uncertain || diffMins >= 72 * 60 ? null : { date: last.date, at: last.at, mins: diffMins };
+    }
+
+    function renderFastingTimer() {
+      // Affiché dans Repas, en haut de l'historique des jeûnes, et sous la date dans Analyse
+      const badges = ['food-fasting-badge', 'home-fasting'].map(id => document.getElementById(id));
+      const now = currentFast();
+      renderFastNow(now);
+      if (!now) {
         badges.forEach(b => b.classList.add('hidden'));
         return;
       }
-      const hours = Math.floor(diffMins / 60);
-      const mins = diffMins % 60;
+      const hours = Math.floor(now.mins / 60);
+      const mins = now.mins % 60;
       badges.forEach(b => {
         b.textContent = `⏳ À jeun depuis ${hours}h ${String(mins).padStart(2, '0')}m`;
         b.classList.remove('hidden');
@@ -14657,12 +14663,22 @@ ${canRepeat(item) ? `<button data-repeat-workout="${item.id}" type="button" clas
       // Glycémie du matin : mesure « À jeun », sinon dernière lecture du capteur dans l'heure avant de manger
       const manual = state.constantes.find(c => c.date === date && Number(c.glucose) > 0 && c.contexte === 'À jeun');
       const sensor = cgmBetween(date, first - 60, first).at(-1);
-      return { date, mins: first - last, glucose: manual ? Number(manual.glucose) : (sensor ? sensor.v : null) };
+      return { date, mins: first - last, from: last, to: first, glucose: manual ? Number(manual.glucose) : (sensor ? sensor.v : null) };
     }
     function getNightFasts(days) {
       return Array.from({ length: days }, (_, i) => nightFast(shiftDateISO(getTodayISO(), -i))).filter(Boolean);
     }
     const durText = (m) => { const n = Math.round(m); return `${Math.floor(n / 60)}h${String(n % 60).padStart(2, '0')}`; };
+    // Une durée ne doit pas se lire comme une heure : « 15 h 15 min », à côté de « 21h30 »
+    const fastLength = (m) => { const n = Math.round(m); return `${Math.floor(n / 60)} h ${String(n % 60).padStart(2, '0')} min`; };
+    const fastMoment = (date, mins) => `${shortDay(shiftDateISO(date, Math.floor(mins / 1440)))} ${hhmm(((mins % 1440) + 1440) % 1440)}`;
+    function renderFastNow(now) {
+      const box = document.getElementById('fast-now');
+      if (!box) return;
+      box.classList.toggle('hidden', !now);
+      box.innerHTML = now ? `<div class="flex items-center justify-between gap-2"><span class="font-bold text-indigo-700 dark:text-indigo-300">En cours</span><strong class="text-slate-800 dark:text-slate-100">${fastLength(now.mins)}</strong></div>
+        <div class="text-slate-600 dark:text-slate-300"><span>${fastMoment(now.date, now.at)}</span> → <span>maintenant</span></div>` : '';
+    }
     function renderFastHistory() {
       const all = getNightFasts(30);
       document.getElementById('fast-history').classList.toggle('hidden', !all.length);
@@ -14680,14 +14696,15 @@ ${canRepeat(item) ? `<button data-repeat-workout="${item.id}" type="button" clas
           <p class="text-slate-400">Une différence ne prouve pas que le jeûne en est la cause.</p></div>`;
       }
       document.getElementById('fast-history-body').innerHTML = `
-        <div class="flex justify-between text-xs text-slate-500 dark:text-slate-400"><span>Moyenne · ${all.length} nuit${all.length > 1 ? 's' : ''}</span><strong class="text-slate-800 dark:text-slate-100">${durText(avgOf(all.map(n => n.mins)))}</strong></div>
-        <ul class="space-y-1.5">${all.slice(0, 14).map(n => `<li class="flex items-center gap-2 text-xs">
-          <span class="w-20 shrink-0 text-slate-500 dark:text-slate-400">${formatDateFR(n.date)}</span>
-          <span class="flex-1 h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><span class="block h-full rounded-full bg-indigo-500" style="width:${Math.round((n.mins / max) * 100)}%"></span></span>
-          <strong class="w-12 text-right text-slate-800 dark:text-slate-100">${durText(n.mins)}</strong>
-          <span class="w-12 text-right text-rose-600 dark:text-rose-400">${n.glucose ? `🩸 ${glu(n.glucose)}` : ''}</span></li>`).join('')}</ul>
+        <div id="fast-now" class="hidden p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-xs space-y-0.5"></div>
+        <div class="flex justify-between text-xs text-slate-500 dark:text-slate-400"><span>Moyenne · ${all.length} nuit${all.length > 1 ? 's' : ''}</span><strong class="text-slate-800 dark:text-slate-100">${fastLength(avgOf(all.map(n => n.mins)))}</strong></div>
+        <ul class="space-y-3">${all.slice(0, 14).map(n => `<li class="text-xs space-y-1">
+          <div class="flex items-center justify-between gap-2"><span class="text-slate-600 dark:text-slate-300">${fastMoment(n.date, n.from)} → ${fastMoment(n.date, n.to)}</span><strong class="shrink-0 text-slate-800 dark:text-slate-100">${fastLength(n.mins)}</strong></div>
+          <div class="flex items-center gap-2"><span class="flex-1 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><span class="block h-full rounded-full bg-indigo-500" style="width:${Math.round((n.mins / max) * 100)}%"></span></span>
+          <span class="w-12 text-right text-rose-600 dark:text-rose-400">${n.glucose ? `🩸 ${glu(n.glucose)}` : ''}</span></div></li>`).join('')}</ul>
         ${compare}
-        <p class="text-xs text-slate-400">Du dernier aliment noté au premier du matin. Une nuit n'apparaît pas si une heure manque.</p>`;
+        <p class="text-xs text-slate-400">Du dernier aliment noté au premier du matin, puis la durée. La nuit en cours rejoint la liste à votre premier aliment du jour. Une nuit n'apparaît pas si une heure manque.</p>`;
+      renderFastNow(currentFast());
     }
 
     // --- Coach de tests d'aliments : un seul aliment à la sortie du jeûne, mesuré pendant 3 h ---
