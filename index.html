@@ -1854,7 +1854,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Paramètres</h2>
-          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.147</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">v3.148</span>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Fermer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -3068,7 +3068,11 @@
       "Pas encore assez de données": "Aún no hay suficientes datos",
       "L'app calculera votre dépense à partir de votre poids et de vos repas. Un chiffre donné trop tôt serait faux.": "La app calculará su gasto a partir de su peso y sus comidas. Una cifra dada demasiado pronto sería falsa.",
       "Jours de repas complets, sur les 14 derniers": "Días con comidas completas, de los últimos 14", "Jours de pesée, sur les 14 derniers": "Días de pesaje, de los últimos 14",
-      "Vos pesées varient encore trop pour un chiffre fiable. Continuez quelques jours, le matin à jeun si possible.": "Sus pesajes aún varían demasiado para una cifra fiable. Continúe unos días, por la mañana en ayunas si es posible.",
+      "Votre poids varie trop ces jours-ci pour un nouveau chiffre fiable. Continuez à vous peser quelques jours, le matin à jeun si possible.": "Su peso varía demasiado estos días para una nueva cifra fiable. Siga pesándose unos días, por la mañana en ayunas si es posible.",
+      "Il faut encore quelques pesées pour un chiffre précis. Pesez-vous le matin à jeun si possible.": "Aún hacen falta algunos pesajes para una cifra precisa. Pésese por la mañana en ayunas si es posible.",
+      "Il manque des repas ou des pesées pour un nouveau chiffre.": "Faltan comidas o pesajes para una nueva cifra.",
+      "Pas encore de chiffre fiable": "Aún no hay una cifra fiable",
+      "par jour ne change pas.": "por día no cambia.",
       "Vos pesées sont trop rapprochées ou trop anciennes. Pesez-vous encore cette semaine.": "Sus pesajes están demasiado juntos o son demasiado antiguos. Siga pesándose esta semana.",
       "Mangé": "Comido", "Pris dans vos réserves": "Tomado de sus reservas", "Mis en réserve": "Guardado en reserva", "Dépensé": "Gastado",
       "Calories par jour, à": "Calorías por día, con un margen de", "près.": "aprox.", ", poids :": ", peso:", "par semaine.": "por semana.",
@@ -4229,6 +4233,8 @@
       [/^✓ Résultats lus : (\d+)\. Date introuvable : entrez-la, puis comparez les valeurs à la feuille\.$/, (m) => `✓ Resultados leídos: ${m[1]}. No se encontró la fecha: introdúzcala y compare los valores con la hoja.`],
       [/^Impossible de lire cette feuille \((.+)\)\.$/, (m) => `No se pudo leer esta hoja (${tr(m[1])}).`],
       [/^(\d+) jours complets sur (\d+)$/, (m) => `${m[1]} días completos de ${m[2]}`],
+      [/^Dernier chiffre fiable, calculé le (.+)$/, (m) => `Última cifra fiable, calculada el ${m[1]}`],
+      [/^\(calculé le (.+)\)$/, (m) => `(calculada el ${m[1]})`],
       [/^Prochaine proposition le (.+)\.$/, (m) => `Próxima propuesta el ${m[1]}.`],
       [/^Vers votre objectif, à environ (.+) par semaine(?:\. Atteint vers le (.+))?\.$/, (m) => `Hacia su objetivo, a unos ${m[1]} por semana${m[2] ? `. Alcanzado hacia el ${m[2]}` : ''}.`],
       [/^au lieu de (.+)$/, (m) => `en lugar de ${m[1]}`],
@@ -4784,7 +4790,11 @@
       "Pas encore assez de données": "Not enough data yet",
       "L'app calculera votre dépense à partir de votre poids et de vos repas. Un chiffre donné trop tôt serait faux.": "The app will calculate your energy use from your weight and your meals. A number given too early would be wrong.",
       "Jours de repas complets, sur les 14 derniers": "Days with complete meals, out of the last 14", "Jours de pesée, sur les 14 derniers": "Days with a weigh-in, out of the last 14",
-      "Vos pesées varient encore trop pour un chiffre fiable. Continuez quelques jours, le matin à jeun si possible.": "Your weigh-ins still vary too much for a reliable number. Keep going for a few days, in the morning before eating if possible.",
+      "Votre poids varie trop ces jours-ci pour un nouveau chiffre fiable. Continuez à vous peser quelques jours, le matin à jeun si possible.": "Your weight is varying too much these days for a new reliable number. Keep weighing yourself for a few days, in the morning before eating if possible.",
+      "Il faut encore quelques pesées pour un chiffre précis. Pesez-vous le matin à jeun si possible.": "A few more weigh-ins are needed for a precise number. Weigh yourself in the morning before eating if possible.",
+      "Il manque des repas ou des pesées pour un nouveau chiffre.": "Meals or weigh-ins are missing for a new number.",
+      "Pas encore de chiffre fiable": "No reliable number yet",
+      "par jour ne change pas.": "per day stays the same.",
       "Vos pesées sont trop rapprochées ou trop anciennes. Pesez-vous encore cette semaine.": "Your weigh-ins are too close together or too old. Weigh yourself again this week.", "Mangé": "Eaten",
       "Pris dans vos réserves": "Taken from your reserves", "Mis en réserve": "Stored", "Dépensé": "Used", "Calories par jour, à": "Calories per day, within", "près.": "or so.", ", poids :": ", weight:",
       "par semaine.": "per week.",
@@ -5408,6 +5418,8 @@
       [/^✓ Résultats lus : (\d+)\. Date introuvable : entrez-la, puis comparez les valeurs à la feuille\.$/, (m) => `✓ Results read: ${m[1]}. Date not found: enter it, then compare the values with the sheet.`],
       [/^Impossible de lire cette feuille \((.+)\)\.$/, (m) => `Could not read this sheet (${tr(m[1])}).`],
       [/^(\d+) jours complets sur (\d+)$/, (m) => `${m[1]} complete days out of ${m[2]}`],
+      [/^Dernier chiffre fiable, calculé le (.+)$/, (m) => `Last reliable number, calculated on ${m[1]}`],
+      [/^\(calculé le (.+)\)$/, (m) => `(calculated on ${m[1]})`],
       [/^Prochaine proposition le (.+)\.$/, (m) => `Next suggestion on ${m[1]}.`],
       [/^Vers votre objectif, à environ (.+) par semaine(?:\. Atteint vers le (.+))?\.$/, (m) => `Toward your goal, at about ${m[1]} per week${m[2] ? `. Reached around ${m[2]}` : ''}.`],
       [/^au lieu de (.+)$/, (m) => `instead of ${m[1]}`],
@@ -8003,7 +8015,7 @@
 
     // --- Vraie dépense : calories mangées, corrigées par ce que le poids révèle des réserves ---
     // Aucune formule générale dans le chiffre ; le métabolisme au repos sert seulement de garde-fou.
-    const KCAL_PER_KG = 7700, ENERGY_MAX_DAYS = 28, ENERGY_MIN_DAYS = 14, ENERGY_MIN_WEIGHTS = 6, ENERGY_MAX_ERR = 300;
+    const KCAL_PER_KG = 7700, ENERGY_MAX_DAYS = 28, ENERGY_MIN_DAYS = 14, ENERGY_MIN_WEIGHTS = 6, ENERGY_MAX_ERR = 300, ENERGY_KEEP_DAYS = 14;
     const energyFullNeeded = (n) => Math.ceil(n * 0.8);
     const kcalText = (n) => Math.round(n).toLocaleString(APP_LOCALE);
 
@@ -8021,17 +8033,11 @@
       saveSetting('energyPlan');
     }
 
-    // Les 28 derniers jours terminés, du plus récent au plus ancien. full = repas notés au complet
-    function energyDays() {
-      const byDate = new Map();
-      state.nourriture.forEach(f => {
-        if (f.statut === 'prevu') return;
-        if (!byDate.has(f.date)) byDate.set(f.date, []);
-        byDate.get(f.date).push(f);
-      });
+    // Les 28 jours terminés avant « today », du plus récent au plus ancien. full = repas notés au complet
+    function energyDays(today = getTodayISO()) {
       const list = Array.from({ length: ENERGY_MAX_DAYS }, (_, i) => {
-        const date = shiftDateISO(getTodayISO(), -1 - i);
-        const items = byDate.get(date) || [];
+        const date = shiftDateISO(today, -1 - i);
+        const items = rowsOn('nourriture', date).filter(f => f.statut !== 'prevu');
         return { date, items, kcal: items.reduce((n, f) => n + (Number(f.calories) || 0), 0), fast: items.some(f => f.jeune) };
       });
       const usual = list.filter(d => d.items.length && !d.fast).map(d => d.kcal).sort((a, b) => a - b);
@@ -8058,13 +8064,13 @@
     }
 
     // Dépense = moyenne mangée − variation des réserves. Prend la plus longue période assez bien notée (28 à 14 jours).
-    function energyEstimate() {
-      const days = energyDays();
-      const weights = dailyWeights('kg');
-      const end = isoToDayNumber(getTodayISO()); // la pesée du matin reflète les repas jusqu'à la veille
+    // « today » passé : le chiffre de ce jour-là. noisy : 'vary' = le poids varie trop, 'few' = trop peu de pesées pour être précis
+    function energyEstimate(today = getTodayISO(), weights = dailyWeights('kg')) {
+      const days = energyDays(today);
+      const end = isoToDayNumber(today); // la pesée du matin reflète les repas jusqu'à la veille
       const inWindow = (n) => weights.filter(w => w.day >= end - n && w.day <= end);
       const base = { days, full: days.slice(0, ENERGY_MIN_DAYS).filter(d => d.full).length, weighed: inWindow(ENERGY_MIN_DAYS).length };
-      let noisy = false;
+      let noisy = '';
       for (let n = ENERGY_MAX_DAYS; n >= ENERGY_MIN_DAYS; n--) {
         const full = days.slice(0, n).filter(d => d.full);
         const w = inWindow(n);
@@ -8079,7 +8085,7 @@
         const errWeight = KCAL_PER_KG * Math.max(sd, 0.35) / Math.sqrt(sxx);
         const errFood = eatenSd * Math.sqrt(1 / full.length - 1 / n);
         const err = 1.3 * Math.hypot(errWeight, errFood);
-        if (err > ENERGY_MAX_ERR) { noisy = true; continue; }
+        if (err > ENERGY_MAX_ERR) { noisy = noisy || (sd > 0.35 ? 'vary' : 'few'); continue; }
         const tdee = eaten - slope * KCAL_PER_KG;
         const kg = my + slope * (end - mx);
         const rest = restingKcal(kg);
@@ -8088,6 +8094,16 @@
         return { ...base, ok: !odd, odd, n, used: full.length, eaten, tdee, err, slope, kg, rest, early: weights[0].day > start - 7 };
       }
       return { ...base, ok: false, noisy };
+    }
+    // Quand le jour même ne donne aucun chiffre : le dernier chiffre fiable, recalculé du journal, avec sa date (14 jours au plus)
+    function lastEnergy() {
+      const weights = dailyWeights('kg');
+      for (let k = 1; k <= ENERGY_KEEP_DAYS; k++) {
+        const date = shiftDateISO(getTodayISO(), -k);
+        const e = energyEstimate(date, weights);
+        if (e.ok) return { ...e, date, ago: k };
+      }
+      return null;
     }
 
     const energyGoalKey = () => state.weightGoal ? `${state.weightGoal.target}${state.weightGoal.unite}|${state.projectionDate}` : '';
@@ -8133,44 +8149,61 @@
       showToast(ok ? 'Nouvelle cible enregistrée' : 'Cible inchangée');
     }
 
-    const energyDate = (iso) => dateWords(iso, { day: 'numeric', month: 'long' });
+    const energyDate = (iso) => dateWords(iso, { day: 'numeric', month: 'long' }).replace(/^1 /, APP_LOCALE.startsWith('fr') ? '1er ' : '1 ');
     const perWeekText = (kgPerDay) => { const v = convertWeight(kgPerDay * 7, 'kg', state.unit); return `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)} ${state.unit}`; };
     function renderEnergy() {
       const e = energyEstimate();
+      const last = e.n ? null : lastEnergy(), shown = e.n ? e : last;
       const note = (kind, text) => `<p class="px-3 py-2 rounded-xl text-xs leading-snug ${kind === 'warn' ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200' : 'bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300'}">${text}</p>`;
       const prop = e.ok ? energyProposal(e) : null;
-      let html;
+      const early = note('info', "Au début d'une perte de poids, une partie vient de l'eau, et la dépense peut sembler plus haute qu'en réalité.");
+      let html = '';
+      if (shown) {
+        const eaten = Math.round(shown.eaten / 10) * 10, tdee = Math.round(shown.tdee / 10) * 10, diff = tdee - eaten;
+        const cell = (label, value, cls) => `<div class="min-w-0"><div class="text-xs font-semibold text-slate-500 dark:text-slate-400">${label}</div><div class="mt-0.5 text-base sm:text-lg font-bold ${cls}" data-noi18n>${value}</div></div>`;
+        html = `${last ? `<p class="font-semibold text-slate-800 dark:text-slate-100">Dernier chiffre fiable, calculé le ${energyDate(last.date)}</p>` : ''}
+          <div class="grid grid-cols-3 gap-3 items-end">
+            ${cell('Mangé', kcalText(eaten), 'text-slate-900 dark:text-white')}
+            ${cell(diff >= 0 ? 'Pris dans vos réserves' : 'Mis en réserve', `${diff >= 0 ? '+' : '−'} ${kcalText(Math.abs(diff))}`, 'text-slate-900 dark:text-white')}
+            ${cell('Dépensé', `= ${kcalText(tdee)}`, 'text-blue-700 dark:text-blue-300')}
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400"><span>Calories par jour, à</span> <strong data-noi18n>± ${kcalText(Math.ceil(shown.err / 10) * 10)}</strong> <span>près.</span> <span>${shown.used} jours complets sur ${shown.n}</span><span>, poids :</span> <strong data-noi18n>${perWeekText(shown.slope)}</strong> <span>par semaine.</span></p>`;
+      }
       if (!e.n) {
         const row = (label, have, need) => `<div>
           <div class="flex justify-between gap-2 text-xs"><span>${label}</span><strong class="whitespace-nowrap ${have >= need ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-700 dark:text-slate-200'}">${have} / ${need}</strong></div>
           <div class="mt-1 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div class="h-full rounded-full ${have >= need ? 'bg-emerald-500' : 'bg-blue-500'}" style="width:${Math.min(100, Math.round(have / need * 100))}%"></div></div></div>`;
         const needFull = energyFullNeeded(ENERGY_MIN_DAYS);
-        html = `<p class="font-semibold text-slate-800 dark:text-slate-100">Pas encore assez de données</p>
+        const enough = e.full >= needFull && e.weighed >= ENERGY_MIN_WEIGHTS;
+        const counts = `<div class="space-y-2.5 text-slate-600 dark:text-slate-300">${row('Jours de repas complets, sur les 14 derniers', e.full, needFull)}${row('Jours de pesée, sur les 14 derniers', e.weighed, ENERGY_MIN_WEIGHTS)}</div>`;
+        const why = e.noisy === 'vary' ? 'Votre poids varie trop ces jours-ci pour un nouveau chiffre fiable. Continuez à vous peser quelques jours, le matin à jeun si possible.'
+          : e.noisy ? 'Il faut encore quelques pesées pour un chiffre précis. Pesez-vous le matin à jeun si possible.'
+          : enough ? 'Vos pesées sont trop rapprochées ou trop anciennes. Pesez-vous encore cette semaine.' : '';
+        if (last) {
+          const cur = state.macroTargets.cals;
+          html += note('info', why || 'Il manque des repas ou des pesées pour un nouveau chiffre.') + (why ? '' : counts) + (last.early ? early : '')
+            + (cur ? note('info', `<span>Votre cible de</span> <strong data-noi18n>${kcalText(cur)} kcal</strong> <span>par jour ne change pas.</span>`) : '');
+        } else {
+          html = `<p class="font-semibold text-slate-800 dark:text-slate-100">${e.noisy ? 'Pas encore de chiffre fiable' : 'Pas encore assez de données'}</p>
           <p class="text-xs text-slate-500 dark:text-slate-400">L'app calculera votre dépense à partir de votre poids et de vos repas. Un chiffre donné trop tôt serait faux.</p>
-          <div class="space-y-2.5 text-slate-600 dark:text-slate-300">${row('Jours de repas complets, sur les 14 derniers', e.full, needFull)}${row('Jours de pesée, sur les 14 derniers', e.weighed, ENERGY_MIN_WEIGHTS)}</div>
-          ${e.full >= needFull && e.weighed >= ENERGY_MIN_WEIGHTS ? note('info', e.noisy ? 'Vos pesées varient encore trop pour un chiffre fiable. Continuez quelques jours, le matin à jeun si possible.' : 'Vos pesées sont trop rapprochées ou trop anciennes. Pesez-vous encore cette semaine.') : ''}`;
+          ${counts}
+          ${why ? note('info', why) : ''}`;
+        }
       } else {
-        const eaten = Math.round(e.eaten / 10) * 10, tdee = Math.round(e.tdee / 10) * 10, diff = tdee - eaten;
-        const cell = (label, value, cls) => `<div class="min-w-0"><div class="text-xs font-semibold text-slate-500 dark:text-slate-400">${label}</div><div class="mt-0.5 text-base sm:text-lg font-bold ${cls}" data-noi18n>${value}</div></div>`;
-        html = `<div class="grid grid-cols-3 gap-3 items-end">
-            ${cell('Mangé', kcalText(eaten), 'text-slate-900 dark:text-white')}
-            ${cell(diff >= 0 ? 'Pris dans vos réserves' : 'Mis en réserve', `${diff >= 0 ? '+' : '−'} ${kcalText(Math.abs(diff))}`, 'text-slate-900 dark:text-white')}
-            ${cell('Dépensé', `= ${kcalText(tdee)}`, 'text-blue-700 dark:text-blue-300')}
-          </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400"><span>Calories par jour, à</span> <strong data-noi18n>± ${kcalText(Math.ceil(e.err / 10) * 10)}</strong> <span>près.</span> <span>${e.used} jours complets sur ${e.n}</span><span>, poids :</span> <strong data-noi18n>${perWeekText(e.slope)}</strong> <span>par semaine.</span></p>`;
         if (e.odd === 'low') html += note('warn', "Ce chiffre est trop bas pour être vrai : il manque probablement des repas ou des portions. Aucune cible n'est proposée.");
         else if (e.odd) html += note('warn', "Ce chiffre est trop haut pour être vrai : vérifiez vos pesées et les calories de vos repas. Aucune cible n'est proposée.");
         else {
-          if (e.early) html += note('info', "Au début d'une perte de poids, une partie vient de l'eau, et la dépense peut sembler plus haute qu'en réalité.");
+          if (e.early) html += early;
           html += energyProposalHTML(prop, note, e.eaten);
         }
       }
-      setSum('depense', !e.n ? 'Pas encore assez de données' : `${num(`${kcalText(Math.round(e.tdee / 10) * 10)} kcal`)} <span>par jour</span>`);
+      setSum('depense', shown ? `${num(`${kcalText(Math.round(shown.tdee / 10) * 10)} kcal`)} <span>par jour</span>${last ? ` <span>(calculé le ${energyDate(last.date)})</span>` : ''}`
+        : e.noisy ? 'Pas encore de chiffre fiable' : 'Pas encore assez de données');
       document.getElementById('energy-body').innerHTML = html;
       document.querySelectorAll('[data-energy-answer]').forEach(b => b.addEventListener('click', () => answerEnergy(prop.cals, b.dataset.energyAnswer === 'yes')));
 
       document.getElementById('energy-days').classList.toggle('hidden', !e.days.some(d => d.noted));
-      document.getElementById('energy-days-list').innerHTML = e.days.slice(0, e.n || ENERGY_MIN_DAYS).map(d => `<li class="flex items-center gap-2 py-1.5">
+      document.getElementById('energy-days-list').innerHTML = e.days.slice(0, e.n || (last ? last.n + last.ago : ENERGY_MIN_DAYS)).map(d => `<li class="flex items-center gap-2 py-1.5">
         <span class="w-20 shrink-0 text-slate-500 dark:text-slate-400">${formatDateFR(d.date)}</span>
         <span class="min-w-0 flex-1 ${d.full ? 'text-slate-700 dark:text-slate-200' : 'text-amber-700 dark:text-amber-400'}">${d.noted ? `<strong data-noi18n>${kcalText(d.kcal)} kcal</strong> ` : ''}<span>${d.full ? (d.fast ? 'jeûne' : '') : d.why}</span></span>
         ${d.noted ? `<button type="button" data-energy-day="${d.date}" data-full="${d.full ? 0 : 1}" class="shrink-0 min-h-[36px] px-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold">${d.full ? 'Écarter' : "C'était complet"}</button>` : ''}</li>`).join('');
@@ -22173,10 +22206,11 @@ N'ajoute jamais un objectif que l'utilisateur n'a pas demandé, ni un conseil.`;
       const t = state.macroTargets;
       L.push(`NUTRITION (7 derniers jours)${t.carbs || t.protein || t.cals ? ` — cibles : glucides ${t.net ? 'nets' : 'totaux'} max ${t.carbs || '-'} g, protéines min ${t.protein || '-'} g, ${t.cals || '-'} kcal` : ''} :\n` +
         (foodLines.length ? foodLines.join('\n') : '- aucun repas saisi'));
-      const energy = energyEstimate();
+      const energy = energyEstimate(), lastOk = energy.n ? null : lastEnergy();
       L.push(energy.ok
         ? `DÉPENSE ESTIMÉE (à partir du poids et des repas notés, sans formule) : ${Math.round(energy.tdee / 10) * 10} kcal par jour, marge ±${Math.ceil(energy.err / 10) * 10}, sur ${energy.n} jours dont ${energy.used} complets ; mangé en moyenne ${Math.round(energy.eaten / 10) * 10} kcal. Cible calculée par l'app : ${energyTarget(energy).cals} kcal.`
         : energy.odd ? 'DÉPENSE ESTIMÉE : résultat invraisemblable, repas ou pesées probablement incomplets ; ne donne pas de chiffre.'
+          : lastOk ? `DÉPENSE ESTIMÉE : aucun chiffre fiable aujourd'hui (${energy.noisy === 'vary' ? 'le poids varie trop ces jours-ci' : 'il manque des repas ou des pesées'}). Dernier chiffre fiable, calculé le ${lastOk.date} : ${Math.round(lastOk.tdee / 10) * 10} kcal par jour, marge ±${Math.ceil(lastOk.err / 10) * 10} ; donne toujours sa date.`
           : `DÉPENSE ESTIMÉE : pas encore calculable (${energy.full} jours de repas complets et ${energy.weighed} pesées sur les 14 derniers jours) ; ne donne pas de chiffre.`);
       const burnText = describeBurnForAI();
       if (burnText) L.push(burnText);
